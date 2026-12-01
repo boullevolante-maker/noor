@@ -289,7 +289,6 @@ body.simple .wrap{padding-bottom:30px}
 .recap .ra .ar{font-weight:400;font-size:20px}
 .qmenu button.revq{border-color:var(--red)}
 .qmenu button.revq .ic{background:var(--red-soft);color:var(--red)}
-.bk textarea{width:100%;min-height:70px;font:12px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;resize:vertical}
 </style>
 </head>
 <body>
@@ -681,14 +680,7 @@ function Home(){
     <button class="btn" id="offBtn" style="width:100%">Télécharger Al-Fâtiha + Juz' Amma</button>
     <p class="hint" id="offOut" style="text-align:left;margin:8px 0 0"></p>
     <p class="hint" style="text-align:left;margin:6px 0 0">Pour une autre sourate : ouvre-la et touche « Garder hors ligne ». Les versets déjà écoutés restent aussi sur le téléphone.</p></div>
-  <div class="card pad offl bk"><b>💾 Sauvegarder ma progression</b>
-    <p class="sub" style="margin:4px 0 10px">Ta progression reste sur cet appareil. Copie ce code pour la garder ou la retrouver sur un autre téléphone.</p>
-    <div class="row"><button class="btn soft grow" id="bkCopy">Copier mon code</button><button class="btn ghost grow" id="bkLoad">Restaurer un code</button></div>
-    <textarea id="bkTxt" hidden readonly aria-label="Code de sauvegarde"></textarea>
-    <div id="bkIn" hidden><textarea id="bkPaste" placeholder="Colle ici ton code de sauvegarde" aria-label="Coller un code"></textarea><button class="btn" id="bkGo" style="width:100%;margin-top:8px">Restaurer</button></div>
-  </div>
   <p class="foot">Ta progression est gardée sur cet appareil.</p>`;
-  wireBackup();
   const ob=$('#offBtn'),oo=$('#offOut');
   offlineStatus().then(st=>{if(st.ok===st.total){ob.textContent='✓ Prêt pour le hors ligne';oo.textContent=`${st.ok}/${st.total} sourates (Al-Fâtiha + Juz' Amma) déjà sur ton téléphone.`;}else if(st.ok)oo.textContent=`${st.ok}/${st.total} sourates (Al-Fâtiha + Juz' Amma) déjà sur ton téléphone.`;});
   ob.onclick=()=>downloadAll(ob,oo);
@@ -706,25 +698,6 @@ function streakHTML(){
   const lbl=cur===0?'Commence ta série aujourd\'hui':cur===1?'1 jour de suite':`${cur} jours de suite`;
   const sub=doneToday?(st.best>1?`✓ Fait aujourd'hui · record : ${st.best} jours`:'✓ Fait aujourd\'hui, reviens demain !'):(cur?'Pratique aujourd\'hui pour garder ta série':'Un quiz ou une lettre suffit');
   return `<div class="card streak"><div class="fire">${cur?'🔥':'🌱'}</div><div><div class="sn">${lbl}</div><div class="sl">${sub}</div></div><div class="week" aria-label="7 derniers jours">${dots}</div></div>`;
-}
-function bkEncode(){return btoa(unescape(encodeURIComponent(JSON.stringify({v:1,app:'noor',s:S}))));}
-function bkDecode(t){const o=JSON.parse(decodeURIComponent(escape(atob(t.replace(/\s+/g,'')))));if(!o||o.app!=='noor'||typeof o.s!=='object')throw 0;return o.s;}
-function wireBackup(){
-  const txt=$('#bkTxt'),inp=$('#bkIn');
-  $('#bkCopy').onclick=async()=>{
-    const code=bkEncode();txt.value=code;txt.hidden=false;inp.hidden=true;
-    try{await navigator.clipboard.writeText(code);toast('Code copié ✓');}
-    catch(e){txt.focus();txt.select();toast('Sélectionne le code et copie-le');}
-  };
-  $('#bkLoad').onclick=()=>{inp.hidden=!inp.hidden;txt.hidden=true;if(!inp.hidden)$('#bkPaste').focus();};
-  $('#bkGo').onclick=()=>{
-    const b=$('#bkGo');
-    try{
-      const s=bkDecode($('#bkPaste').value.trim());
-      if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Toucher encore : ça remplace ta progression actuelle';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Restaurer';}},4000);return;}
-      S=Object.assign({known:{},mem:{},best:{},fs:31,tj:false},s);save();toast('Progression restaurée ✓');Home();
-    }catch(e){toast('Code invalide');}
-  };
 }
 
 /* ---------- ALPHABET ---------- */
