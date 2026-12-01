@@ -2,7 +2,7 @@
    - fichiers du site : réseau d'abord (toujours la dernière version), copie de secours sinon ;
    - polices Google : copie locale d'abord ;
    - récitations (everyayah, quranicaudio) : non interceptées, l'app les garde elle-même. */
-const CACHE = 'noor-v1';
+const CACHE = 'noor-v2';
 const CORE = ['./', 'index.html', 'data/quran.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     e.respondWith(
-      fetch(req).then(res => {
+      /* « no-cache » : demande toujours au serveur s'il y a une nouvelle version */
+      fetch(req, { cache: 'no-cache' }).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return res;
       }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
