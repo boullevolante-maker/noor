@@ -1,0 +1,31 @@
+# Noor — Apprendre le Coran
+
+Application web pour apprendre l'alphabet arabe, lire et mémoriser le Coran,
+avec la récitation de **Mishary Rashid Al-Afasy**.
+
+- Alphabet, voyelles, lecture de syllabes et de mots
+- Les 114 sourates : texte arabe, phonétique, traduction française
+- Boucles de mémorisation, mode « récite après lui », tajwîd en couleurs
+- Quiz, série de jours, sauvegarde de la progression
+- Mode simple pour les personnes âgées
+- Installable sur téléphone (« Ajouter à l'écran d'accueil »), hors ligne
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | L'application (écrans, styles, logique) |
+| `data/quran.js` | Texte, phonétique, traduction et minutage des sourates |
+| `letters/` | Prononciation des 28 lettres |
+| `sw.js`, `manifest.webmanifest`, `icon*` | Installation et fonctionnement hors ligne |
+
+## Sources
+
+- Texte arabe : Tanzil (lecture de Hafs)
+- Traduction française : Rachid Maach (QuranEnc)
+- Phonétique : equran.id
+- Récitation : Mishary Rashid Al-Afasy — versets via everyayah.com,
+  sourates complètes via quranicaudio.com (minutage quran.com)
+- Sons des lettres : projet libre KLettres (KDE, GPL)
+
+Les traductions sont des approximations du sens, pas le Coran lui-même.
