@@ -1171,6 +1171,7 @@ async function buildChunk(si,from,to){
   const worker=async()=>{while(idx<keys.length){const key=keys[idx++],it=uniq.get(key);got.set(key,await vbuf(it.n,it.k));plan.onGot&&plan.onGot();}};
   plan.parts=k=>plan.items.slice(0,k).map(it=>it==='S'?sil:got.get(it.n+':'+it.k));
   plan.readyCount=()=>{let c=0;for(const it of plan.items){if(it!=='S'&&!got.has(it.n+':'+it.k))break;c++;}return c;};
+  plan.pct=()=>keys.length?Math.round(got.size*100/keys.length):100;
   plan.done=Promise.all(Array.from({length:Math.min(8,keys.length)},worker));
   return plan;
 }
@@ -1185,7 +1186,11 @@ async function blobLoop(s,from,to){
   const tryStart=()=>{
     if(started||tok!==LOOP.tok)return;
     const c=plan.readyCount();
-    const enough=c===plan.items.length||plan.ends[c-1]>=20;   // 20 s d'avance suffisent pour démarrer
+    /* boucle de moins de 20 min : on attend qu'elle soit entièrement téléchargée, pour
+       n'avoir qu'un seul fichier audio (rien à remplacer pendant que l'écran est verrouillé).
+       Au-delà, on démarre avec 20 s d'avance et on complète ensuite. */
+    const enough=c===plan.items.length||(plan.dur>20*60&&plan.ends[c-1]>=20);
+    if(!enough){const st=$('#loopStatus');if(st&&!$('#tapGo'))st.textContent=`Préparation… ${plan.pct()} %`;}
     if(c>0&&enough){started=true;playChunk({parts:plan.parts(c),tl:plan.tl,dur:plan.dur,cont:plan.cont,partial:c<plan.items.length,readyEnd:plan.ends[c-1]},tok);}
   };
   plan.onGot=tryStart;tryStart();
