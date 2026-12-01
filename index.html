@@ -271,6 +271,14 @@ body.simple .wrap{padding-bottom:30px}
 .sp-exit{display:block;margin:28px auto 0;border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline;padding:10px}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+.mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:696px;z-index:25;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--green)}
+.mini[hidden]{display:none!important}
+.mini-t{flex:1;min-width:0;border:0;background:none;text-align:left;padding:4px 2px;display:grid;gap:1px}
+.mini-t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--green)}
+.mini-t span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .pbtn{flex:none}
+body.hasmini .wrap{padding-bottom:170px}
+body.hasmini .toast{bottom:150px}
 .sq{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:44px}
 .sq:focus{outline:2px solid var(--green);outline-offset:1px}
 .streak{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-top:14px}
@@ -310,6 +318,11 @@ body.simple .wrap{padding-bottom:30px}
 
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<div class="mini card" id="mini" hidden>
+  <button class="mini-t" id="miniGo" aria-label="Revenir à la sourate de la boucle"><b id="miniName"></b><span id="miniSub"></span></button>
+  <button class="pbtn main" id="miniPlay" aria-label="Pause">⏸</button>
+  <button class="pbtn" id="miniStop" aria-label="Arrêter la boucle">■</button>
+</div>
 
 <script src="data/quran.js"></script>
 <script>
@@ -621,9 +634,10 @@ function route(){
   document.body.classList.remove('simple');
   const tab=['alphabet','lecture','sourates','quiz'].includes(h)?h:'accueil';
   document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
-  closeSheet();stopLoop();
+  closeSheet(); /* la boucle continue pendant qu'on navigue (mini-lecteur en bas) */
   ({accueil:Home,alphabet:Alphabet,lecture:Lecture,sourates:Surahs,quiz:Quiz})[tab]();
   window.scrollTo(0,0);
+  if(typeof updMini==='function')updMini();
 }
 window.addEventListener('hashchange',route);
 
@@ -658,7 +672,7 @@ function Home(){
   <div class="card hero"><div class="bism ar">${BISM}</div><p>Bienvenue ! Avance pas à pas, quelques minutes par jour.</p></div>
   ${streakHTML()}
   ${S.last&&SURAHS.find(x=>x.n===S.last.n)?(()=>{const x=SURAHS.find(y=>y.n===S.last.n);return `<button class="card resume" id="resume"><div class="ic">▶</div><div><b>Reprendre : ${x.name}</b><span>Verset ${S.last.k+1} sur ${x.a.length}</span></div></button>`;})():''}
-  ${S.loop&&Date.now()-S.loop.at<24*3600e3&&SURAHS[S.loop.si0]?(()=>{const L=S.loop,x=SURAHS.find(y=>y.n===L.n)||SURAHS[L.si0];return `<button class="card resume loopres" id="resumeLoop"><div class="ic">🔁</div><div><b>Reprendre ta boucle : ${x.name}</b><span>Verset ${L.k+1} · répétition ${L.rep+1}${L.reps?'/'+L.reps:' (∞)'}</span></div></button>`;})():''}
+  ${!LOOP.on&&S.loop&&Date.now()-S.loop.at<24*3600e3&&SURAHS[S.loop.si0]?(()=>{const L=S.loop,x=SURAHS.find(y=>y.n===L.n)||SURAHS[L.si0];return `<button class="card resume loopres" id="resumeLoop"><div class="ic">🔁</div><div><b>Reprendre ta boucle : ${x.name}</b><span>Verset ${L.k+1} · répétition ${L.rep+1}${L.reps?'/'+L.reps:' (∞)'}</span></div></button>`;})():''}
   <h3>Que veux-tu faire ?</h3>
   <div class="cats">
     <a class="card cat c1" href="#alphabet"><span class="ci ar">أ ب</span><b>Alphabet</b><span>${k}/28 lettres</span></a>
@@ -1263,9 +1277,11 @@ function blSync(){
   blMeta(); // écran verrouillé : sourate, verset et répétition en cours
   try{simpleUpdate(e);}catch(_){}
   // nouvelle sourate : on l'affiche (sans arrêter la boucle)
-  if(e.si!==SURAHS.indexOf(LOOP.s)){LOOP.s=SURAHS[e.si];LOOP.from=e.from;LOOP.to=e.to;}
+  const prevSi=SURAHS.indexOf(LOOP.s);
+  if(e.si!==prevSi){LOOP.s=SURAHS[e.si];LOOP.from=e.from;LOOP.to=e.to;}
   // l'écran affiche-t-il la bonne sourate ? (elle a pu changer pendant le verrouillage)
-  if(e.si!==CURSI&&document.visibilityState==='visible'&&/^#sourates/.test(location.hash||'')&&document.querySelector('.shead'))openSurah(e.si,true);
+  // seulement si on regardait la sourate de la boucle (pas si on consulte une autre sourate)
+  if(e.si!==CURSI&&CURSI===prevSi&&document.visibilityState==='visible'&&/^#sourates/.test(location.hash||'')&&document.querySelector('.shead'))openSurah(e.si,true);
   LOOP.k=e.k;LOOP.rep=e.rep;rememberPos(SURAHS[e.si],e.k);
   endTurn();
   document.querySelectorAll('.ayah.playing').forEach(a=>a.classList.remove('playing'));
@@ -1296,6 +1312,25 @@ LPA.addEventListener('ended',async()=>{
   toast(LP.after==='next'&&isLast?'Dernière sourate terminée, bârak Allâhu fîk !':'Boucle terminée');
   if(S.simple)setTimeout(Simple,60);
 });
+/* ---- mini-lecteur : la boucle reste contrôlable depuis les autres écrans ---- */
+function updMini(){
+  const m=$('#mini');if(!m)return;
+  const onLoopSurah=LOOP.on&&/^#sourates/.test(location.hash||'')&&!!document.querySelector('.shead')&&CURSI===SURAHS.indexOf(LOOP.s);
+  const show=!!(LOOP.on&&LOOP.s&&!S.simple&&!onLoopSurah);
+  m.hidden=!show;document.body.classList.toggle('hasmini',show);if(!show)return;
+  $('#miniName').textContent='🔁 '+LOOP.s.name;
+  $('#miniSub').textContent=`Verset ${(LOOP.k||0)+1} · répétition ${(LOOP.rep||0)+1}${LP.reps?'/'+LP.reps:' (∞)'}`;
+  const pb=$('#miniPlay');pb.hidden=!BL;pb.textContent=LPA.paused?'▶':'⏸';pb.setAttribute('aria-label',LPA.paused?'Reprendre':'Pause');
+}
+$('#miniGo').onclick=()=>{
+  if(!LOOP.on)return;const i=SURAHS.indexOf(LOOP.s);
+  if(!/^#sourates/.test(location.hash||'')){location.hash='#sourates';setTimeout(()=>{openSurah(i,true);blResync();updMini();},60);}
+  else{openSurah(i,true);blResync();updMini();}
+};
+$('#miniPlay').onclick=()=>{if(!BL)return;if(LPA.paused){BLUSERPAUSE=false;LPA.play().catch(()=>{});}else{BLUSERPAUSE=true;LPA.pause();blSave(true);}updMini();};
+$('#miniStop').onclick=()=>{stopLoop();updMini();};
+['play','pause'].forEach(ev=>LPA.addEventListener(ev,updMini));
+setInterval(updMini,600);
 function blResync(){if(!BL||!LOOP.on)return;BL.last=null;BLJUMP=true;blSync();BLJUMP=false;}
 let BLJUMP=false;
 ['visibilitychange','pageshow','focus'].forEach(ev=>(ev==='visibilitychange'?document:window).addEventListener(ev,()=>{if(document.visibilityState==='visible'){blResync();setTimeout(blResync,400);setTimeout(blResync,1200);}}));
@@ -1475,7 +1510,9 @@ function recPanel(s){
 let CURSI=-1;
 function openSurah(idx,keep){
   const s=SURAHS[idx];CURSI=idx;
-  if(!keep){stopLoop();CAL=null;LP.from=0;LP.to=s.a.length-1;}
+  if(LOOP.on&&LOOP.s===s)keep=true; /* on revient sur la sourate de la boucle en cours */
+  /* autre sourate : la boucle « récitation » continue (mini-lecteur) ; les autres modes s'arrêtent */
+  if(!keep){if(!(LOOP.on&&BL))stopLoop();CAL=null;LP.from=0;LP.to=s.a.length-1;}
   if(RECN!==s.n){const b=builtinRec(s.n);setRec(s.n,b);if(b&&!keep){LP.src='rec';LP.rate=0.9;}aGet(s.n).then(r=>{if(RECN===s.n&&r){setRec(s.n,r);if(calibrated())LP.src='rec';rerender();}});}
   const memoLabels=['Tout voir','Masquer la fin','1er mot seul','Tout masquer'];
   function hideMask(words){
@@ -1542,7 +1579,7 @@ function openSurah(idx,keep){
       ${idx<SURAHS.length-1?`<button class="btn ghost grow" id="nextS">${SURAHS[idx+1].name} →</button>`:''}
     </div>`;
     window.scrollTo(0,y);
-    $('#bk').onclick=()=>{stopLoop();Surahs();};
+    $('#bk').onclick=()=>{Surahs();updMini();};
     const ay=$('#ayat');
     const syncChips=()=>{$('#cTr').classList.toggle('on',R.tr);$('#cFr').classList.toggle('on',R.fr);ay.classList.toggle('notr',!R.tr);ay.classList.toggle('nofr',!R.fr);
       view.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===R.memo));$('#memoHint').hidden=!(R.memo>0);};
