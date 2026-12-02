@@ -993,6 +993,7 @@ function wordFracs(s,k){
 let LIT={k:-1,j:-1};
 function clearLit(){document.querySelectorAll('.w.lit,.w.read').forEach(w=>w.classList.remove('lit','read'));LIT={k:-1,j:-1};}
 function lightWord(s,k,frac){
+  if(!surahShown(s)){if(LIT.k!==-1)clearLit();return;}
   const fr=wordFracs(s,k);let j=0;for(let i=0;i<fr.length;i++)if(frac>=fr[i])j=i;
   if(LIT.k===k&&LIT.j===j)return;
   if(LIT.k!==k){clearLit();}
@@ -1285,7 +1286,7 @@ function blSync(){
   LOOP.k=e.k;LOOP.rep=e.rep;rememberPos(SURAHS[e.si],e.k);
   endTurn();
   document.querySelectorAll('.ayah.playing').forEach(a=>a.classList.remove('playing'));
-  const el=document.querySelector(`.ayah[data-k="${e.k}"]`);
+  const el=loopAyah(e.k);
   if(e.kind==='v'&&el){el.classList.add('playing');if(document.visibilityState==='visible')el.scrollIntoView({behavior:BLJUMP?'auto':'smooth',block:'center'});}
   const st=$('#loopStatus');
   if($('#tapGo')&&!LPA.paused)$('#tapGo').remove();
@@ -1384,7 +1385,7 @@ function loopMark(s,from,to){
   return k=>{
     if(k===curK)return;curK=k;LOOP.k=k;rememberPos(s,k);
     document.querySelectorAll('.ayah.playing').forEach(a=>a.classList.remove('playing'));
-    const el=document.querySelector(`.ayah[data-k="${k}"]`);
+    const el=loopAyah(k);
     if(el){el.classList.add('playing');el.scrollIntoView({behavior:'smooth',block:'center'});}
     const st=$('#loopStatus');
     if(st&&!NEEDTAP)st.textContent=(from===to?`Verset ${k+1}`:`Versets ${from+1}–${to+1} · verset ${k+1}`)+` · répétition ${LOOP.rep+1}${LP.reps?'/'+LP.reps:' (∞)'}`;
@@ -1412,7 +1413,7 @@ function step(){
   if(LP.src==='rec'&&!LP.echo){recRun();return;}
   const tok=LOOP.tok, s=LOOP.s, k=LOOP.k, txt=s.a[k][0];rememberPos(s,k);
   document.querySelectorAll('.ayah.playing').forEach(a=>a.classList.remove('playing'));
-  const el=document.querySelector(`.ayah[data-k="${k}"]`);
+  const el=loopAyah(k);
   if(el){el.classList.add('playing');el.scrollIntoView({behavior:'smooth',block:'center'});}
   const st=$('#loopStatus');
   if(st)st.textContent=`Verset ${k+1} · répétition ${LOOP.rep+1}${LP.reps?'/'+LP.reps:' (∞)'}`;
@@ -1446,7 +1447,7 @@ function step(){
 }
 function yourTurn(k,ms){
   clearLit();
-  const el=document.querySelector(`.ayah[data-k="${k}"]`);
+  const el=loopAyah(k);
   if(el){el.classList.add('yourturn');const b=document.createElement('div');b.className='turnbar';b.innerHTML='<span>🗣 À toi ! Répète le verset</span><i style="animation-duration:'+ms+'ms"></i>';el.appendChild(b);}
   const st=$('#loopStatus');if(st)st.textContent=`🗣 À toi : verset ${k+1}`;
 }
@@ -1508,6 +1509,9 @@ function recPanel(s){
 }
 
 let CURSI=-1;
+/* la sourate affichée est-elle celle-ci ? (sinon : pas de surlignage ni d'animation) */
+function surahShown(s){return !!s&&SURAHS[CURSI]===s&&/^#sourates/.test(location.hash||'')&&!!document.querySelector('.shead');}
+function loopAyah(k){return surahShown(LOOP.s)?document.querySelector(`.ayah[data-k="${k}"]`):null;}
 function openSurah(idx,keep){
   const s=SURAHS[idx];CURSI=idx;
   if(LOOP.on&&LOOP.s===s)keep=true; /* on revient sur la sourate de la boucle en cours */
@@ -1638,7 +1642,7 @@ function openSurah(idx,keep){
     const p=$('#prevS'),n=$('#nextS');
     if(p)p.onclick=()=>{openSurah(idx-1);};
     if(n)n.onclick=()=>{openSurah(idx+1);};
-    if(wasOn&&LOOP.on){const b=$('#loopGo');b.textContent='■ Arrêter';b.classList.add('gold');const el=document.querySelector(`.ayah[data-k="${LOOP.k}"]`);if(el)el.classList.add('playing');}
+    if(wasOn&&LOOP.on){const b=$('#loopGo');b.textContent='■ Arrêter';b.classList.add('gold');const el=loopAyah(LOOP.k);if(el)el.classList.add('playing');}
   }
   rerender=render;
   render();window.scrollTo(0,0);
