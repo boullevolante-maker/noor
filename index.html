@@ -644,6 +644,7 @@ window.addEventListener('hashchange',route);
 /* ---------- HORS LIGNE ---------- */
 const PACK=[1].concat(Array.from({length:37},(_,i)=>78+i)); /* Al-Fâtiha + Juz' Amma */
 const PACKMB=()=>PACK.reduce((a,n)=>a+vtotal(n),0)*16000/1048576;
+const packDone=()=>PACK.every(n=>S.off&&S.off[n]);
 function offlineStatus(){const ok=PACK.filter(n=>S.off&&S.off[n]).length;return Promise.resolve({ok,total:PACK.length});}
 async function keepSurah(n,onp){
   await vbufAll(catList(n),onp);
@@ -663,6 +664,8 @@ async function downloadAll(btn,out){
   const st=await offlineStatus();
   out.textContent=fail?`⚠️ ${st.ok}/${st.total} sourates gardées. Vérifie la connexion et réessaie.`:`✓ Al-Fâtiha et le Juz' Amma sont sur ton téléphone (${st.ok} sourates + 28 lettres).`;
   btn.textContent=fail?'Réessayer':'✓ Prêt pour le hors ligne';
+  /* pack complet : la carte n'a plus d'utilité, on la retire de l'accueil */
+  if(!fail&&packDone()){const c=btn.closest('.offl');if(c)setTimeout(()=>{c.style.transition='opacity .5s';c.style.opacity='0';setTimeout(()=>c.remove(),500);},2500);}
 }
 
 /* ---------- HOME ---------- */
@@ -689,15 +692,15 @@ function Home(){
     <a class="card step" href="#sourates"><div class="num">5</div><div><b>Mémoriser les sourates</b><span>Al-Fâtiha puis les sourates courtes</span></div></a>
   </div>
   <button class="card resume" id="goSimple"><div class="ic" style="background:var(--gold)">👵</div><div><b>Mode simple</b><span>Gros boutons : on touche une sourate, tout s'enchaîne. Idéal pour une personne âgée.</span></div></button>
-  <div class="card pad offl"><b>📥 Mode hors ligne</b>
+  ${packDone()?'':`<div class="card pad offl"><b>📥 Mode hors ligne</b>
     <p class="sub" style="margin:4px 0 10px">Garde Al-Fâtiha et tout le Juz' Amma (sourates 78 à 114) sur ton téléphone pour les écouter sans réseau : environ ${Math.round(PACKMB())} Mo, à faire en Wi-Fi.</p>
     <button class="btn" id="offBtn" style="width:100%">Télécharger Al-Fâtiha + Juz' Amma</button>
     <p class="hint" id="offOut" style="text-align:left;margin:8px 0 0"></p>
-    <p class="hint" style="text-align:left;margin:6px 0 0">Pour une autre sourate : ouvre-la et touche « Garder hors ligne ». Les versets déjà écoutés restent aussi sur le téléphone.</p></div>
+    <p class="hint" style="text-align:left;margin:6px 0 0">Pour une autre sourate : ouvre-la et touche « Garder hors ligne ». Les versets déjà écoutés restent aussi sur le téléphone.</p></div>`}
   <p class="foot">Ta progression est gardée sur cet appareil.</p>`;
   const ob=$('#offBtn'),oo=$('#offOut');
-  offlineStatus().then(st=>{if(st.ok===st.total){ob.textContent='✓ Prêt pour le hors ligne';oo.textContent=`${st.ok}/${st.total} sourates (Al-Fâtiha + Juz' Amma) déjà sur ton téléphone.`;}else if(st.ok)oo.textContent=`${st.ok}/${st.total} sourates (Al-Fâtiha + Juz' Amma) déjà sur ton téléphone.`;});
-  ob.onclick=()=>downloadAll(ob,oo);
+  if(ob){offlineStatus().then(st=>{if(st.ok===st.total){ob.textContent='✓ Prêt pour le hors ligne';oo.textContent=`${st.ok}/${st.total} sourates (Al-Fâtiha + Juz' Amma) déjà sur ton téléphone.`;}else if(st.ok)oo.textContent=`${st.ok}/${st.total} sourates (Al-Fâtiha + Juz' Amma) déjà sur ton téléphone.`;});
+  ob.onclick=()=>downloadAll(ob,oo);}
   const rl=$('#resumeLoop');if(rl)rl.onclick=resumeSavedLoop;
   $('#goSimple').onclick=simpleOn;
   const rs=$('#resume');if(rs)rs.onclick=()=>{const i=SURAHS.findIndex(x=>x.n===S.last.n),k=S.last.k;location.hash='#sourates';setTimeout(()=>{openSurah(i);setTimeout(()=>{const el=document.querySelector(`.ayah[data-k="${k}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),1500);}},80);},60);};
