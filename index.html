@@ -273,6 +273,7 @@ body.simple .wrap{padding-bottom:30px}
 .sp-arn{margin-left:auto;font-size:30px}
 .sp-resume{border-color:var(--gold);margin-bottom:6px}.sp-resume .sp-ic{background:var(--gold)}
 .sp-exit{display:block;margin:28px auto 0;border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline;padding:10px}
+.sp-exit-top{margin:0 0 6px auto;text-decoration:none;font-size:15px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 .mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:696px;z-index:25;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--green)}
@@ -495,6 +496,35 @@ function forms(L){
 let arVoice=null;
 function loadVoices(){try{const v=speechSynthesis.getVoices();arVoice=v.find(x=>/^ar/i.test(x.lang))||null;}catch(e){}}
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}
+/* mots des leçons : vraie voix (Quran.com, mot par mot), gardée sur le téléphone ; sinon voix de l'iPhone */
+const WBWURL=k=>'https://audio.qurancdn.com/wbw/'+k+'.mp3';
+const WPLAYER=new Audio();WPLAYER.preload='auto';
+async function wbwBlob(k){
+  try{const c=await aGet('w'+k);if(c&&c.size)return c;}catch(e){}
+  const r=await fetch(WBWURL(k));if(!r.ok)throw new Error('http');
+  const b=await r.blob();if(!b.size)throw new Error('vide');
+  try{await aPut('w'+k,b);delete MEMREC['w'+k];}catch(e){}
+  return b;
+}
+let WURL=null;
+function sayWord(w){
+  const k=WBW[w];if(!k){speak(w);return;}
+  try{speechSynthesis.cancel();}catch(e){}
+  const tok=(sayWord.t=(sayWord.t||0)+1);
+  const play=src=>{if(tok!==sayWord.t)return;try{WPLAYER.pause();}catch(e){}WPLAYER.src=src;const p=WPLAYER.play();if(p&&p.catch)p.catch(()=>{});};
+  wbwBlob(k).then(b=>{if(WURL)URL.revokeObjectURL(WURL);WURL=URL.createObjectURL(b);play(WURL);})
+    .catch(()=>{ /* le site ne laisse pas garder le son : on le lit en direct */
+      if(navigator.onLine===false){toast('Pas de réseau : ce mot n\'est pas encore sur ton téléphone');return;}
+      WPLAYER.onerror=()=>{WPLAYER.onerror=null;if(tok===sayWord.t)speak(w);};play(WBWURL(k));});
+}
+/* garde les mots des leçons sur le téléphone (petits fichiers) */
+let WBWPRE=null;
+function prefetchWords(){
+  if(WBWPRE||navigator.onLine===false)return WBWPRE||Promise.resolve();
+  const keys=[...new Set(Object.values(WBW))];let i=0;
+  const worker=async()=>{while(i<keys.length){const k=keys[i++];try{await wbwBlob(k);}catch(e){}}};
+  return WBWPRE=Promise.all([worker(),worker(),worker()]).finally(()=>{WBWPRE=null;});
+}
 function speak(t){
   try{
     if(!('speechSynthesis' in window)) throw 0;
@@ -559,6 +589,7 @@ function Simple(){
   const playing=LOOP.on&&BL;
   const L=S.loop&&Date.now()-S.loop.at<24*3600e3&&SURAHS[S.loop.si0]?S.loop:null;
   view.innerHTML=`
+  <button class="sp-exit sp-exit-top" id="spExitTop">✕ Quitter le mode simple</button>
   <div class="sp-head"><div class="ar sp-bism">${BISM}</div></div>
   <div class="card sp-player" id="spPlayer" ${playing?'':'hidden'}>
     <div class="sp-now" id="spNow">…</div>
@@ -581,13 +612,14 @@ function Simple(){
   $('#spNext').onclick=()=>simpleJump(1);
   $('#spPrev').onclick=()=>simpleJump(-1);
   $('#spStop').onclick=()=>{stopLoop();Simple();};
-  $('#spExit').onclick=()=>{if(confirmExit())simpleOff();};
+  $('#spExit').onclick=e=>{if(confirmExit(e.currentTarget))simpleOff();};
+  $('#spExitTop').onclick=e=>{if(confirmExit(e.currentTarget))simpleOff();};
   if(playing){BL.last=null;blSync();}
   window.scrollTo(0,0);
 }
-function confirmExit(){ // pas de confirm() possible : deux touchers
-  const b=$('#spExit');if(b.dataset.armed){return true;}
-  b.dataset.armed=1;b.textContent='Toucher encore pour quitter le mode simple';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Quitter le mode simple';}},4000);return false;
+function confirmExit(b){ // pas de confirm() possible : deux touchers
+  b=b||$('#spExit');if(b.dataset.armed){return true;}
+  const t=b.textContent;b.dataset.armed=1;b.textContent='Toucher encore pour quitter';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t;}},4000);return false;
 }
 function simplePlay(si,k){
   const s=SURAHS[si];
@@ -671,6 +703,7 @@ async function downloadAll(btn,out){
     if(S.off&&S.off[n])continue;
     try{await keepSurah(n,(d,t)=>{out.textContent=`${s.name} (${i+1}/${PACK.length})… ${Math.round(d*100/t)} %`;});}catch(e){fail++;}
   }
+  out.textContent='Mots des leçons…';await prefetchWords();
   out.textContent='Sons des lettres…';
   for(const n of Object.values(LETTER_AUDIO)){try{await getLetterBlob(n);}catch(e){fail++;}}
   btn.disabled=false;
@@ -1869,16 +1902,18 @@ function arTajwidVerse(text){
 
 /* ---------- LECTURE ---------- */
 const CONS={'ب':'b','ت':'t','ث':'th','ج':'dj','ح':'ḥ','خ':'kh','د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'ch','ص':'ṣ','ض':'ḍ','ط':'ṭ','ظ':'ẓ','ع':'ʿ','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w','ي':'y'};
+/* mots des leçons : enregistrements « mot par mot » de Quran.com (sourate_verset_mot) */
+const WBW={"كَتَبَ": "002_187_028", "ذَهَبَ": "002_017_010", "جَعَلَ": "002_022_002", "فَتَحَ": "002_076_015", "خَلَقَ": "087_002_002", "صَدَقَ": "003_095_002", "أَكَلَ": "005_003_017", "سَأَلَ": "070_001_001", "عَمِلَ": "006_054_016", "شَرِبَ": "002_249_011", "سَمِعَ": "003_181_002", "عَلِمَ": "002_060_015", "كُتِبَ": "002_180_001", "خُلِقَ": "086_005_004", "مِنْ": "080_018_001", "قُلْ": "112_001_001", "لَمْ": "079_046_004", "هَلْ": "079_015_001", "بَعْدَ": "079_030_002", "يَعْلَمُ": "087_007_006", "نَعْبُدُ": "001_005_002", "قَالَ": "083_013_005", "كَانَ": "078_017_004", "يَقُولُ": "090_006_001", "فِيهَا": "078_023_002", "قُولُوا": "002_136_001", "نَادَى": "019_003_002", "رَبِّ": "001_002_003", "إِنَّ": "078_017_001", "ثُمَّ": "078_005_001", "كُلَّ": "002_276_009", "عَلَّمَ": "096_004_002", "صَلَّى": "096_010_003", "كِتَابٌ": "083_009_001", "بَيْتٌ": "017_093_004", "أَحَدٌ": "089_025_005", "رَسُولًا": "002_129_004", "نَارًا": "088_004_002", "بَلَدٍ": "016_007_004", "اللَّهُ": "079_025_002", "الْحَمْدُ": "001_002_001", "الرَّحْمَٰنُ": "078_038_012", "النَّاسُ": "083_006_003", "الْفَلَقِ": "113_001_004", "الصَّمَدُ": "112_002_002", "الْكَوْثَرَ": "108_001_003", "الْقَمَرُ": "054_001_004"};
 const W=(w,sy,fr,r,note)=>({w,sy,fr,r:r||sy.map(x=>x[1]).join('-'),note});
 const LESSONS=[
  {id:'syl',t:'Les syllabes',d:'Une lettre + une voyelle = un son',syl:true},
  {id:'fatha',t:'Mots avec fatha',d:'Trois lettres, toutes avec « a »',tip:"Chaque lettre porte une fatha (petit trait au-dessus) : on lit « a » après chaque lettre. Lis de droite à gauche, syllabe par syllabe.",words:[
   W('كَتَبَ',[['كَ','ka'],['تَ','ta'],['بَ','ba']],'il a écrit'),
   W('ذَهَبَ',[['ذَ','dha'],['هَ','ha'],['بَ','ba']],'il est parti'),
-  W('جَلَسَ',[['جَ','dja'],['لَ','la'],['سَ','sa']],"il s'est assis"),
+  W('جَعَلَ',[['جَ','dja'],['عَ','ʿa'],['لَ','la']],'Il a fait'),
   W('فَتَحَ',[['فَ','fa'],['تَ','ta'],['حَ','ḥa']],'il a ouvert'),
   W('خَلَقَ',[['خَ','kha'],['لَ','la'],['قَ','qa']],'Il a créé'),
-  W('نَصَرَ',[['نَ','na'],['صَ','ṣa'],['رَ','ra']],'il a secouru'),
+  W('صَدَقَ',[['صَ','ṣa'],['دَ','da'],['قَ','qa']],'il a dit vrai'),
   W('أَكَلَ',[['أَ','a'],['كَ','ka'],['لَ','la']],'il a mangé'),
   W('سَأَلَ',[['سَ','sa'],['أَ','a'],['لَ','la']],'il a demandé')]},
  {id:'mix',t:'Fatha, kasra, damma',d:'Les trois voyelles courtes mélangées',tip:"Fatha (au-dessus) = « a », kasra (en dessous) = « i », damma (petit wâw au-dessus) = « ou ». Regarde bien la voyelle de chaque lettre.",words:[
@@ -1893,7 +1928,7 @@ const LESSONS=[
   W('قُلْ',[['قُلْ','qoul']],'dis !'),
   W('لَمْ',[['لَمْ','lam']],'ne … pas'),
   W('هَلْ',[['هَلْ','hal']],'est-ce que ?'),
-  W('أَنْتَ',[['أَنْ','an'],['تَ','ta']],'toi'),
+  W('بَعْدَ',[['بَعْ','baʿ'],['دَ','da']],'après'),
   W('يَعْلَمُ',[['يَعْ','yaʿ'],['لَ','la'],['مُ','mou']],'il sait'),
   W('نَعْبُدُ',[['نَعْ','naʿ'],['بُ','bou'],['دُ','dou']],'nous adorons')]},
  {id:'madd',t:'Les voyelles longues',d:'Allonger le son : â, î, oû',tip:"Fatha + alif (ـَا) = « â » long. Kasra + yâ (ـِي) = « î » long. Damma + wâw (ـُو) = « oû » long. On tient le son deux fois plus longtemps.",words:[
@@ -1916,16 +1951,16 @@ const LESSONS=[
   W('أَحَدٌ',[['أَ','a'],['حَ','ḥa'],['دٌ','doun']],'un, unique'),
   W('رَسُولًا',[['رَ','ra'],['سُو','soû'],['لًا','lan']],'un messager'),
   W('نَارًا',[['نَا','nâ'],['رًا','ran']],'un feu'),
-  W('قَلَمٍ',[['قَ','qa'],['لَ','la'],['مٍ','min']],"(d')un stylo")]},
+  W('بَلَدٍ',[['بَ','ba'],['لَ','la'],['دٍ','din']],"(d')une cité")]},
  {id:'coran',t:'Mots du Coran',d:"L'article « al » et les mots de tes sourates",tip:"« al- » = « le, la ». Si la lettre suivante porte un soukoun sur le lâm (الْ), on prononce « al » : lettre <b>lunaire</b>. Si la lettre suivante a une chadda, le lâm est muet et la lettre est doublée : lettre <b>solaire</b> (الرَّحْمَٰن = « ar-raḥmân »).",words:[
   W('اللَّهُ',[['ال','al'],['لَّ','lâ'],['هُ','hou']],'Allah','Al-lâ-hou',"Le lâm avec chadda se prononce avec un « â » long."),
   W('الْحَمْدُ',[['الْ','al'],['حَمْ','ḥam'],['دُ','dou']],'la louange',null,'Lettre lunaire : le « l » se prononce.'),
   W('الرَّحْمَٰنُ',[['ال','a'],['رَّحْ','rraḥ'],['مَٰ','mâ'],['نُ','nou']],'le Tout Miséricordieux','ar-raḥ-mâ-nou','Lettre solaire : le « l » ne se prononce pas. Le petit alif au-dessus (ـٰ) allonge le « a ».'),
   W('النَّاسُ',[['ال','a'],['نَّا','nnâ'],['سُ','sou']],'les hommes','an-nâ-sou','Lettre solaire.'),
-  W('الْفَلَقُ',[['الْ','al'],['فَ','fa'],['لَ','la'],['قُ','qou']],"l'aube naissante",null,'Lettre lunaire.'),
+  W('الْفَلَقِ',[['الْ','al'],['فَ','fa'],['لَ','la'],['قِ','qi']],"(de) l'aube naissante",null,'Lettre lunaire.'),
   W('الصَّمَدُ',[['ال','a'],['صَّ','ṣṣa'],['مَ','ma'],['دُ','dou']],"l'Absolu",'aṣ-ṣa-ma-dou','Lettre solaire.'),
-  W('الْكَوْثَرُ',[['الْ','al'],['كَوْ','kaw'],['ثَ','tha'],['رُ','rou']],"l'Abondance",null,'Lettre lunaire.'),
-  W('الْعَصْرُ',[['الْ','al'],['عَصْ','ʿaṣ'],['رُ','rou']],'le Temps',null,'Lettre lunaire.')]}
+  W('الْكَوْثَرَ',[['الْ','al'],['كَوْ','kaw'],['ثَ','tha'],['رَ','ra']],"l'Abondance",null,'Lettre lunaire.'),
+  W('الْقَمَرُ',[['الْ','al'],['قَ','qa'],['مَ','ma'],['رُ','rou']],'la lune',null,'Lettre lunaire.')]}
 ];
 const NONCON='اأإآدذرزوىءة';
 const baseLetters=s=>[...s].filter(c=>!/[ً-ْٰـ]/.test(c));
@@ -1940,6 +1975,7 @@ const readKey=w=>'r:'+w;
 function lessonDone(L){return L.words?L.words.filter(x=>S.known[readKey(x.w)]).length:0;}
 
 function Lecture(){
+  setTimeout(prefetchWords,800);
   view.innerHTML=`<h2>Apprendre à lire</h2><p class="sub">Des syllabes jusqu'aux mots de tes sourates, pas à pas.</p>
   <div class="qmenu">${LESSONS.map((L,i)=>{const n=L.words?L.words.length:0,d=lessonDone(L);
     return `<button class="card" data-l="${i}"><div class="ic">${i+1}</div><div class="grow"><b>${L.t}</b><span>${L.d}</span>
@@ -1985,7 +2021,7 @@ function openLesson(li,wi,showCut,showRead){
   $('#bk').onclick=Lecture;
   $('#cut').onclick=()=>openLesson(li,wi,!showCut,showRead);
   $('#rd').onclick=()=>openLesson(li,wi,showCut,!showRead);
-  $('#say').onclick=()=>speak(x.w);
+  $('#say').onclick=()=>sayWord(x.w);
   $('#know').onclick=()=>{if(S.known[k])delete S.known[k];else S.known[k]=1;save();openLesson(li,wi,showCut,showRead);};
   $('#prev').onclick=()=>wi>0&&openLesson(li,wi-1);
   $('#next').onclick=()=>wi<L.words.length-1?openLesson(li,wi+1):lessonQuiz(li);
@@ -2015,7 +2051,7 @@ function lessonQuiz(li){
     let done=false;
     view.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=b.dataset.o===x.r;
       if(ok){score++;b.classList.add('ok');}else{b.classList.add('ko');view.querySelectorAll('.opt').forEach(z=>{if(z.dataset.o===x.r)z.classList.add('ok');});}
-      speak(x.w);n++;setTimeout(next,ok?900:1800);});
+      sayWord(x.w);n++;setTimeout(next,ok?1200:2200);});
   }
   next();
 }
