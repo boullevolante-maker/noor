@@ -645,6 +645,15 @@ window.addEventListener('hashchange',route);
 const PACK=[1].concat(Array.from({length:37},(_,i)=>78+i)); /* Al-Fâtiha + Juz' Amma */
 const PACKMB=()=>PACK.reduce((a,n)=>a+vtotal(n),0)*16000/1048576;
 const packDone=()=>PACK.every(n=>S.off&&S.off[n]);
+/* iPhone peut effacer les sons quand la mémoire manque : on vérifie et on corrige les marques */
+async function offlineCheck(){
+  if(!S.off||!Object.keys(S.off).length)return;
+  try{const d=await idb();const keys=await new Promise(res=>{const q=d.transaction('audio').objectStore('audio').getAllKeys();q.onsuccess=()=>res(new Set(q.result));q.onerror=()=>res(null);});
+    if(!keys)return;let ch=false;
+    for(const n of Object.keys(S.off)){const v=VDUR[n];if(!v)continue;for(let k=1;k<=v.length;k++){if(!keys.has('e'+n+':'+k)){delete S.off[n];ch=true;break;}}}
+    if(ch){save();if(/^#accueil|^$/.test(location.hash||''))route();}
+  }catch(e){}
+}
 function offlineStatus(){const ok=PACK.filter(n=>S.off&&S.off[n]).length;return Promise.resolve({ok,total:PACK.length});}
 async function keepSurah(n,onp){
   await vbufAll(catList(n),onp);
@@ -785,7 +794,7 @@ function Surahs(){
   <p class="hint" id="snone" hidden>Aucune sourate trouvée.</p>
   <div class="slist">${SURAHS.map((s,i)=>`<button class="card sitem ${S.mem[s.n]?'mem':''}" data-i="${i}" data-q="${(s.n+' '+s.name+' '+s.fr+' '+s.ar).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}" data-l="${s.lvl}">
     <div class="no"><span>${s.n}</span></div>
-    <div class="meta"><b>${s.name}${S.mem[s.n]?'<span class="badge">✓ Mémorisée</span>':''}</b><span>${s.fr} · ${s.a.length} versets · ${s.lvl}</span></div>
+    <div class="meta"><b>${s.name}${S.mem[s.n]?'<span class="badge">✓ Mémorisée</span>':''}</b><span>${s.fr} · ${s.a.length} versets · ${s.lvl}${S.off&&S.off[s.n]?' · 📥 hors ligne':''}</span></div>
     <div class="arn">${s.ar}</div></button>`).join('')}</div>
   <p class="foot">Texte arabe selon la lecture de Hafs, conforme au texte de Tanzil.net. Les traductions sont des approximations du sens, pas le Coran lui-même.</p>`;
   view.querySelectorAll('.sitem').forEach(b=>b.onclick=()=>openSurah(+b.dataset.i));
@@ -950,7 +959,7 @@ function setRec(n,r){
 function showLoad(){
   const t=$('#pTime');if(!t)return;
   if(REC&&REC.loading)t.textContent='Chargement de la récitation…';
-  else if(REC&&REC.err&&!isFinite(PLAYER.duration))t.textContent='Récitation indisponible (connexion ?)';
+  else if(REC&&REC.err&&!isFinite(PLAYER.duration))t.textContent=navigator.onLine===false?'Pas de réseau : cette sourate n\'est pas sur ton téléphone':'Récitation indisponible (connexion ?)';
   else t.textContent=fmt(PLAYER.currentTime)+' / '+fmt(PLAYER.duration);
 }
 PLAYER.addEventListener('loadedmetadata',showLoad);
@@ -1161,7 +1170,7 @@ function planChunk(si,from,to){
   const items=[],tl=[],ends=[];let t=0;
   const addItem=(it,d)=>{items.push(it);t+=d;ends.push(t);};
   const addSil=sec=>{const n=Math.max(1,Math.round(sec/SILDUR));const t0=t;for(let i=0;i<n;i++)addItem('S',SILDUR);return [t0,t];};
-  let i=si,f=from,tt=to,cont=null;
+  let i=si,f=from,tt=to,cont=null,offStop=null;
   const reps=LP.reps||1;
   while(true){
     const s=SURAHS[i],d=VDUR[s.n];if(!d)break;
@@ -1174,11 +1183,12 @@ function planChunk(si,from,to){
     }
     if(!LP.reps||LP.after!=='next')break;
     const ni=i+1;if(!SURAHS[ni]||!VDUR[SURAHS[ni].n])break;
+    if(navigator.onLine===false&&!(S.off&&S.off[SURAHS[ni].n])){offStop=SURAHS[ni];break;}
     if(t>MAXSEC){cont={si:ni};break;}
     const [a,b]=addSil(1.5);tl.push({t0:a,t1:b,n:SURAHS[ni].n,si:ni,k:0,rep:0,kind:'next',from:0,to:SURAHS[ni].a.length-1});
     i=ni;f=0;tt=SURAHS[ni].a.length-1;
   }
-  return {items,tl,ends,dur:t,cont};
+  return {items,tl,ends,dur:t,cont,offStop};
 }
 /* 2) on télécharge les versets en parallèle, dans l'ordre ; le son démarre dès le début prêt */
 async function buildChunk(si,from,to){
@@ -1209,21 +1219,36 @@ async function blobLoop(s,from,to){
        Au-delà, on démarre avec 20 s d'avance et on complète ensuite. */
     const enough=c===plan.items.length||(plan.dur>20*60&&plan.ends[c-1]>=20);
     if(!enough){const st=$('#loopStatus');if(st&&!$('#tapGo'))st.textContent=`Préparation… ${plan.pct()} %`;}
-    if(c>0&&enough){started=true;playChunk({parts:plan.parts(c),tl:plan.tl,dur:plan.dur,cont:plan.cont,partial:c<plan.items.length,readyEnd:plan.ends[c-1]},tok);}
+    if(c>0&&enough){started=true;playChunk({parts:plan.parts(c),tl:plan.tl,dur:plan.dur,cont:plan.cont,offStop:plan.offStop,partial:c<plan.items.length,readyEnd:plan.ends[c-1]},tok);}
   };
   plan.onGot=tryStart;tryStart();
   try{await plan.done;}catch(e){
     if(tok!==LOOP.tok)return;
-    if(!started){toast('Récitation pas encore téléchargée : boucle classique (écran allumé)');recRun();return;}
+    if(!started){toast(navigator.onLine===false?'Pas de réseau : cette sourate n\'est pas sur ton téléphone':'Récitation pas encore téléchargée : boucle classique (écran allumé)');recRun();return;}
+    blTruncate(plan,tok);return;
   }
   if(tok!==LOOP.tok)return;
   if(!started){tryStart();return;}
   if(BL&&BL.partial)swapFull(plan.parts(plan.items.length),tok);
 }
+/* pas de réseau en cours de route : on coupe la boucle à ce qui est déjà sur le téléphone */
+function blTruncate(plan,tok){
+  if(!BL||tok!==LOOP.tok)return;
+  const c=plan.readyCount();if(!c)return;
+  const end=plan.ends[c-1];
+  const tl=plan.tl.filter(e=>e.t1<=end+0.01);
+  while(tl.length&&tl[tl.length-1].kind==='next')tl.pop();
+  if(!tl.length)return;
+  const lastT=tl[tl.length-1].t1;let k=plan.ends.findIndex(x=>x>=lastT-0.01)+1;if(k<1)k=c;
+  const missing=plan.tl.find(e=>e.t1>lastT+0.01&&e.kind!=='gap');
+  BL.tl=tl;BL.dur=lastT;BL.cont=null;BL.offStop=missing?SURAHS[missing.si]:null;
+  swapFull(plan.parts(Math.min(k,c)),tok);
+  if(BL.offStop)toast(`Pas de réseau : ${BL.offStop.name} n'est pas sur ton téléphone`);
+}
 function playChunk(ch,tok){
   if(BL&&BL.url){try{URL.revokeObjectURL(BL.url);}catch(e){}}
   const url=URL.createObjectURL(new Blob(xingParts(ch.parts),{type:'audio/mpeg'}));
-  BL={url,tl:ch.tl,dur:ch.dur,cont:ch.cont,tok,last:null,si0:LOOP.si0,from0:LOOP.from0,to0:LOOP.to0,partial:!!ch.partial,readyEnd:ch.readyEnd};
+  BL={url,tl:ch.tl,dur:ch.dur,cont:ch.cont,offStop:ch.offStop||null,tok,last:null,si0:LOOP.si0,from0:LOOP.from0,to0:LOOP.to0,partial:!!ch.partial,readyEnd:ch.readyEnd};
   LPA.pause();LPA.src=url;LPA.loop=!LP.reps&&!ch.partial;
   const seekTo=RESUMEAT;RESUMEAT=0;
   if(seekTo>0)LPA.addEventListener('loadedmetadata',()=>{try{LPA.currentTime=Math.min(seekTo,Math.max(0,LPA.duration-1));}catch(e){}},{once:true});else LPA.currentTime=0;
@@ -1302,20 +1327,33 @@ function blSync(){
 }
 LPA.addEventListener('timeupdate',()=>{blSync();blSave();});
 LPA.addEventListener('play',()=>{kickRaf();});
-LPA.addEventListener('ended',async()=>{
-  if(!BL||!LOOP.on)return;
+async function blEnded(){
+  if(!BL||!LOOP.on||BL.ending)return;
   const tok=BL.tok;
   if(BL.partial){BL.waitFull=true;const st=$('#loopStatus');if(st)st.textContent='Chargement de la suite…';return;}
   if(BL.cont){ // suite (sourates d'après) quand l'application se réveille
+    BL.ending=true;
     try{const s2=SURAHS[BL.cont.si];const plan=await buildChunk(BL.cont.si,0,s2.a.length-1);await plan.done;
       if(tok===LOOP.tok)playChunk({parts:plan.parts(plan.items.length),tl:plan.tl,dur:plan.dur,cont:plan.cont},tok);}catch(e){stopLoop();toast('Suite impossible : vérifie la connexion');}
     return;
   }
-  const last=BL.last||BL.tl[BL.tl.length-1];const isLast=last.si>=SURAHS.length-1;
+  const last=BL.last||BL.tl[BL.tl.length-1];const isLast=last.si>=SURAHS.length-1,offS=BL.offStop;
   stopLoop();
+  if(offS){toast(`Pas de réseau : ${offS.name} n'est pas sur ton téléphone. Télécharge-la quand tu as du réseau.`);if(S.simple)setTimeout(Simple,60);return;}
   toast(LP.after==='next'&&isLast?'Dernière sourate terminée, bârak Allâhu fîk !':'Boucle terminée');
   if(S.simple)setTimeout(Simple,60);
-});
+}
+LPA.addEventListener('ended',blEnded);
+/* filet de sécurité : si le son reste figé tout au bout sans signaler la fin, on enchaîne quand même */
+let BLST={t:-1,c:0};
+setInterval(()=>{
+  if(!BL||!LOOP.on||LPA.paused||BL.partial||BL.ending){BLST.c=0;BLST.t=-1;return;}
+  const t=LPA.currentTime;
+  if(Math.abs(t-BLST.t)<0.05&&t>=BL.dur-1.5){
+    if(++BLST.c>=2){BLST.c=0;if(LPA.loop){try{LPA.currentTime=0;}catch(e){}LPA.play().catch(()=>{});}else blEnded();}
+  }else BLST.c=0;
+  BLST.t=t;
+},1000);
 /* ---- mini-lecteur : la boucle reste contrôlable depuis les autres écrans ---- */
 function updMini(){
   const m=$('#mini');if(!m)return;
@@ -2081,6 +2119,7 @@ function runQuiz(type){
 }
 
 route();
+setTimeout(offlineCheck,1500);
 /* mises à jour : on vérifie à chaque ouverture et on recharge dès qu'une nouvelle version est prête */
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
