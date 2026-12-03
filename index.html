@@ -692,7 +692,6 @@ function dlAllUI(){
   b.disabled=false;
   b.textContent=DLALL.on?'⏸ Arrêter le téléchargement':(k?`Continuer (${k}/${SURAHS.length} sourates déjà gardées)`:'Télécharger tout le Coran');
   o.textContent=DLALL.on?DLALL.msg:DLALL.err;
-  if(DLALL.on||k)document.querySelectorAll('.sitem').forEach(el=>{const s=SURAHS[+el.dataset.i];const sp=el.querySelector('.meta span');if(s&&sp&&S.off&&S.off[s.n]&&!/hors ligne/.test(sp.textContent))sp.textContent+=' · 📥 hors ligne';});
 }
 async function idbPutRaw(d,key,v){
   return new Promise((res,rej)=>{const t=d.transaction('audio','readwrite');t.objectStore('audio').put(v,key);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'));});
@@ -849,7 +848,7 @@ function Surahs(){
   <p class="hint" id="snone" hidden>Aucune sourate trouvée.</p>
   <div class="slist">${SURAHS.map((s,i)=>`<button class="card sitem ${S.mem[s.n]?'mem':''}" data-i="${i}" data-q="${(s.n+' '+s.name+' '+s.fr+' '+s.ar).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}" data-l="${s.lvl}">
     <div class="no"><span>${s.n}</span></div>
-    <div class="meta"><b>${s.name}${S.mem[s.n]?'<span class="badge">✓ Mémorisée</span>':''}</b><span>${s.fr} · ${s.a.length} versets · ${s.lvl}${S.off&&S.off[s.n]?' · 📥 hors ligne':''}</span></div>
+    <div class="meta"><b>${s.name}${S.mem[s.n]?'<span class="badge">✓ Mémorisée</span>':''}</b><span>${s.fr} · ${s.a.length} versets · ${s.lvl}</span></div>
     <div class="arn">${s.ar}</div></button>`).join('')}</div>
   <p class="foot">Texte arabe selon la lecture de Hafs, conforme au texte de Tanzil.net. Les traductions sont des approximations du sens, pas le Coran lui-même.</p>`;
   view.querySelectorAll('.sitem').forEach(b=>b.onclick=()=>openSurah(+b.dataset.i));
