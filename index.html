@@ -617,6 +617,12 @@ function Simple(){
   if(playing){BL.last=null;blSync();}
   window.scrollTo(0,0);
 }
+/* Mode simple : balayer depuis le bord gauche vers la droite = quitter */
+(()=>{let x0=-1,y0=0,t0=0;
+  document.addEventListener('touchstart',e=>{if(!S.simple||e.touches.length!==1){x0=-1;return;}const t=e.touches[0];x0=t.clientX<=30?t.clientX:-1;y0=t.clientY;t0=Date.now();},{passive:true});
+  document.addEventListener('touchend',e=>{if(x0<0||!S.simple)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=-1;
+    if(dx>90&&dy<dx*0.6&&Date.now()-t0<800){simpleOff();toast('Mode simple quitté');}},{passive:true});
+})();
 function confirmExit(b){ // pas de confirm() possible : deux touchers
   b=b||$('#spExit');if(b.dataset.armed){return true;}
   const t=b.textContent;b.dataset.armed=1;b.textContent='Toucher encore pour quitter';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t;}},4000);return false;
