@@ -11,10 +11,14 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Noor">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/amiri.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* polices gardées dans l'app : tout s'affiche pareil, même en mode avion */
+@font-face{font-family:Amiri;src:url(fonts/amiri.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-medium.woff) format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-semibold.woff) format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-bold.woff) format("woff");font-weight:700;font-display:swap}
 :root{
   --bg:#f7f3ea; --card:#fffdf8; --ink:#1f2a24; --muted:#6b736d; --line:#e6dfcf;
   --green:#1f6b4f; --green-2:#2f8a67; --green-soft:#e3efe8; --gold:#b8892f; --gold-soft:#f6ecd6;
@@ -677,6 +681,53 @@ async function downloadAll(btn,out){
   if(!fail&&packDone()){const c=btn.closest('.offl');if(c)setTimeout(()=>{c.style.transition='opacity .5s';c.style.opacity='0';setTimeout(()=>c.remove(),500);},2500);}
 }
 
+/* ---- tout le Coran : verset par verset, directement dans la mémoire du téléphone ---- */
+const ALLMB=()=>SURAHS.reduce((a,s)=>a+vtotal(s.n),0)*16000/1048576;
+const allDone=()=>SURAHS.every(s=>S.off&&S.off[s.n]);
+const DLALL={on:false,stop:false,msg:'',err:''};
+function dlAllUI(){
+  const b=$('#allBtn'),o=$('#allOut');if(!b)return;
+  const k=SURAHS.filter(s=>S.off&&S.off[s.n]).length;
+  if(allDone()){b.textContent='✓ Tout le Coran est sur ton téléphone';b.disabled=true;o.textContent='';const c=$('#allCard');if(c)setTimeout(()=>c.remove(),2500);return;}
+  b.disabled=false;
+  b.textContent=DLALL.on?'⏸ Arrêter le téléchargement':(k?`Continuer (${k}/${SURAHS.length} sourates déjà gardées)`:'Télécharger tout le Coran');
+  o.textContent=DLALL.on?DLALL.msg:DLALL.err;
+  if(DLALL.on||k)document.querySelectorAll('.sitem').forEach(el=>{const s=SURAHS[+el.dataset.i];const sp=el.querySelector('.meta span');if(s&&sp&&S.off&&S.off[s.n]&&!/hors ligne/.test(sp.textContent))sp.textContent+=' · 📥 hors ligne';});
+}
+async function idbPutRaw(d,key,v){
+  return new Promise((res,rej)=>{const t=d.transaction('audio','readwrite');t.objectStore('audio').put(v,key);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'));});
+}
+async function downloadQuran(){
+  if(DLALL.on)return;
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  DLALL.on=true;DLALL.stop=false;DLALL.err='';DLALL.msg='Préparation…';dlAllUI();
+  let d,have;
+  try{d=await idb();have=await new Promise(res=>{const q=d.transaction('audio').objectStore('audio').getAllKeys();q.onsuccess=()=>res(new Set(q.result));q.onerror=()=>res(new Set());});}
+  catch(e){DLALL.on=false;DLALL.err='⚠️ Ce téléphone refuse de garder les sons (navigation privée ?).';dlAllUI();return;}
+  const todo=SURAHS.filter(s=>!(S.off&&S.off[s.n]));
+  try{
+    for(let j=0;j<todo.length&&!DLALL.stop;j++){
+      const s=todo[j],list=catList(s.n).filter(([n,k])=>!have.has('e'+n+':'+k));
+      let idx=0,done=0;const tot=list.length;
+      const show=()=>{DLALL.msg=`${SURAHS.filter(x=>S.off&&S.off[x.n]).length+1}/${SURAHS.length} · ${s.name}… ${tot?Math.round(done*100/tot):100} %`;const o=$('#allOut');if(o&&DLALL.on)o.textContent=DLALL.msg;};
+      show();
+      const worker=async()=>{while(idx<list.length&&!DLALL.stop){const [n,k]=list[idx++];
+        let r=null;for(let t=0;t<3;t++){try{r=await fetch(EA+pad3(n)+pad3(k)+'.mp3');if(r.ok)break;}catch(e){}await new Promise(z=>setTimeout(z,800*(t+1)));}
+        if(!r||!r.ok)throw new Error('reseau');
+        const b=new Blob(cleanMp3(await r.arrayBuffer()),{type:'audio/mpeg'});
+        try{await idbPutRaw(d,'e'+n+':'+k,b);}catch(e){throw new Error('place');}
+        have.add('e'+n+':'+k);done++;show();}};
+      await Promise.all(Array.from({length:Math.min(6,list.length)},worker));
+      if(DLALL.stop)break;
+      S.off=S.off||{};S.off[s.n]=1;save();
+    }
+    DLALL.err=DLALL.stop?'Téléchargement arrêté. Tu peux continuer plus tard.':'';
+  }catch(e){
+    DLALL.err=e.message==='place'?'⚠️ Plus assez de place sur le téléphone. Libère de l\'espace puis touche « Continuer ».':'⚠️ Connexion coupée. Touche « Continuer » quand tu as du Wi-Fi.';
+  }
+  DLALL.on=false;dlAllUI();
+}
+
 /* ---------- HOME ---------- */
 function Home(){
   const k=Object.keys(S.known).filter(x=>!String(x).startsWith('r:')).length, m=Object.keys(S.mem).length;
@@ -789,6 +840,10 @@ $('#sheetBg').addEventListener('click',e=>{if(e.target.id==='sheetBg')closeSheet
 /* ---------- SURAHS ---------- */
 function Surahs(){
   view.innerHTML=`<h2>Sourates</h2><p class="sub">${SURAHS.length} sourates, dans l'ordre du Coran. Pour apprendre, commence par Al-Fâtiha, puis les sourates courtes de la fin (An-Nâs, Al-Falaq…).</p>
+  ${allDone()?'':`<div class="card pad offl" id="allCard" style="margin:0 0 12px"><b>📥 Tout le Coran en mode avion</b>
+    <p class="sub" style="margin:4px 0 10px">Garde les ${SURAHS.length} sourates sur ton téléphone (environ ${(ALLMB()/1024).toFixed(1).replace('.',',')} Go). À faire en Wi-Fi, écran allumé. Tu peux arrêter et reprendre quand tu veux.</p>
+    <button class="btn" id="allBtn" style="width:100%"></button>
+    <p class="hint" id="allOut" style="text-align:left;margin:8px 0 0"></p></div>`}
   <input type="search" id="sq" class="sq" placeholder="Rechercher : nom, numéro, sens…" aria-label="Rechercher une sourate">
   <div class="chips scroll" id="sflt" style="margin:10px 0 12px">${['Toutes','Débutant','Intermédiaire','Avancé','Mémorisées'].map((t,i)=>`<button class="chip ${i?'':'on'}" data-f="${t}">${t}</button>`).join('')}</div>
   <p class="hint" id="snone" hidden>Aucune sourate trouvée.</p>
@@ -798,6 +853,7 @@ function Surahs(){
     <div class="arn">${s.ar}</div></button>`).join('')}</div>
   <p class="foot">Texte arabe selon la lecture de Hafs, conforme au texte de Tanzil.net. Les traductions sont des approximations du sens, pas le Coran lui-même.</p>`;
   view.querySelectorAll('.sitem').forEach(b=>b.onclick=()=>openSurah(+b.dataset.i));
+  if($('#allBtn')){$('#allBtn').onclick=()=>{if(DLALL.on)DLALL.stop=true;else downloadQuran();};dlAllUI();}
   let flt='Toutes';
   const apply=()=>{
     const q=$('#sq').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ʿʾ'’-]/g,'');let shown=0;

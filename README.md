@@ -18,6 +18,7 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 | `data/quran.js` | Texte, phonétique, traduction et minutage des sourates |
 | `letters/` | Prononciation des 28 lettres |
 | `sw.js`, `manifest.webmanifest`, `icon*` | Installation et fonctionnement hors ligne |
+| `fonts/` | Polices Amiri et Inter (licence SIL OFL 1.1), gardées dans l'app pour le mode avion |
 
 ## Sources
 
