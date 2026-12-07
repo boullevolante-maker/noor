@@ -270,7 +270,9 @@ body.simple .wrap{padding-bottom:30px}
 .sp-ic{width:52px;height:52px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:22px;flex:none}
 .sp-name b{display:block;font-size:21px}.sp-name small,.sp-item small{font-size:16px;color:var(--muted)}
 .sp-item b{font-size:21px;display:block}
-.sp-arn{margin-left:auto;font-size:30px}
+.sp-arn{margin-left:auto;font-size:30px;flex:none}
+.sp-name{flex:1;min-width:0}
+@media(max-width:359px){.sp-item{gap:10px;padding:16px 12px}.sp-ic{width:44px;height:44px}.sp-arn{font-size:24px}}
 .sp-resume{border-color:var(--gold);margin-bottom:6px}.sp-resume .sp-ic{background:var(--gold)}
 .sp-exit{display:block;margin:28px auto 0;border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline;padding:10px}
 .sp-exit-top{margin:0 0 6px auto;text-decoration:none;font-size:15px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
@@ -1302,7 +1304,9 @@ async function blobLoop(s,from,to){
   const st=$('#loopStatus');if(st)st.textContent='Préparation…';
   try{LPA.src=SILENT_URI;const p=LPA.play();if(p&&p.catch)p.catch(()=>{});}catch(e){} // débloque le son pendant le toucher
   let plan;
-  try{plan=await buildChunk(si,from,to);}catch(e){if(tok!==LOOP.tok)return;recRun();return;}
+  try{plan=await buildChunk(si,from,to);}catch(e){if(tok!==LOOP.tok)return;
+    if(navigator.onLine===false){stopLoop();toast('Pas de réseau : cette sourate n\'est pas sur ton téléphone');return;}
+    recRun();return;}
   if(tok!==LOOP.tok)return;
   let started=false;
   const tryStart=()=>{
@@ -1318,7 +1322,10 @@ async function blobLoop(s,from,to){
   plan.onGot=tryStart;tryStart();
   try{await plan.done;}catch(e){
     if(tok!==LOOP.tok)return;
-    if(!started){toast(navigator.onLine===false?'Pas de réseau : cette sourate n\'est pas sur ton téléphone':'Récitation pas encore téléchargée : boucle classique (écran allumé)');recRun();return;}
+    if(!started){
+      /* pas de réseau et rien sur le téléphone : on arrête la boucle au lieu de rester « en cours » */
+      if(navigator.onLine===false){stopLoop();toast('Pas de réseau : cette sourate n\'est pas sur ton téléphone');return;}
+      toast('Récitation pas encore téléchargée : boucle classique (écran allumé)');recRun();return;}
     blTruncate(plan,tok);return;
   }
   if(tok!==LOOP.tok)return;
