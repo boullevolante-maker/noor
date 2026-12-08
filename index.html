@@ -764,7 +764,7 @@ function fixListen(el,text,k,done){
   el.appendChild(b);
   const say=t=>{const x=b.querySelector('span');if(x)x.textContent=t;};
   const F=FIX={r:new FIXSR(),prev:'',cur:'',spoke:false,t0:performance.now(),last:0,restarts:0,dead:false};
-  const r=F.r;r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  const r=F.r;r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
   const maxMs=Math.max(8000,E.length*1600+6000);
   const heard=()=>(F.prev+' '+F.cur).split(/\s+/).map(fixNorm).filter(Boolean);
   const finish=why=>{
@@ -784,7 +784,10 @@ function fixListen(el,text,k,done){
   r.onaudiostart=()=>{if(!F.dead&&!F.spoke)say('Je t\'écoute… récite le verset');};
   r.onresult=e=>{
     if(F.dead)return;let all='';
-    const ts=[];for(let i=0;i<e.results.length;i++)ts.push((e.results[i][0].transcript||'').trim());
+    /* le téléphone propose parfois plusieurs versions de ce qu'il a entendu : on garde la plus proche du verset */
+    const best=res=>{let bt='',bs=-1;for(let a=0;a<res.length;a++){const t=(res[a]&&res[a].transcript||'').trim();
+      const sc=t.split(/\s+/).map(fixNorm).filter(w=>w&&E.some(x=>fixSame(x,w))).length;if(sc>bs){bs=sc;bt=t;}}return bt;};
+    const ts=[];for(let i=0;i<e.results.length;i++)ts.push(best(e.results[i]));
     ts.forEach((t,i)=>{if(t&&!(ts[i+1]&&ts[i+1].startsWith(t)))all+=' '+t;});
     F.cur=all;F.spoke=true;F.last=performance.now();
     const res=fixAlign(E,heard(),true);fixPaint(el,idx,res,false);
