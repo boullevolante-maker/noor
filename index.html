@@ -227,6 +227,7 @@ details.own summary{font-weight:600;font-size:14px;cursor:pointer;padding:4px 0}
 .rcend{text-align:center;padding:18px}
 .rcend .big{font-size:40px}
 .rcrow .ayah{cursor:default}
+.iostip{margin-bottom:12px;border-color:var(--gold)}
 .rcact{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .rcact .btn{flex:1;min-height:48px;font-size:15px;white-space:nowrap}
 .rcact .btn.big{flex:3;min-height:58px;font-size:17px}
@@ -702,6 +703,21 @@ let SPWIRED=false;
    vert = juste, rouge souligné = mot différent, rouge en pointillés = mot oublié.
    Il faut internet et l'écran allumé. Le tajwîd (prononciation fine) n'est pas vérifié. */
 const FIXSR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+const STANDALONE=(()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;}catch(e){return false;}})();
+const NOORURL=location.origin+location.pathname.replace(/index\.html$/,'');
+function copyNoorUrl(){
+  const u=NOORURL+'#reciter';
+  const ok=()=>toast('Adresse copiée : ouvre Safari et colle-la');
+  try{navigator.clipboard.writeText(u).then(ok,()=>prompt('Copie cette adresse dans Safari :',u));}catch(e){prompt('Copie cette adresse dans Safari :',u);}
+}
+/* conseil iPhone affiché dans la section Réciter */
+function iosTip(){
+  if(!/iPad|iPhone|iPod/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return '';
+  return `<div class="card pad iostip"><b>📱 Sur iPhone</b>
+    <p class="sub" style="margin:4px 0 8px">${STANDALONE?'La correction marche mal quand Noor est ouverte depuis l\'écran d\'accueil : ouvre-la plutôt dans <b>Safari</b>.':'Garde cette page ouverte dans Safari : la correction y marche mieux que depuis l\'écran d\'accueil.'}
+    Active aussi la dictée : Réglages › Général › Clavier › <b>Activer la dictée</b> (avec l'arabe dans « Langues de dictée »).</p>
+    ${STANDALONE?'<button class="btn" data-copyurl style="width:100%">📋 Copier l\'adresse pour Safari</button>':''}</div>`;
+}
 const MUQ=new Set(['الم','المص','الر','المر','كهيعص','طه','طسم','طس','يس','ص','حم','عسق','ق','ن']);
 function fixNorm(w){return (w||'').replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g,'')
   .replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ا-ي]/g,'');}
@@ -774,7 +790,8 @@ function fixListen(el,text,k,done){
   const finish=why=>{
     if(F.dead)return;F.dead=true;clearInterval(F.iv);try{r.abort();}catch(e){}if(FIX===F)FIX=null;
     b.classList.remove('listen');const sk=b.querySelector('.fixskip');if(sk)sk.remove();
-    if(why==='fail'||why==='skip'){if(why==='skip')b.remove();done(why,say);return;}
+    if(why==='fail'){b.classList.add('ko');say('⚠️ '+(F.msg||'La reconnaissance vocale ne marche pas ici.'));done('fail',say);return;}
+    if(why==='skip'){b.remove();done(why,say);return;}
     if(!F.spoke||!heard().length){say('🤔 Je ne t\'ai pas entendu');b.classList.add('ko');done('none',say);return;}
     const res=fixAlign(E,heard(),false);fixPaint(el,idx,res,true);
     const bad=res.filter(x=>x!=='ok').length;
@@ -785,7 +802,8 @@ function fixListen(el,text,k,done){
   };
   F.finish=finish;
   b.querySelector('.fixskip').onclick=e=>{e.stopPropagation();finish('skip');};
-  r.onaudiostart=()=>{if(!F.dead&&!F.spoke)say('Je t\'écoute… récite le verset');};
+  r.onstart=()=>{F.started=true;};
+  r.onaudiostart=()=>{F.started=true;if(!F.dead&&!F.spoke)say('Je t\'écoute… récite le verset');};
   r.onresult=e=>{
     if(F.dead)return;let all='';
     /* le téléphone propose parfois plusieurs versions de ce qu'il a entendu : on garde la plus proche du verset */
@@ -799,9 +817,13 @@ function fixListen(el,text,k,done){
   };
   r.onerror=e=>{
     if(F.dead)return;const er=e.error;
-    if(er==='not-allowed'||er==='service-not-allowed'||er==='audio-capture'){toast('Micro refusé : autorise le micro dans les réglages du téléphone');finish('fail');}
-    else if(er==='network'){toast('Le correcteur a besoin d\'internet');finish('fail');}
-    else if(er==='language-not-supported'){toast('L\'arabe n\'est pas disponible pour la reconnaissance vocale');finish('fail');}
+    const M={
+      'service-not-allowed':STANDALONE?'La reconnaissance vocale est bloquée depuis l\'écran d\'accueil : ouvre Noor dans Safari.':'Active la dictée : Réglages › Général › Clavier › Activer la dictée.',
+      'not-allowed':'Micro refusé : autorise le micro pour Safari (Réglages › Safari › Micro), puis réessaie.',
+      'audio-capture':'Le micro ne répond pas : ferme les autres apps qui l\'utilisent, puis réessaie.',
+      'network':'Pas de connexion : la correction a besoin d\'internet.',
+      'language-not-supported':'Ajoute l\'arabe dans Réglages › Général › Clavier › Langues de dictée.'};
+    if(M[er]){F.msg=M[er];finish('fail');}
   };
   r.onend=()=>{ // le téléphone coupe parfois l'écoute après un silence : on la relance
     if(F.dead)return;F.prev+=' '+F.cur;F.cur='';
@@ -810,11 +832,14 @@ function fixListen(el,text,k,done){
   };
   F.iv=setInterval(()=>{
     const now=performance.now();
+    if(!F.started&&!F.spoke&&now-F.t0>6000){ // le micro ne s'est jamais ouvert
+      F.msg=STANDALONE?'Le micro ne s\'ouvre pas depuis l\'écran d\'accueil : ouvre Noor dans Safari.':'Le micro ne s\'ouvre pas : vérifie que la dictée est activée (Réglages › Général › Clavier).';
+      finish('fail');return;}
     if(F.spoke&&now-F.last>3200)finish('silence');
     else if(!F.spoke&&now-F.t0>10000)finish('none');
     else if(now-F.t0>maxMs)finish('max');
   },200);
-  try{r.start();}catch(e){finish('fail');}
+  try{r.start();}catch(e){F.msg='La reconnaissance vocale ne démarre pas sur ce téléphone.';finish('fail');}
 }
 
 /* ---- écrans de la section ---- */
@@ -831,6 +856,7 @@ function rcStop(){
 function Reciter(){
   view.innerHTML=`<h2>Réciter</h2><p class="sub">Choisis une sourate, récite-la à voix haute : Noor t'écoute et te montre en vert les mots justes, en rouge les mots à revoir.</p>
   ${FIXSR?'':`<div class="card pad" style="margin-bottom:12px;border-color:var(--red)"><b>⚠️ Pas disponible sur ce navigateur</b><p class="sub" style="margin:4px 0 0">La correction utilise la reconnaissance vocale du téléphone. Ouvre Noor avec Chrome (Android) ou Safari (iPhone).</p></div>`}
+  ${iosTip()}
   <input type="search" id="rq" class="sq" placeholder="Rechercher : nom, numéro, sens…" aria-label="Rechercher une sourate">
   <p class="hint" id="rnone" hidden>Aucune sourate trouvée.</p>
   <div class="slist" style="margin-top:12px">${SURAHS.map((s,i)=>`<button class="card sitem ${S.mem[s.n]?'mem':''}" data-i="${i}" data-q="${(s.n+' '+s.name+' '+s.fr+' '+s.ar).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}">
@@ -838,6 +864,7 @@ function Reciter(){
     <div class="meta"><b>${s.name}${S.rc&&S.rc[s.n]?`<span class="badge">✓ ${S.rc[s.n]}%</span>`:''}</b><span>${s.fr} · ${s.a.length} versets</span></div>
     <div class="arn">${s.ar}</div></button>`).join('')}</div>`;
   view.querySelectorAll('.sitem').forEach(b=>b.onclick=()=>openRecite(+b.dataset.i));
+  view.querySelectorAll('[data-copyurl]').forEach(b=>b.onclick=copyNoorUrl);
   $('#rq').oninput=()=>{
     const q=$('#rq').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ʿʾ'’-]/g,'');let shown=0;
     view.querySelectorAll('.sitem').forEach(b=>{b.hidden=!!q&&!b.dataset.q.replace(/[ʿʾ'’-]/g,'').includes(q);if(!b.hidden)shown++;});
@@ -905,7 +932,12 @@ function rcVerse(){
     if(st)st.textContent=`🎙️ À toi : verset ${k+1} sur ${N}`;
     fixListen(el,s.a[k][0],k,(res,say)=>{
       if(tok!==RC.tok)return;
-      if(res==='fail'){rcStop();return;}
+      if(res==='fail'){ // message qui reste affiché, avec quoi faire
+        if(st)st.textContent='⚠️ La correction ne marche pas ici';
+        const acts=[['🎙️ Réessayer',listen,'gold']];
+        if(STANDALONE)acts.push(['📋 Adresse pour Safari',()=>{copyNoorUrl();rcActs(el,acts);},'ghost']);
+        acts.push(['Suivant ⏭',next,'ghost']);
+        rcActs(el,acts);return;}
       if(res==='skip'){next();return;}
       if(res==='ok'){RC.done++;if(!RC.tries)RC.first++;RC.t=setTimeout(next,1400);return;}
       RC.tries++;
