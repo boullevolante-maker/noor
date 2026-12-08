@@ -227,6 +227,7 @@ details.own summary{font-weight:600;font-size:14px;cursor:pointer;padding:4px 0}
 .rcend{text-align:center;padding:18px}
 .rcend .big{font-size:40px}
 .rcrow .ayah{cursor:default}
+.heard{font-family:Amiri,serif;direction:rtl;text-align:right;color:var(--muted);font-size:17px;margin-top:6px}
 .ayah.yourturn{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
 .turnbar{margin-top:10px;background:var(--green-soft);border-radius:10px;overflow:hidden;position:relative}
 .turnbar span{display:block;text-align:center;font-weight:700;color:var(--green);padding:8px;position:relative;z-index:1}
@@ -706,24 +707,40 @@ function fixLev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
   for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}
   return p[n];}
 /* même mot ? on pardonne les alif (orthographe du Mushaf ≠ orthographe courante) et une petite faute de reconnaissance */
-function fixSame(e,h){if(e===h)return true;const a=e.replace(/ا/g,''),b=h.replace(/ا/g,'');if(a===b)return true;
-  const L=Math.max(a.length,b.length);return L>3&&fixLev(a,b)<=Math.floor(L/4);}
-/* alignement mot à mot (attendu E, entendu H) ; live : l'élève n'a peut-être pas fini */
+/* même mot ? la reconnaissance vocale entend mal la récitation : on compare un « squelette »
+   (sans alif, lettres proches regroupées) et on tolère quelques lettres de différence */
+const FIXNEAR={'ذ':'ز','ظ':'ز','ث':'س','ص':'س','ض':'د','ط':'ت','ح':'ه','ع':'','ا':'','ء':'','ي':'','و':'','ه':'ه','ق':'ك','غ':'خ'};
+const fixSkel=w=>w.replace(/./g,c=>c in FIXNEAR?FIXNEAR[c]:c);
+const FIXEQ=new Map();
+function fixSame(e,h){
+  if(e===h)return true;const key=e+'|'+h;if(FIXEQ.has(key))return FIXEQ.get(key);
+  let ok=false;const a=fixSkel(e),b=fixSkel(h);
+  if(a===b&&a.length)ok=true;
+  else{const L=Math.max(a.length,b.length);ok=L>=3&&fixLev(a,b)<=Math.max(1,Math.floor(L/3));
+    if(!ok){const x=e.replace(/^ال|^وال|^فال|^بال|^لل/,''),y=h.replace(/^ال|^وال|^فال|^بال|^لل/,'');ok=x.length>2&&x===y;}}
+  if(FIXEQ.size>5000)FIXEQ.clear();FIXEQ.set(key,ok);return ok;}
+/* alignement mot à mot (attendu E, entendu H) ; live : l'élève n'a peut-être pas fini.
+   La reconnaissance colle ou coupe parfois les mots : 2 mots attendus = 1 entendu, et l'inverse. */
 function fixAlign(E,H,live){
-  const n=E.length,m=H.length,SUB=5,DEL=5,INS=3,D=[],EQ=[];
-  for(let i=0;i<=n;i++){D.push(new Array(m+1).fill(0));EQ.push([]);}
+  const n=E.length,m=H.length,SUB=5,DEL=5,INS=2,D=[],B=[];
+  for(let i=0;i<=n;i++){D.push(new Array(m+1).fill(0));B.push(new Array(m+1).fill(null));}
   for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
-    if(!i&&!j)continue;let v=1e9;
-    if(i&&j){EQ[i][j]=fixSame(E[i-1],H[j-1]);v=D[i-1][j-1]+(EQ[i][j]?0:SUB);}
-    if(i)v=Math.min(v,D[i-1][j]+DEL);
-    if(j)v=Math.min(v,D[i][j-1]+INS);
-    D[i][j]=v;}
+    if(!i&&!j)continue;let v=1e9,bk=null;
+    const tr=(c,how)=>{if(c<v){v=c;bk=how;}};
+    if(i&&j){const q=fixSame(E[i-1],H[j-1]);tr(D[i-1][j-1]+(q?0:SUB),q?'ok':'bad');}
+    if(i>1&&j&&fixSame(E[i-2]+E[i-1],H[j-1]))tr(D[i-2][j-1],'ok2');
+    if(i&&j>1&&fixSame(E[i-1],H[j-2]+H[j-1]))tr(D[i-1][j-2],'okh');
+    if(i)tr(D[i-1][j]+DEL,'miss');
+    if(j)tr(D[i][j-1]+INS,'ins');
+    D[i][j]=v;B[i][j]=bk;}
   let i=n;
   if(live){i=0;for(let x=1;x<=n;x++)if(D[x][m]<=D[i][m])i=x;}
   const st=new Array(n).fill('pend');let j=m;
-  while(i>0||j>0){
-    if(i&&j&&D[i][j]===D[i-1][j-1]+(EQ[i][j]?0:SUB)){st[i-1]=EQ[i][j]?'ok':'bad';i--;j--;}
-    else if(i&&D[i][j]===D[i-1][j]+DEL){st[i-1]='miss';i--;}
+  while(i>0||j>0){const bk=B[i][j];
+    if(bk==='ok'||bk==='bad'){st[i-1]=bk;i--;j--;}
+    else if(bk==='ok2'){st[i-1]=st[i-2]='ok';i-=2;j--;}
+    else if(bk==='okh'){st[i-1]='ok';i--;j-=2;}
+    else if(bk==='miss'){st[i-1]='miss';i--;}
     else j--;}
   return st;}
 function fixPaint(el,idx,st,final){
@@ -740,14 +757,14 @@ function fixListen(el,text,k,done){
   const raw=text.split(' '),idx=[],E=[];
   raw.forEach((w,j)=>{const x=fixNorm(w);if(!x||(k<2&&MUQ.has(x)))return;idx.push(j);E.push(x);});
   el.querySelectorAll('.w').forEach(w=>w.classList.remove('fx-ok','fx-bad','fx-miss'));
-  el.querySelectorAll('.turnbar').forEach(b=>b.remove());
+  el.querySelectorAll('.turnbar,.heard').forEach(b=>b.remove());
   el.classList.add('yourturn');
   const b=document.createElement('div');b.className='turnbar fixbar listen';
-  b.innerHTML='<span>Je t\'écoute… récite le verset</span><button class="linkbtn fixskip">Passer ⏭</button>';
+  b.innerHTML='<span>Ouverture du micro…</span><button class="linkbtn fixskip">Passer ⏭</button>';
   el.appendChild(b);
   const say=t=>{const x=b.querySelector('span');if(x)x.textContent=t;};
   const F=FIX={r:new FIXSR(),prev:'',cur:'',spoke:false,t0:performance.now(),last:0,restarts:0,dead:false};
-  const r=F.r;r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  const r=F.r;r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
   const maxMs=Math.max(8000,E.length*1600+6000);
   const heard=()=>(F.prev+' '+F.cur).split(/\s+/).map(fixNorm).filter(Boolean);
   const finish=why=>{
@@ -758,14 +775,20 @@ function fixListen(el,text,k,done){
     const res=fixAlign(E,heard(),false);fixPaint(el,idx,res,true);
     const bad=res.filter(x=>x!=='ok').length;
     b.classList.add(bad?'ko':'ok');
+    if(bad){const h=document.createElement('div');h.className='heard';h.textContent='J\'ai entendu : '+(F.prev+' '+F.cur).replace(/\s+/g,' ').trim();b.after(h);}
     say(bad?`❌ ${bad} mot${bad>1?'s':''} à revoir`:'✓ Parfait, bârak Allâhu fîk !');
     done(bad?'bad':'ok',say);
   };
   F.finish=finish;
   b.querySelector('.fixskip').onclick=e=>{e.stopPropagation();finish('skip');};
+  r.onaudiostart=()=>{if(!F.dead&&!F.spoke)say('Je t\'écoute… récite le verset');};
   r.onresult=e=>{
     if(F.dead)return;let all='';
-    for(let i=0;i<e.results.length;i++)all+=' '+e.results[i][0].transcript;
+    /* le téléphone propose parfois plusieurs versions de ce qu'il a entendu : on garde la plus proche du verset */
+    const best=res=>{let bt='',bs=-1;for(let a=0;a<res.length;a++){const t=(res[a]&&res[a].transcript||'').trim();
+      const sc=t.split(/\s+/).map(fixNorm).filter(w=>w&&E.some(x=>fixSame(x,w))).length;if(sc>bs){bs=sc;bt=t;}}return bt;};
+    const ts=[];for(let i=0;i<e.results.length;i++)ts.push(best(e.results[i]));
+    ts.forEach((t,i)=>{if(t&&!(ts[i+1]&&ts[i+1].startsWith(t)))all+=' '+t;});
     F.cur=all;F.spoke=true;F.last=performance.now();
     const res=fixAlign(E,heard(),true);fixPaint(el,idx,res,false);
     if(res.every(x=>x==='ok'))finish('done');
@@ -783,8 +806,8 @@ function fixListen(el,text,k,done){
   };
   F.iv=setInterval(()=>{
     const now=performance.now();
-    if(F.spoke&&now-F.last>2200)finish('silence');
-    else if(!F.spoke&&now-F.t0>9000)finish('none');
+    if(F.spoke&&now-F.last>3200)finish('silence');
+    else if(!F.spoke&&now-F.t0>10000)finish('none');
     else if(now-F.t0>maxMs)finish('max');
   },200);
   try{r.start();}catch(e){finish('fail');}
@@ -834,7 +857,7 @@ function openRecite(idx){
     <div class="rcstat" id="rcStat"></div>
     <p class="hint" style="text-align:left;margin:6px 0 0">${S.rcListen?'Il lit un verset, puis c\'est à toi de le répéter.':'Récite chaque verset toi-même.'} En cas d'erreur, tu réessaies (2 fois au plus). Il faut internet ; le tajwîd n'est pas vérifié.</p>
   </div>
-  <div class="rcrow" id="rcList">${s.a.map((a,k)=>`<div class="card ayah" data-k="${k}"><div class="txt" style="font-size:${S.fs}px">${a[0].split(' ').map((w,j)=>`<span class="w ${S.rcHide?'hid':''}" data-j="${j}">${w}</span>`).join(' ')} <span class="end">${arNum(k+1)}</span></div><div class="fr">${k+1}. ${a[2]}</div></div>`).join('')}</div>
+  <div class="rcrow" id="rcList">${s.a.map((a,k)=>`<div class="card ayah" data-k="${k}"><div class="txt" style="font-size:${S.fs}px">${a[0].split(' ').map((w,j)=>`<span class="w ${S.rcHide?'hid':''}" data-j="${j}">${w}</span>`).join(' ')} <span class="end">${arNum(k+1)}</span></div><div class="tr">${a[1]}</div></div>`).join('')}</div>
   <div id="rcEnd"></div>`;
   window.scrollTo(0,0);
   $('#rbk').onclick=()=>{rcStop();Reciter();};
@@ -875,7 +898,7 @@ function rcVerse(){
         RC.t=setTimeout(()=>{if(tok===RC.tok)rcVerse();},2800);
       }else{
         if(res!=='ok')say((res==='none'?'🤔 Je ne t\'ai pas entendu':'❌ Mots en rouge à revoir')+' — on continue');
-        RC.t=setTimeout(()=>{if(tok!==RC.tok)return;el.classList.remove('yourturn');el.querySelectorAll('.turnbar').forEach(x=>x.remove());RC.k++;RC.tries=0;rcVerse();},res==='ok'?1400:2800);
+        RC.t=setTimeout(()=>{if(tok!==RC.tok)return;el.classList.remove('yourturn');el.querySelectorAll('.turnbar,.heard').forEach(x=>x.remove());RC.k++;RC.tries=0;rcVerse();},res==='ok'?1400:2800);
       }
     });
   };
