@@ -227,6 +227,9 @@ details.own summary{font-weight:600;font-size:14px;cursor:pointer;padding:4px 0}
 .rcend{text-align:center;padding:18px}
 .rcend .big{font-size:40px}
 .rcrow .ayah{cursor:default}
+.rcact{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rcact .btn{flex:1;min-height:48px;font-size:15px;white-space:nowrap}
+.rcact .btn.big{flex:3;min-height:58px;font-size:17px}
 .heard{font-family:Amiri,serif;direction:rtl;text-align:right;color:var(--muted);font-size:17px;margin-top:6px}
 .ayah.yourturn{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
 .turnbar{margin-top:10px;background:var(--green-soft);border-radius:10px;overflow:hidden;position:relative}
@@ -722,15 +725,16 @@ function fixSame(e,h){
 /* alignement mot à mot (attendu E, entendu H) ; live : l'élève n'a peut-être pas fini.
    La reconnaissance colle ou coupe parfois les mots : 2 mots attendus = 1 entendu, et l'inverse. */
 function fixAlign(E,H,live){
-  const n=E.length,m=H.length,SUB=5,DEL=5,INS=2,D=[],B=[];
+  const n=E.length,m=H.length,SUB=10,DEL=10,INS=4,D=[],B=[];
   for(let i=0;i<=n;i++){D.push(new Array(m+1).fill(0));B.push(new Array(m+1).fill(null));}
   for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
     if(!i&&!j)continue;let v=1e9,bk=null;
-    const tr=(c,how)=>{if(c<v){v=c;bk=how;}};
-    if(i&&j){const q=fixSame(E[i-1],H[j-1]);tr(D[i-1][j-1]+(q?0:SUB),q?'ok':'bad');}
-    if(i>1&&j&&fixSame(E[i-2]+E[i-1],H[j-1]))tr(D[i-2][j-1],'ok2');
-    if(i&&j>1&&fixSame(E[i-1],H[j-2]+H[j-1]))tr(D[i-1][j-2],'okh');
-    if(i)tr(D[i-1][j]+DEL,'miss');
+    const tr=(c,how,tie)=>{if(c<v||(tie&&c===v)){v=c;bk=how;}};
+    /* mot identique : 0 ; mot ressemblant : 1 (ainsi « لم يلد » se range sur « لم يلد » et pas sur « ولم يولد ») */
+    if(i&&j){const q=fixSame(E[i-1],H[j-1]);tr(D[i-1][j-1]+(q?(E[i-1]===H[j-1]?0:1):SUB),q?'ok':'bad');}
+    if(i>1&&j&&fixSame(E[i-2]+E[i-1],H[j-1]))tr(D[i-2][j-1]+1,'ok2');
+    if(i&&j>1&&fixSame(E[i-1],H[j-2]+H[j-1]))tr(D[i-1][j-2]+1,'okh');
+    if(i)tr(D[i-1][j]+DEL,'miss',true); // à égalité, les oublis vont à la fin
     if(j)tr(D[i][j-1]+INS,'ins');
     D[i][j]=v;B[i][j]=bk;}
   let i=n;
@@ -801,7 +805,7 @@ function fixListen(el,text,k,done){
   };
   r.onend=()=>{ // le téléphone coupe parfois l'écoute après un silence : on la relance
     if(F.dead)return;F.prev+=' '+F.cur;F.cur='';
-    if(performance.now()-F.t0<maxMs&&F.restarts<8){F.restarts++;try{r.start();return;}catch(e){}}
+    if(!IOS&&performance.now()-F.t0<maxMs&&F.restarts<8){F.restarts++;try{r.start();return;}catch(e){}}
     finish('end');
   };
   F.iv=setInterval(()=>{
@@ -855,7 +859,7 @@ function openRecite(idx){
     <label class="rcfrom">Commencer au<select id="rcFrom">${s.a.map((_,k)=>opt(k,0,'verset '+(k+1))).join('')}</select></label>
     <button class="btn" id="rcGo" style="width:100%;min-height:54px;font-size:17px;margin-top:12px" ${FIXSR?'':'disabled'}>🎙️ Commencer</button>
     <div class="rcstat" id="rcStat"></div>
-    <p class="hint" style="text-align:left;margin:6px 0 0">${S.rcListen?'Il lit un verset, puis c\'est à toi de le répéter.':'Récite chaque verset toi-même.'} En cas d'erreur, tu réessaies (2 fois au plus). Il faut internet ; le tajwîd n'est pas vérifié.</p>
+    <p class="hint" style="text-align:left;margin:6px 0 0">${S.rcListen?'Il lit un verset, puis c\'est à toi de le répéter.':'Récite chaque verset toi-même.'} ${IOS?'Touche « À moi de réciter » quand tu es prêt.':'En cas d\'erreur, tu réessaies (2 fois au plus).'} Il faut internet ; le tajwîd n'est pas vérifié.</p>
   </div>
   <div class="rcrow" id="rcList">${s.a.map((a,k)=>`<div class="card ayah" data-k="${k}"><div class="txt" style="font-size:${S.fs}px">${a[0].split(' ').map((w,j)=>`<span class="w ${S.rcHide?'hid':''}" data-j="${j}">${w}</span>`).join(' ')} <span class="end">${arNum(k+1)}</span></div><div class="tr">${a[1]}</div></div>`).join('')}</div>
   <div id="rcEnd"></div>`;
@@ -876,45 +880,66 @@ function rcStart(s,from){
   const g=$('#rcGo');g.textContent='■ Arrêter';g.classList.add('gold');
   rcVerse();
 }
+/* iPhone : le micro et le son ne démarrent bien que sur un toucher de l'écran.
+   On affiche donc de gros boutons dans le verset au lieu d'enchaîner tout seul. */
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function rcActs(el,btns){
+  el.querySelectorAll('.rcact').forEach(x=>x.remove());
+  const d=document.createElement('div');d.className='rcact';
+  btns.forEach(([lab,fn,cls])=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.textContent=lab;
+    b.onclick=e=>{e.stopPropagation();d.remove();fn();};d.appendChild(b);});
+  el.appendChild(d);return d;
+}
+function rcClean(el){el.classList.remove('yourturn','playing');el.querySelectorAll('.turnbar,.heard,.rcact').forEach(x=>x.remove());}
 function rcVerse(){
   if(!RC.on)return;
   const tok=RC.tok,s=RC.s,k=RC.k;
   if(k>=s.a.length){rcFinish();return;}
   const el=document.querySelector(`#rcList .ayah[data-k="${k}"]`);if(!el){rcStop();return;}
-  document.querySelectorAll('#rcList .ayah.playing').forEach(a=>a.classList.remove('playing'));
-  el.querySelectorAll('.turnbar').forEach(b=>b.remove());el.classList.remove('yourturn');
+  document.querySelectorAll('#rcList .ayah').forEach(rcClean);
   el.scrollIntoView({behavior:'smooth',block:'center'});
-  const st=$('#rcStat');
+  const st=$('#rcStat'),N=s.a.length;
+  const next=()=>{if(tok!==RC.tok)return;rcClean(el);RC.k++;RC.tries=0;rcVerse();};
   const listen=()=>{
-    if(tok!==RC.tok)return;el.classList.remove('playing');
-    if(st)st.textContent=`🎙️ À toi : verset ${k+1} sur ${s.a.length}`;
+    if(tok!==RC.tok)return;el.classList.remove('playing');el.querySelectorAll('.rcact,.heard').forEach(x=>x.remove());
+    if(st)st.textContent=`🎙️ À toi : verset ${k+1} sur ${N}`;
     fixListen(el,s.a[k][0],k,(res,say)=>{
       if(tok!==RC.tok)return;
       if(res==='fail'){rcStop();return;}
-      if(res==='skip'){el.classList.remove('yourturn');RC.k++;RC.tries=0;rcVerse();return;}
-      if(res==='ok'){RC.done++;if(!RC.tries)RC.first++;}
-      if(res!=='ok'&&RC.tries<2){
-        RC.tries++;say((res==='none'?'🤔 Je ne t\'ai pas entendu':'❌ Mots en rouge à revoir')+(S.rcListen?' — écoute encore':' — réessaie'));
-        RC.t=setTimeout(()=>{if(tok===RC.tok)rcVerse();},2800);
-      }else{
-        if(res!=='ok')say((res==='none'?'🤔 Je ne t\'ai pas entendu':'❌ Mots en rouge à revoir')+' — on continue');
-        RC.t=setTimeout(()=>{if(tok!==RC.tok)return;el.classList.remove('yourturn');el.querySelectorAll('.turnbar,.heard').forEach(x=>x.remove());RC.k++;RC.tries=0;rcVerse();},res==='ok'?1400:2800);
-      }
+      if(res==='skip'){next();return;}
+      if(res==='ok'){RC.done++;if(!RC.tries)RC.first++;RC.t=setTimeout(next,1400);return;}
+      RC.tries++;
+      if(IOS){ // l'élève choisit : réessayer, réécouter ou passer
+        say(res==='none'?'🤔 Je ne t\'ai pas entendu':'❌ Mots en rouge à revoir');
+        rcActs(el,[['🎙️ Réessayer',listen,'gold'],['👂 Réécouter',hear,'ghost'],['Suivant ⏭',next,'ghost']]);return;}
+      if(RC.tries<=2){say((res==='none'?'🤔 Je ne t\'ai pas entendu':'❌ Mots en rouge à revoir')+(S.rcListen?' — écoute encore':' — réessaie'));
+        RC.t=setTimeout(()=>{if(tok!==RC.tok)return;S.rcListen?hear():listen();},2800);}
+      else{say((res==='none'?'🤔 Je ne t\'ai pas entendu':'❌ Mots en rouge à revoir')+' — on continue');RC.t=setTimeout(next,2800);}
     });
   };
-  if(!S.rcListen){listen();return;}
-  el.classList.add('playing');
-  if(st)st.textContent=`👂 Écoute : verset ${k+1} sur ${s.a.length}`;
-  vbuf(s.n,k+1).then(b=>{
+  const myTurn=()=>{ // après le récitateur
+    if(tok!==RC.tok)return;el.classList.remove('playing');
+    if(!IOS){listen();return;}
+    el.classList.add('yourturn');
+    if(st)st.textContent=`🎙️ À toi : verset ${k+1} sur ${N}`;
+    rcActs(el,[['🎙️ À moi de réciter',listen,'gold big'],['👂',hear,'ghost']]);
+  };
+  function hear(){
     if(tok!==RC.tok)return;
-    if(RC.url){try{URL.revokeObjectURL(RC.url);}catch(e){}}
-    RC.url=URL.createObjectURL(b);RCA.src=RC.url;RCA.playbackRate=1;
-    RCA.onended=()=>{if(tok===RC.tok)listen();};
-    const p=RCA.play();
-    if(p&&p.catch)p.catch(()=>{if(tok!==RC.tok)return;
-      if(st)st.innerHTML='<button class="btn gold tapgo" id="rcTap">▶ Toucher pour écouter</button>';
-      const t=$('#rcTap');if(t)t.onclick=()=>{st.textContent='';RCA.play().catch(()=>listen());};});
-  }).catch(()=>{if(tok!==RC.tok)return;toast('Récitation pas chargée (réseau) : récite directement');listen();});
+    fixStop();el.querySelectorAll('.turnbar,.heard,.rcact').forEach(x=>x.remove());el.classList.remove('yourturn');
+    el.classList.add('playing');
+    if(st)st.textContent=`👂 Écoute : verset ${k+1} sur ${N}`;
+    vbuf(s.n,k+1).then(b=>{
+      if(tok!==RC.tok)return;
+      if(RC.url){try{URL.revokeObjectURL(RC.url);}catch(e){}}
+      RC.url=URL.createObjectURL(b);RCA.src=RC.url;RCA.playbackRate=1;
+      RCA.onended=()=>{if(tok===RC.tok)myTurn();};
+      const p=RCA.play();
+      if(p&&p.catch)p.catch(()=>{if(tok!==RC.tok)return; // son bloqué : bouton dans le verset
+        rcActs(el,[['▶ Écouter le verset',()=>{RCA.play().catch(()=>myTurn());},'gold big'],['Je récite sans écouter',myTurn,'ghost']]);});
+    }).catch(()=>{if(tok!==RC.tok)return;toast('Récitation pas chargée (réseau) : récite directement');myTurn();});
+  }
+  if(S.rcListen)hear();else myTurn();
 }
 function rcFinish(){
   const s=RC.s,n=s.a.length-RC.from,pct=Math.round(RC.first*100/n);
