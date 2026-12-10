@@ -1169,13 +1169,13 @@ function noSleep(on){
   }catch(e){}
 }
 /* ---- loop engine ---- */
-let LOOP={on:false};
+let LOOP={on:false},LOOPHOLD=false;
 let LP={from:0,to:null,reps:3,rate:0.75,pause:1.2,src:'tts',echo:false,after:'repeat'};
 const AUDRATE={0.5:0.75,0.75:0.9,0.9:1};
 let lastSaveK=null;
 function rememberPos(s,k){if(!s)return;const key=s.n+':'+k;if(key===lastSaveK)return;lastSaveK=key;S.last={n:s.n,k};save();}
 function stopLoop(){
-  LOOP.on=false;LOOP.tok=(LOOP.tok||0)+1;keepAwake(false);noSleep(false);
+  LOOP.on=false;LOOPHOLD=false;LOOP.tok=(LOOP.tok||0)+1;keepAwake(false);noSleep(false);
   SEG=null;GAP=null;NEEDTAP=false;clearTimeout(NEXTWAIT);NEXTWAIT=null;loopTickStop();blStop();clearTimeout(LOOP.t);clearTimeout(LOOP.safe);clearInterval(LOOP.iv);
   try{speechSynthesis.cancel();}catch(e){}
   OURPAUSE=true;try{PLAYER.pause();}catch(e){}
@@ -1196,6 +1196,7 @@ function pPlay(){
   let p;try{p=PLAYER.play();}catch(e){p=null;}
   if(p&&p.catch)p.catch(err=>{
     if(!LOOP.on&&!SEG)return;
+    if(LOOPHOLD||(err&&err.name==='AbortError'))return; // lecture interrompue par notre pause : rien à faire
     if(REC&&REC.err){stopLoop();toast('La récitation ne se charge pas : vérifie la connexion internet');return;}
     askTap();
   });
@@ -1214,6 +1215,7 @@ function playSeg(start,end,onDone,onTime){
 }
 function loopTick(){
   if(!LOOP.on){if(!SEG&&!GAP)loopTickStop();return;}
+  if(LOOPHOLD)return;
   const now=performance.now();
   if(GAP){ if(now>=GAP.until){const f=GAP.fn;GAP=null;f();} return; }
   const s=SEG;if(!s)return;
@@ -1456,23 +1458,51 @@ setInterval(()=>{
   BLST.t=t;
 },1000);
 /* ---- mini-lecteur : la boucle reste contrôlable depuis les autres écrans ---- */
+/* lecture simple (sans boucle) de la sourate ouverte : la barre du bas reste accessible
+   même quand l'écran suit les versets courts */
+function plainOn(){
+  if(LOOP.on||S.simple)return false;
+  const onSurah=/^#sourates/.test(location.hash||'')&&!!document.querySelector('.shead')&&CURSI>=0;
+  return !PLAYER.paused||(onSurah&&PLAYER.currentTime>0.5);
+}
+function miniPaused(){return LOOP.on?(BL?LPA.paused:LOOPHOLD):PLAYER.paused;}
 function updMini(){
   const m=$('#mini');if(!m)return;
-  const onLoopSurah=LOOP.on&&/^#sourates/.test(location.hash||'')&&!!document.querySelector('.shead')&&CURSI===SURAHS.indexOf(LOOP.s);
-  const show=!!(LOOP.on&&LOOP.s&&!S.simple&&!onLoopSurah);
+  const loop=!!(LOOP.on&&LOOP.s&&!S.simple),plain=!loop&&plainOn();
+  const show=loop||plain;
   m.hidden=!show;document.body.classList.toggle('hasmini',show);if(!show)return;
-  $('#miniName').textContent='🔁 '+LOOP.s.name;
-  $('#miniSub').textContent=`Verset ${(LOOP.k||0)+1} · répétition ${(LOOP.rep||0)+1}${LP.reps?'/'+LP.reps:' (∞)'}`;
-  const pb=$('#miniPlay');pb.hidden=!BL;pb.textContent=LPA.paused?'▶':'⏸';pb.setAttribute('aria-label',LPA.paused?'Reprendre':'Pause');
+  if(loop){
+    $('#miniName').textContent='🔁 '+LOOP.s.name;
+    $('#miniSub').textContent=`Verset ${(LOOP.k||0)+1} · répétition ${(LOOP.rep||0)+1}${LP.reps?'/'+LP.reps:' (∞)'}`;
+  }else{
+    $('#miniName').textContent='▶ '+(SURAHS[CURSI]?SURAHS[CURSI].name:'Récitation');
+    $('#miniSub').textContent=fmt(PLAYER.currentTime)+(isFinite(PLAYER.duration)?' / '+fmt(PLAYER.duration):'');
+  }
+  const p=miniPaused(),pb=$('#miniPlay');pb.hidden=false;pb.textContent=p?'▶':'⏸';pb.setAttribute('aria-label',p?'Reprendre':'Pause');
+  $('#miniStop').setAttribute('aria-label',loop?'Arrêter la boucle':'Arrêter la lecture');
 }
 $('#miniGo').onclick=()=>{
-  if(!LOOP.on)return;const i=SURAHS.indexOf(LOOP.s);
+  if(!LOOP.on){const el=document.querySelector('.ayah.playing');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const i=SURAHS.indexOf(LOOP.s);
   if(!/^#sourates/.test(location.hash||'')){location.hash='#sourates';setTimeout(()=>{openSurah(i,true);blResync();updMini();},60);}
   else{openSurah(i,true);blResync();updMini();}
 };
-$('#miniPlay').onclick=()=>{if(!BL)return;if(LPA.paused){BLUSERPAUSE=false;LPA.play().catch(()=>{});}else{BLUSERPAUSE=true;LPA.pause();blSave(true);}updMini();};
-$('#miniStop').onclick=()=>{stopLoop();updMini();};
-['play','pause'].forEach(ev=>LPA.addEventListener(ev,updMini));
+$('#miniPlay').onclick=()=>{
+  if(LOOP.on&&BL){if(LPA.paused){BLUSERPAUSE=false;LPA.play().catch(()=>{});}else{BLUSERPAUSE=true;LPA.pause();blSave(true);}}
+  else if(LOOP.on){ /* boucle classique : on met en attente sans perdre la position */
+    if(LOOPHOLD){LOOPHOLD=false;if(SEG){SEG.lastMove=performance.now();pPlay();}loopTick();}
+    else{LOOPHOLD=true;pPause();}
+  }
+  else if(PLAYER.paused)PLAYER.play().catch(()=>toast(REC&&REC.err?'La récitation ne se charge pas : vérifie la connexion internet':'Lecture impossible'));
+  else PLAYER.pause();
+  updMini();
+};
+$('#miniStop').onclick=()=>{
+  if(LOOP.on)stopLoop();
+  try{PLAYER.pause();PLAYER.currentTime=0;}catch(e){}document.querySelectorAll('.ayah.playing').forEach(a=>a.classList.remove('playing'));
+  updMini();
+};
+['play','pause'].forEach(ev=>{LPA.addEventListener(ev,updMini);PLAYER.addEventListener(ev,updMini);});
 setInterval(updMini,600);
 function blResync(){if(!BL||!LOOP.on)return;BL.last=null;BLJUMP=true;blSync();BLJUMP=false;}
 let BLJUMP=false;
@@ -1513,7 +1543,7 @@ function blStop(){BLUSERPAUSE=true;if(S.loop&&BL){delete S.loop;save();}try{LPA.
 function startLoop(s,from,to){
   stopLoop();CAL=null;
   if(LP.src==='rec'&&!calibrated()){toast('Importe et cale d\'abord la récitation');return;}
-  LOOP={on:true,s,from,to,k:from,rep:0,tok:(LOOP.tok||0)+1};
+  LOOPHOLD=false;LOOP={on:true,s,from,to,k:from,rep:0,tok:(LOOP.tok||0)+1};
   kickRaf();keepAwake(true);mediaMeta();noSleep(true);
   if(LP.after==='next'){const i=SURAHS.indexOf(s);if(i>=0&&SURAHS[i+1])prefetchSurahAudio(SURAHS[i+1].n);}
   if(LP.src==='tts'&&!arVoice){loadVoices();if(!arVoice)toast("Pas de voix arabe : récite à voix haute pendant la surbrillance");}
