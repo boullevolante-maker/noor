@@ -284,6 +284,8 @@ body.simple .wrap{padding-bottom:30px}
 .mini-t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--green)}
 .mini-t span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .pbtn{flex:none}
+.mini .pbtn:disabled{opacity:.35}
+@media(max-width:380px){.mini{gap:5px;padding:8px 6px}.mini .pbtn{width:38px;height:38px;font-size:15px}.mini .pbtn.main{width:44px;height:44px}}
 body.hasmini .wrap{padding-bottom:170px}
 body.hasmini .toast{bottom:150px}
 .sq{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:44px}
@@ -327,7 +329,9 @@ body.hasmini .toast{bottom:150px}
 <div class="toast" id="toast"></div>
 <div class="mini card" id="mini" hidden>
   <button class="mini-t" id="miniGo" aria-label="Revenir à la sourate de la boucle"><b id="miniName"></b><span id="miniSub"></span></button>
+  <button class="pbtn" id="miniPrev" aria-label="Sourate précédente">⏮</button>
   <button class="pbtn main" id="miniPlay" aria-label="Pause">⏸</button>
+  <button class="pbtn" id="miniNext" aria-label="Sourate suivante">⏭</button>
   <button class="pbtn" id="miniStop" aria-label="Arrêter la boucle">■</button>
 </div>
 
@@ -1480,6 +1484,31 @@ function updMini(){
   }
   const p=miniPaused(),pb=$('#miniPlay');pb.hidden=false;pb.textContent=p?'▶':'⏸';pb.setAttribute('aria-label',p?'Reprendre':'Pause');
   $('#miniStop').setAttribute('aria-label',loop?'Arrêter la boucle':'Arrêter la lecture');
+  const cur=miniCur();$('#miniPrev').disabled=cur<=0;$('#miniNext').disabled=cur<0||cur>=SURAHS.length-1;
+}
+/* ⏮ ⏭ : sourate précédente / suivante, en gardant le même mode (boucle ou lecture simple) */
+function miniCur(){return LOOP.on?SURAHS.indexOf(LOOP.s):CURSI;}
+function miniJump(d){
+  const cur=miniCur(),i=cur+d;
+  if(cur<0||i<0||i>=SURAHS.length){toast(d<0?'C\'est la première sourate':'C\'est la dernière sourate');return;}
+  const loop=LOOP.on,s=SURAHS[i];
+  if(loop)stopLoop();
+  try{PLAYER.pause();PLAYER.currentTime=0;}catch(e){}
+  const go=()=>{
+    openSurah(i);scrollTo(0,0);
+    if(loop)startLoop(s,0,s.a.length-1);
+    else{ /* on attend que la récitation de la nouvelle sourate soit prête (max 10 s) */
+      const n=s.n,t0=Date.now();
+      const tryPlay=()=>{
+        if(RECN!==n||CURSI!==i)return; // l'utilisateur est passé à autre chose
+        if((REC&&REC.loading)&&Date.now()-t0<10000){setTimeout(tryPlay,250);return;}
+        const pp=$('#pPlay');if(pp)pp.click();
+      };
+      setTimeout(tryPlay,300);
+    }
+    updMini();
+  };
+  if(!/^#sourates/.test(location.hash||'')){location.hash='#sourates';setTimeout(go,60);}else go();
 }
 $('#miniGo').onclick=()=>{
   if(!LOOP.on){const el=document.querySelector('.ayah.playing');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});return;}
@@ -1497,6 +1526,8 @@ $('#miniPlay').onclick=()=>{
   else PLAYER.pause();
   updMini();
 };
+$('#miniPrev').onclick=()=>miniJump(-1);
+$('#miniNext').onclick=()=>miniJump(1);
 $('#miniStop').onclick=()=>{
   if(LOOP.on)stopLoop();
   try{PLAYER.pause();PLAYER.currentTime=0;}catch(e){}document.querySelectorAll('.ayah.playing').forEach(a=>a.classList.remove('playing'));
