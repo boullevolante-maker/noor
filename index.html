@@ -162,8 +162,6 @@ nav.tabs a.on{color:var(--green)}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:26px}
 .ayah{position:relative}
 .ayah.playing{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
-.cut1{position:absolute;top:50px;left:8px;border:1px solid var(--line);background:var(--bg);border-radius:10px;width:36px;height:36px;font-size:16px;z-index:2}
-.cut1.on{border-color:var(--gold);background:var(--gold-soft)}
 .cutbox{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:grid;gap:8px}
 .cut-n{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .cut-n button{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-width:38px;height:34px;font-weight:700}
@@ -176,7 +174,32 @@ nav.tabs a.on{color:var(--green)}
 .cut-p button.on{border-color:var(--gold);background:var(--gold-soft)}
 .cut-p button.on b{color:var(--ink)}
 .w.cutsel{background:var(--gold-soft);border-radius:6px}
-.loop1{position:absolute;top:8px;left:8px;border:1px solid var(--line);background:var(--bg);border-radius:10px;width:36px;height:36px;font-size:16px;z-index:2}
+.vbtn{float:left;margin:-6px 10px 0 -8px;position:relative;border:1px solid var(--line);background:var(--bg);border-radius:12px;width:44px;height:44px;font-size:20px;line-height:1;color:var(--green);z-index:2}
+.ayah.sel1{border-color:var(--green)}
+.ayah.selr{border-color:var(--gold);background:var(--gold-soft)}
+.vmenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.vmenu button{min-height:54px;border:1px solid var(--line);background:var(--bg);border-radius:12px;font-size:13px;font-weight:600;color:var(--ink);display:grid;place-items:center;gap:2px;padding:6px 2px}
+.vmenu button i{font-style:normal;font-size:17px;line-height:1.1}
+.vmenu .hint{grid-column:1/-1;margin:2px 0 0}
+.modes{display:grid;gap:8px;margin-top:10px}
+.mode{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:left}
+.mode::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid var(--muted)}
+.mode.on{border-color:var(--green);background:var(--green-soft)}
+.mode.on::before{border:6px solid var(--green);background:#fff}
+.mode b{display:block;font-size:15px}.mode span{font-size:13px;color:var(--muted)}
+.optrow{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.optrow>span{font-size:13px;color:var(--muted);width:58px;flex:none}
+.optrow .chip{min-width:44px;min-height:40px;padding:7px 11px;font-size:13.5px}
+.lrange{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:600;color:var(--gold);margin-top:10px}
+.lrange[hidden]{display:none}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:696px;z-index:26;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border:1.5px solid var(--gold)}
+.selbar[hidden]{display:none!important}
+.selbar>div{flex:1;min-width:0}.selbar b{display:block;font-size:15px}.selbar span{font-size:12.5px;color:var(--muted);display:block}
+body.hasmini .selbar{bottom:calc(140px + env(safe-area-inset-bottom))}
+.reppop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:696px;z-index:27;padding:10px 12px}
+.reppop[hidden]{display:none!important}
+.reppop b{font-size:13px;color:var(--muted)}
+.reppop .chips{margin-top:8px;display:flex;gap:6px}.reppop .chip{min-width:52px;min-height:44px}
 .loopbox{padding:14px 16px;margin:12px 0 4px}
 .lhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .lstat{font-size:13px;color:var(--gold);font-weight:600}
@@ -294,9 +317,15 @@ body.simple .wrap{padding-bottom:30px}
 .toast.show{opacity:1}
 .mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:696px;z-index:25;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--green)}
 .mini[hidden]{display:none!important}
-.mini-t{flex:1;min-width:0;border:0;background:none;text-align:left;padding:4px 2px;display:grid;gap:1px}
-.mini-t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--green)}
-.mini-t span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-t{flex:1;min-width:0;display:grid;gap:1px}
+.mini-t button{border:0;background:none;text-align:left}
+.mini-t #miniGo{padding:4px 2px 0;min-width:0;overflow:hidden}
+.mini-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--green)}
+.mini-s{display:flex;align-items:center;gap:6px;min-width:0;padding:0 2px 2px}
+.mini-s span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.mini-s #miniRep{flex:none;position:relative;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--gold-soft);border-radius:8px;padding:3px 8px}
+.mini-s #miniRep::after{content:"";position:absolute;inset:-9px -6px}
+.mini-s #miniRep[hidden]{display:none}
 .mini .pbtn{flex:none}
 .mini .pbtn:disabled{opacity:.35}
 @media(max-width:380px){.mini{gap:5px;padding:8px 6px}.mini .pbtn{width:38px;height:38px;font-size:15px}.mini .pbtn.main{width:44px;height:44px}}
@@ -341,8 +370,10 @@ body.hasmini .toast{bottom:150px}
 
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<div class="reppop card" id="repPop" hidden></div>
 <div class="mini card" id="mini" hidden>
-  <button class="mini-t" id="miniGo" aria-label="Revenir à la sourate de la boucle"><b id="miniName"></b><span id="miniSub"></span></button>
+  <div class="mini-t"><button id="miniGo" aria-label="Revenir à la sourate en cours"><b id="miniName"></b></button>
+    <div class="mini-s"><span id="miniSub"></span><button id="miniRep" aria-label="Changer le nombre de répétitions" hidden></button></div></div>
   <button class="pbtn" id="miniPrev" aria-label="Sourate précédente">⏮</button>
   <button class="pbtn main" id="miniPlay" aria-label="Pause">⏸</button>
   <button class="pbtn" id="miniNext" aria-label="Sourate suivante">⏭</button>
@@ -649,7 +680,7 @@ function confirmExit(b){ // pas de confirm() possible : deux touchers
 }
 function simplePlay(si,k){
   const s=SURAHS[si];
-  Object.assign(LP,{reps:1,after:'next',echo:false,pause:1.2,rate:0.9,src:'rec'});
+  Object.assign(LP,{reps:1,after:'next',echo:false,each:false,pause:1.2,rate:0.9,src:'rec'});
   if(RECN!==s.n)setRec(s.n,builtinRec(s.n));
   if(!canBlobLoop()){toast('Récitation indisponible pour cette sourate');return;}
   RESUMEAT=0;
@@ -1188,10 +1219,60 @@ function noSleep(on){
 }
 /* ---- loop engine ---- */
 let LOOP={on:false},LOOPHOLD=false;
-let LP={from:0,to:null,reps:3,rate:0.75,pause:1.2,src:'tts',echo:false,after:'repeat'};
+let LP={from:0,to:null,reps:3,rate:0.75,pause:1.2,src:'tts',echo:false,each:false,after:'repeat'};
 /* ✂️ boucle d'une partie de verset (apprentissage) : le verset est découpé en 2, 3 ou 4 parties
    (par groupes de mots, minutage estimé comme pour la surbrillance des mots) et la partie choisie
    tourne en boucle jusqu'à ce qu'on l'arrête. */
+/* Trois modes prêts à l'emploi + réglages personnalisés. Les choix de l'écran (S.lp) sont séparés
+   de LP (la boucle qui tourne) : LP ne change qu'au lancement. */
+const MODES={
+  listen:{t:'Écouter',d:'La sourate, sans répétition',go:'▶ Écouter',c:{reps:1,rate:0.9,pause:0.5,echo:false,each:false,after:'repeat'}},
+  memo:{t:'Mémoriser',d:'Verset par verset, avec une pause pour répéter',go:'▶ Commencer à mémoriser',c:{reps:5,rate:0.75,pause:1.2,echo:true,each:true,after:'repeat'},reps:[3,5,7,10]},
+  revise:{t:'Réviser',d:'La sourate en boucle',go:'▶ Réviser en boucle',c:{reps:0,rate:0.9,pause:1.2,echo:false,each:false,after:'repeat'},reps:[1,3,5,0]}
+};
+function lpState(){
+  if(!S.lp||typeof S.lp!=='object')S.lp={mode:'memo',set:{}};
+  if(!S.lp.set)S.lp.set={};
+  if(!MODES[S.lp.mode]&&!(S.lp.mode==='custom'&&S.lp.set.custom))S.lp.mode='memo';
+  return S.lp;
+}
+function modeCfg(m){const x=lpState().set[m]||{};return m==='custom'?Object.assign({},MODES.revise.c,x):Object.assign({},MODES[m].c,x);}
+function curCfg(){return modeCfg(lpState().mode);}
+/* « Répéter » n'a pas de sens en mode Écouter : on prend alors la boucle de Réviser */
+function repCfg(){return modeCfg(lpState().mode==='listen'?'revise':lpState().mode);}
+const repTxt=r=>r?r+' fois':'∞';
+function cfgTxt(c){return repTxt(c.reps)+' · '+(c.echo?'avec pause':c.each?'par verset':'en boucle');}
+function runLoop(s,from,to,c){Object.assign(LP,{reps:c.reps,rate:c.rate,pause:c.pause,echo:!!c.echo,each:!!c.each,after:c.after});startLoop(s,from,to);}
+/* nouveau réglage pendant la boucle : on repart du verset en cours */
+function relaunch(patch){
+  if(!LOOP.on)return;
+  const s=LOOP.s,k=LOOP.k,from=LOOP.from,to=LOOP.to;Object.assign(LP,patch);
+  if(LP.each&&LP.reps&&from!==to)startLoop(s,Math.min(Math.max(k,from),to),to);
+  else{RESUMEK=k;startLoop(s,from,to);}
+}
+/* lecture simple, directement depuis le verset k */
+function plainFrom(k){
+  if(LOOP.on||PL)stopLoop();
+  if(audioNotReady())return;
+  const s=SURAHS[CURSI],t=k>0&&REC&&REC.marks?REC.marks[k]:0;
+  PLAYER.playbackRate=AUDRATE[modeCfg('listen').rate]||1;
+  const seek=()=>{try{PLAYER.currentTime=t;}catch(e){}};
+  LASTK=-1;seek();
+  if(t&&PLAYER.readyState<1)PLAYER.addEventListener('loadedmetadata',()=>{if(RECN===s.n&&!LOOP.on&&!PL)seek();},{once:true});
+  PLAYER.play().catch(err=>{if(err&&err.name==='AbortError')return;toast(REC&&REC.err?'La récitation ne se charge pas : vérifie la connexion internet':'Lecture impossible');});
+  /* pas de réseau et rien sur le téléphone : on ne reste pas « en cours » sans son */
+  setTimeout(()=>{if(RECN===s.n&&navigator.onLine===false&&!LOOP.on&&!PL&&!PLAYER.paused&&PLAYER.readyState<3){PLAYER.pause();updMini();toast('Pas de réseau : cette sourate n\'est pas sur ton téléphone');}},1500);
+  updMini();
+}
+PLAYER.addEventListener('ended',()=>{if(!LOOP.on&&!PL&&!CAL){try{PLAYER.currentTime=0;}catch(e){}document.querySelectorAll('.ayah.playing').forEach(a=>a.classList.remove('playing'));clearLit();updMini();}});
+/* la sourate ouverte est-elle en train de jouer (ou en pause) ? */
+function hereOn(){const s=SURAHS[CURSI];return !!s&&((LOOP.on&&LOOP.s===s)||(PL&&PL.s===s)||(!LOOP.on&&!PL&&!CAL&&RECN===s.n&&plainOn()));}
+function syncGo(){
+  const b=$('#loopGo');if(!b)return;
+  const on=hereOn(),m=lpState().mode,t=on?'■ Arrêter':m==='custom'?'▶ Commencer':MODES[m].go;
+  if(b.textContent!==t)b.textContent=t;b.classList.toggle('gold',on);
+}
+let SEL={si:-1,n:0,a:-1};   // versets touchés : n=1 un verset (menu ouvert), n=2 une plage
 let CUT={si:-1,k:-1,n:2};   // verset dont le découpage est ouvert
 let PL=null;                 // boucle partielle en cours {s,k,n,p,j0,j1,t0,t1,rep,hold,gap,iv,to}
 function cutWords(s,k,n){
@@ -1213,7 +1294,7 @@ function startPart(s,k,n,p){
   const [j0,j1]=cutWords(s,k,n)[p],[t0,t1]=partTimes(s,k,j0,j1);
   PL={s,k,n,p,j0,j1,t0,t1,rep:0,hold:false,gap:false,iv:null,to:null};
   keepAwake(true);noSleep(true);kickRaf();
-  PLAYER.playbackRate=LP.rate||1;partGo();
+  PLAYER.playbackRate=AUDRATE[curCfg().rate]||1;partGo();
   PL.iv=setInterval(partTick,60);
   markCut();updMini();
 }
@@ -1227,7 +1308,7 @@ function partTick(){
   const t=PLAYER.currentTime;
   if(t>=PL.t1||PLAYER.ended){
     PLAYER.pause();PL.rep++;PL.gap=true;updMini();
-    PL.to=setTimeout(partGo,Math.max(300,(LP.pause||1.2)*1000));
+    PL.to=setTimeout(partGo,Math.max(300,(curCfg().pause||1.2)*1000));
   }else if(t<PL.t0-0.5||t>PL.t1+1){partGo();}   // la lecture a sauté ailleurs : on revient sur la partie
 }
 function partPause(){
@@ -1254,14 +1335,15 @@ const AUDRATE={0.5:0.75,0.75:0.9,0.9:1};
 let lastSaveK=null;
 function rememberPos(s,k){if(!s)return;const key=s.n+':'+k;if(key===lastSaveK)return;lastSaveK=key;S.last={n:s.n,k};save();}
 function stopLoop(){
+  const used=!!PL||(LOOP.on&&!BL); // le lecteur servait à la boucle : on le remet au début
   stopPart();
   LOOP.on=false;LOOPHOLD=false;LOOP.tok=(LOOP.tok||0)+1;keepAwake(false);noSleep(false);
   SEG=null;GAP=null;NEEDTAP=false;clearTimeout(NEXTWAIT);NEXTWAIT=null;loopTickStop();blStop();clearTimeout(LOOP.t);clearTimeout(LOOP.safe);clearInterval(LOOP.iv);
   try{speechSynthesis.cancel();}catch(e){}
-  OURPAUSE=true;try{PLAYER.pause();}catch(e){}
+  OURPAUSE=true;try{PLAYER.pause();if(used)PLAYER.currentTime=0;}catch(e){}
   document.querySelectorAll('.ayah.playing').forEach(a=>a.classList.remove('playing'));clearLit();endTurn();LOOP.wStart=0;
   const st=$('#loopStatus');if(st)st.textContent='';
-  const b=$('#loopGo');if(b){b.textContent='▶ Lancer la boucle';b.classList.remove('gold');}
+  syncGo();
 }
 /* ---- moteur de boucle robuste (récitation) ----
    Un seul « tic » toutes les 50 ms (et à chaque retour à l'écran) surveille la lecture
@@ -1349,10 +1431,18 @@ function planChunk(si,from,to){
   const addItem=(it,d)=>{items.push(it);t+=d;ends.push(t);};
   const addSil=sec=>{const n=Math.max(1,Math.round(sec/SILDUR));const t0=t;for(let i=0;i<n;i++)addItem('S',SILDUR);return [t0,t];};
   let i=si,f=from,tt=to,cont=null,offStop=null;
-  const reps=LP.reps||1;
+  const reps=LP.reps||1,each=LP.each&&LP.reps>0;
   while(true){
     const s=SURAHS[i],d=VDUR[s.n];if(!d)break;
-    for(let r=0;r<reps;r++){
+    if(each)for(let k=f;k<=tt;k++){ /* chaque verset « reps » fois, puis le suivant */
+      if(t>MAXSEC){cont={si:i,f:k,t:tt};break;}
+      for(let r=0;r<reps;r++){
+        tl.push({t0:t,t1:t+d[k],n:s.n,si:i,k,rep:r,kind:'v',from:f,to:tt});addItem({n:s.n,k:k+1},d[k]);
+        const [a,b]=addSil(LP.echo?Math.max(1.8,d[k]*1.15+0.8):LP.pause);tl.push({t0:a,t1:b,n:s.n,si:i,k,rep:r,kind:LP.echo?'turn':'gap',from:f,to:tt});
+      }
+    }
+    if(cont)break;
+    if(!each)for(let r=0;r<reps;r++){
       for(let k=f;k<=tt;k++){
         tl.push({t0:t,t1:t+d[k],n:s.n,si:i,k,rep:r,kind:'v',from:f,to:tt});addItem({n:s.n,k:k+1},d[k]);
         if(LP.echo){const w=Math.max(1.8,d[k]*1.15+0.8);const [a,b]=addSil(w);tl.push({t0:a,t1:b,n:s.n,si:i,k,rep:r,kind:'turn',from:f,to:tt});}
@@ -1386,9 +1476,11 @@ async function blobLoop(s,from,to){
   const st=$('#loopStatus');if(st)st.textContent='Préparation…';
   try{LPA.src=SILENT_URI;const p=LPA.play();if(p&&p.catch)p.catch(()=>{});}catch(e){} // débloque le son pendant le toucher
   let plan;
-  try{plan=await buildChunk(si,from,to);}catch(e){if(tok!==LOOP.tok)return;
+  try{plan=await buildChunk(si,from,to);
+    if(LOOP.rk!=null){const e=plan.tl.find(x=>x.kind==='v'&&x.k===LOOP.rk);LOOP.ra=e?e.t0:0;LOOP.rk=null;}
+  }catch(e){if(tok!==LOOP.tok)return;
     if(navigator.onLine===false){stopLoop();toast('Pas de réseau : cette sourate n\'est pas sur ton téléphone');return;}
-    recRun();return;}
+    step();return;}
   if(tok!==LOOP.tok)return;
   let started=false;
   const tryStart=()=>{
@@ -1397,7 +1489,7 @@ async function blobLoop(s,from,to){
     /* boucle de moins de 20 min : on attend qu'elle soit entièrement téléchargée, pour
        n'avoir qu'un seul fichier audio (rien à remplacer pendant que l'écran est verrouillé).
        Au-delà, on démarre avec 20 s d'avance et on complète ensuite. */
-    const enough=c===plan.items.length||(plan.dur>20*60&&plan.ends[c-1]>=20);
+    const enough=c===plan.items.length||(plan.dur>20*60&&plan.ends[c-1]>=20+(LOOP.ra||0));
     if(!enough){const st=$('#loopStatus');if(st&&!$('#tapGo'))st.textContent=`Préparation… ${plan.pct()} %`;}
     if(c>0&&enough){started=true;playChunk({parts:plan.parts(c),tl:plan.tl,dur:plan.dur,cont:plan.cont,offStop:plan.offStop,partial:c<plan.items.length,readyEnd:plan.ends[c-1]},tok);}
   };
@@ -1407,7 +1499,7 @@ async function blobLoop(s,from,to){
     if(!started){
       /* pas de réseau et rien sur le téléphone : on arrête la boucle au lieu de rester « en cours » */
       if(navigator.onLine===false){stopLoop();toast('Pas de réseau : cette sourate n\'est pas sur ton téléphone');return;}
-      toast('Récitation pas encore téléchargée : boucle classique (écran allumé)');recRun();return;}
+      toast('Récitation pas encore téléchargée : boucle classique (écran allumé)');step();return;}
     blTruncate(plan,tok);return;
   }
   if(tok!==LOOP.tok)return;
@@ -1433,7 +1525,7 @@ function playChunk(ch,tok){
   const url=URL.createObjectURL(new Blob(xingParts(ch.parts),{type:'audio/mpeg'}));
   BL={url,tl:ch.tl,dur:ch.dur,cont:ch.cont,offStop:ch.offStop||null,tok,last:null,si0:LOOP.si0,from0:LOOP.from0,to0:LOOP.to0,partial:!!ch.partial,readyEnd:ch.readyEnd};
   LPA.pause();LPA.src=url;LPA.loop=!LP.reps&&!ch.partial;
-  const seekTo=RESUMEAT;RESUMEAT=0;
+  const seekTo=LOOP.ra||0;LOOP.ra=0;
   if(seekTo>0)LPA.addEventListener('loadedmetadata',()=>{try{LPA.currentTime=Math.min(seekTo,Math.max(0,LPA.duration-1));}catch(e){}},{once:true});else LPA.currentTime=0;
   LPA.playbackRate=AUDRATE[LP.rate]||1;try{LPA.preservesPitch=true;}catch(e){}
   const p=LPA.play();
@@ -1516,7 +1608,7 @@ async function blEnded(){
   if(BL.partial){BL.waitFull=true;const st=$('#loopStatus');if(st)st.textContent='Chargement de la suite…';return;}
   if(BL.cont){ // suite (sourates d'après) quand l'application se réveille
     BL.ending=true;
-    try{const s2=SURAHS[BL.cont.si];const plan=await buildChunk(BL.cont.si,0,s2.a.length-1);await plan.done;
+    try{const c=BL.cont,f2=c.f||0,t2=c.t!=null?c.t:SURAHS[c.si].a.length-1;const plan=await buildChunk(c.si,f2,t2);await plan.done;if(tok!==LOOP.tok)return;LOOP.si0=c.si;LOOP.from0=f2;LOOP.to0=t2;
       if(tok===LOOP.tok)playChunk({parts:plan.parts(plan.items.length),tl:plan.tl,dur:plan.dur,cont:plan.cont},tok);}catch(e){stopLoop();toast('Suite impossible : vérifie la connexion');}
     return;
   }
@@ -1550,13 +1642,16 @@ function updMini(){
   const m=$('#mini');if(!m)return;
   const part=!!(PL&&!S.simple),loop=!part&&!!(LOOP.on&&LOOP.s&&!S.simple),plain=!part&&!loop&&plainOn();
   const show=part||loop||plain;
-  m.hidden=!show;document.body.classList.toggle('hasmini',show);if(!show)return;
+  m.hidden=!show;document.body.classList.toggle('hasmini',show);syncGo();
+  const rb=$('#miniRep'),rs=loop&&LP.reps!==1;rb.hidden=!rs;if(!rs)$('#repPop').hidden=true;
+  else rb.textContent=LP.reps?`${(LOOP.rep||0)+1}/${LP.reps}`:'∞';
+  if(!show)return;
   if(part){
     $('#miniName').textContent='✂️ '+PL.s.name;
-    $('#miniSub').textContent=`Verset ${PL.k+1} · partie ${PL.p+1}/${PL.n} · répétition ${PL.rep+1}`;
+    $('#miniSub').textContent=`V. ${PL.k+1} · partie ${PL.p+1}/${PL.n} · ×${PL.rep+1}`;
   }else if(loop){
     $('#miniName').textContent='🔁 '+LOOP.s.name;
-    $('#miniSub').textContent=`Verset ${(LOOP.k||0)+1} · répétition ${(LOOP.rep||0)+1}${LP.reps?'/'+LP.reps:' (∞)'}`;
+    $('#miniSub').textContent=`Verset ${(LOOP.k||0)+1}`;
   }else{
     const ci=miniCur();$('#miniName').textContent='▶ '+(SURAHS[ci]?SURAHS[ci].name:'Récitation');
     $('#miniSub').textContent=fmt(PLAYER.currentTime)+(isFinite(PLAYER.duration)?' / '+fmt(PLAYER.duration):'');
@@ -1580,6 +1675,7 @@ function miniJump(d){
   const go=()=>{
     openSurah(i);scrollTo(0,0);
     if(loop)startLoop(s,0,s.a.length-1);
+    else if(!$('#pPlay')){plainWhenReady(i);}
     else{ /* on attend que la récitation de la nouvelle sourate soit prête (max 10 s) */
       const n=s.n,t0=Date.now();
       const tryPlay=()=>{
@@ -1593,6 +1689,26 @@ function miniJump(d){
   };
   if(!/^#sourates/.test(location.hash||'')){location.hash='#sourates';setTimeout(go,60);}else go();
 }
+/* sourate suivante en lecture simple : on attend que la récitation soit prête (max 10 s) */
+function plainWhenReady(i){
+  const n=SURAHS[i].n,t0=Date.now();
+  const go=()=>{
+    if(RECN!==n||CURSI!==i||LOOP.on||PL||!/^#sourates/.test(location.hash||''))return;
+    if(REC&&REC.loading&&Date.now()-t0<10000){setTimeout(go,250);return;}
+    plainFrom(0);
+  };
+  go();
+}
+$('#miniRep').onclick=()=>{
+  const p=$('#repPop');if(!p.hidden){p.hidden=true;return;}
+  if(!LOOP.on)return;
+  const each=LP.each&&LP.reps&&LOOP.from!==LOOP.to,o=each?[3,5,7,10]:[3,5,10,0];
+  p.innerHTML=`<b>${each?'Répétitions par verset':'Nombre de répétitions'}</b><div class="chips">${o.map(r=>`<button class="chip ${r===LP.reps?'on':''}" data-r="${r}" aria-label="${r?r+' fois':'Sans fin'}">${r||'∞'}</button>`).join('')}</div>`;
+  p.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{p.hidden=true;const r=+b.dataset.r;if(r!==LP.reps)relaunch({reps:r});updMini();});
+  p.hidden=false;
+};
+document.addEventListener('click',e=>{if(!e.target.closest('#repPop,#miniRep'))$('#repPop').hidden=true;},true);
+$('#miniSub').onclick=()=>$('#miniGo').click();
 $('#miniGo').onclick=()=>{
   const i=miniCur();if(i<0)return;
   const k=PL?PL.k:LOOP.on?(LOOP.k||0):-1;
@@ -1645,30 +1761,30 @@ let BLSAVEAT=0;
 function blSave(force){
   if(!LOOP.on||!BL)return;const now=Date.now();if(!force&&now-BLSAVEAT<3000)return;BLSAVEAT=now;
   const e=BL.last||BL.tl[0];
-  S.loop={si0:BL.si0,from:BL.from0,to:BL.to0,reps:LP.reps,after:LP.after,echo:LP.echo,pause:LP.pause,rate:LP.rate,t:LPA.currentTime,at:now,n:SURAHS[e.si].n,k:e.k,rep:e.rep};save();
+  S.loop={si0:BL.si0,from:BL.from0,to:BL.to0,reps:LP.reps,after:LP.after,echo:LP.echo,each:LP.each,pause:LP.pause,rate:LP.rate,t:LPA.currentTime,at:now,n:SURAHS[e.si].n,k:e.k,rep:e.rep};save();
 }
 window.addEventListener('pagehide',()=>blSave(true));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')blSave(true);});
 function resumeSavedLoop(){
   const L=S.loop;if(!L)return;
-  Object.assign(LP,{reps:L.reps,after:L.after,echo:L.echo,pause:L.pause,rate:L.rate,src:'rec'});
+  Object.assign(LP,{reps:L.reps,after:L.after,echo:L.echo,each:!!L.each,pause:L.pause,rate:L.rate,src:'rec'});
   location.hash='#sourates';
   setTimeout(()=>{
-    openSurah(L.si0);LP.from=L.from;LP.to=L.to;LP.reps=L.reps;LP.after=L.after;LP.echo=L.echo;LP.pause=L.pause;LP.rate=L.rate;LP.src='rec';
+    openSurah(L.si0);LP.from=L.from;LP.to=L.to;LP.reps=L.reps;LP.after=L.after;LP.echo=L.echo;LP.each=!!L.each;LP.pause=L.pause;LP.rate=L.rate;LP.src='rec';
     RESUMEAT=L.t;startLoop(SURAHS[L.si0],L.from,L.to);
   },80);
 }
-let RESUMEAT=0;
+let RESUMEAT=0,RESUMEK=null;
 function blStop(){BLUSERPAUSE=true;if(S.loop&&BL){delete S.loop;save();}try{LPA.pause();}catch(e){}if(BL&&BL.url){try{URL.revokeObjectURL(BL.url);}catch(e){}}BL=null;LPA.loop=false;}
 
 function startLoop(s,from,to){
   stopLoop();CAL=null;
   if(LP.src==='rec'&&!calibrated()){toast('Importe et cale d\'abord la récitation');return;}
-  LOOPHOLD=false;LOOP={on:true,s,from,to,k:from,rep:0,tok:(LOOP.tok||0)+1};
+  LOOPHOLD=false;LOOP={on:true,s,from,to,k:from,rep:0,tok:(LOOP.tok||0)+1,ra:RESUMEAT,rk:RESUMEK};RESUMEAT=0;RESUMEK=null;
   kickRaf();keepAwake(true);mediaMeta();noSleep(true);
   if(LP.after==='next'){const i=SURAHS.indexOf(s);if(i>=0&&SURAHS[i+1])prefetchSurahAudio(SURAHS[i+1].n);}
   if(LP.src==='tts'&&!arVoice){loadVoices();if(!arVoice)toast("Pas de voix arabe : récite à voix haute pendant la surbrillance");}
-  const b=$('#loopGo');if(b){b.textContent='■ Arrêter';b.classList.add('gold');}
+  syncGo();
   if(canBlobLoop()){try{PLAYER.pause();}catch(e){}blobLoop(s,from,to);return;}
   if(LP.src==='rec'&&!(REC&&REC.loading)){PLAYER.playbackRate=AUDRATE[LP.rate]||1;pPlay();} // débloque le son pendant le toucher
   step();
@@ -1703,7 +1819,7 @@ function recRun(){
 
 function step(){
   if(!LOOP.on)return;
-  if(LP.src==='rec'&&!LP.echo){recRun();return;}
+  if(LP.src==='rec'&&!LP.echo&&!(LP.each&&LP.reps)){recRun();return;}
   const tok=LOOP.tok, s=LOOP.s, k=LOOP.k, txt=s.a[k][0];rememberPos(s,k);
   document.querySelectorAll('.ayah.playing').forEach(a=>a.classList.remove('playing'));
   const el=loopAyah(k);
@@ -1763,6 +1879,10 @@ function loopFinished(){
 }
 function advance(tok){
   if(!LOOP.on||tok!==LOOP.tok)return;
+  if(LP.each&&LP.reps){
+    if(++LOOP.rep>=LP.reps){LOOP.rep=0;LOOP.k++;if(LOOP.k>LOOP.to){loopFinished();return;}}
+    step();return;
+  }
   LOOP.k++;
   if(LOOP.k>LOOP.to){
     LOOP.rep++;
@@ -1809,8 +1929,9 @@ function openSurah(idx,keep){
   const s=SURAHS[idx];CURSI=idx;
   if(LOOP.on&&LOOP.s===s)keep=true; /* on revient sur la sourate de la boucle en cours */
   /* autre sourate : la boucle « récitation » continue (mini-lecteur) ; les autres modes s'arrêtent */
-  if(!keep){if(!(LOOP.on&&BL))stopLoop();CAL=null;LP.from=0;LP.to=s.a.length-1;}
-  if(RECN!==s.n){const b=builtinRec(s.n);setRec(s.n,b);if(b&&!keep){LP.src='rec';LP.rate=0.9;}aGet(s.n).then(r=>{if(RECN===s.n&&r){setRec(s.n,r);if(calibrated())LP.src='rec';rerender();}});}
+  if(!keep){if(!(LOOP.on&&BL))stopLoop();CAL=null;}
+  if(!keep||SEL.si!==idx){SEL={si:idx,n:0,a:-1};LP.from=0;LP.to=s.a.length-1;}
+  if(RECN!==s.n){const b=builtinRec(s.n);setRec(s.n,b);if(b&&!keep)LP.src='rec';aGet(s.n).then(r=>{if(RECN===s.n&&r){setRec(s.n,r);if(calibrated())LP.src='rec';rerender();}});}
   const memoLabels=['Tout voir','Masquer la fin','1er mot seul','Tout masquer'];
   function hideMask(words){
     const n=words.length;
@@ -1825,30 +1946,30 @@ function openSurah(idx,keep){
   const vOpts=sel=>s.a.map((_,k)=>opt(k,sel,'Verset '+(k+1))).join('');
   function render(){
     if(LP.src==='rec'&&!calibrated())LP.src='tts';
-    const wasOn=LOOP.on, y=window.scrollY;
+    const y=window.scrollY,lm=lpState().mode,cf=curCfg(),order=(cf.each?'each':'all')+(cf.echo?'-echo':'');
     view.innerHTML=`<button class="back" id="bk">← Toutes les sourates</button>
     <div class="card shead"><div class="arn">سُورَةُ ${s.ar}</div><div style="font-weight:700">${s.n}. ${s.name} — ${s.fr}</div>
       ${s.n!==1?`<div class="bism">${BISM}</div>`:''}</div>
 
     <div class="card loopbox">
-      <div class="lhead"><b>🔁 Boucle & récitation</b><span id="loopStatus" class="lstat"></span></div>
-      ${REC&&REC.builtin&&!CAL?recPanel(s):''}
-      <div class="row" style="margin-top:10px">
-        <button class="btn grow" id="loopGo">▶ Lancer la boucle</button>
-        <button class="btn ghost" id="loopAll">Toute la sourate</button>
-      </div>
-      <details class="lset" id="lset" ${S.loopOpen?'open':''}><summary>⚙️ Réglages : versets, répétitions, mode…</summary>
+      <div class="lhead"><b>Comment veux-tu écouter ?</b><span id="loopStatus" class="lstat"></span></div>
+      <div class="modes">${Object.keys(MODES).map(m=>`<button class="mode ${lm===m?'on':''}" data-mode="${m}" aria-pressed="${lm===m}"><div><b>${MODES[m].t}</b><span>${MODES[m].d}</span></div></button>`).join('')}
+        ${lm==='custom'?'<button class="mode on" aria-pressed="true"><div><b>Personnalisé</b><span>Tes propres réglages, ci-dessous</span></div></button>':''}</div>
+      ${lm!=='custom'&&MODES[lm].reps?`<div class="optrow"><span>Répéter</span>${MODES[lm].reps.map(r=>`<button class="chip ${cf.reps===r?'on':''}" data-reps="${r}" aria-label="${r?r+' fois':'Sans fin'}">${r?r+'×':'∞'}</button>`).join('')}</div>`:''}
+      ${lm!=='custom'?`<div class="optrow"><span>Vitesse</span>${[[0.75,'Lente'],[0.9,'Normale']].map(r=>`<button class="chip ${cf.rate===r[0]?'on':''}" data-rate="${r[0]}">${r[1]}</button>`).join('')}</div>`:''}
+      <div class="lrange" id="lRange" hidden><span id="lRangeT"></span><button class="linkbtn" id="lRangeX">Toute la sourate</button></div>
+      <button class="btn" id="loopGo" style="width:100%;margin-top:12px;min-height:50px"></button>
+      <details class="lset" id="lset" ${S.loopOpen?'open':''}><summary>Personnaliser</summary>
       <div class="lgrid">
         <label>Du<select id="lFrom">${vOpts(LP.from)}</select></label>
         <label>Au<select id="lTo">${vOpts(LP.to)}</select></label>
-        <label>Répéter<select id="lReps">${[1,3,5,7,10,20,0].map(r=>opt(r,LP.reps,r?r+' fois':'À l\'infini')).join('')}</select></label>
-        <label>Vitesse<select id="lRate">${[[0.5,'Très lente'],[0.75,'Lente'],[0.9,'Normale']].map(r=>opt(r[0],LP.rate,r[1])).join('')}</select></label>
-        <label>Pause<select id="lPause">${[[0.5,'Courte'],[1.2,'Moyenne'],[3,'Longue (pour répéter)']].map(r=>opt(r[0],LP.pause,r[1])).join('')}</select></label>
-        <label class="full">Mode<select id="lMode">${opt('loop',LP.echo?'echo':'loop','🔁 Écouter en boucle')}${opt('echo',LP.echo?'echo':'loop','🗣 Récite après lui (il lit, puis à toi)')}</select></label>
-        <label class="full">À la fin de la sourate<select id="lAfter">${opt('repeat',LP.after,'🔁 Redire la sourate en boucle')}${opt('next',LP.after,'⏭ Passer à la sourate suivante')}</select></label>
-        <label>Voix<select id="lVoice">${calibrated()?opt('rec',LP.src,'🎙️ Récitateur'):''}${opt('tts',LP.src,'Voix de synthèse')}${opt('none',LP.src,'Silencieux (je récite)')}</select></label>
+        <label>Répéter<select id="lReps">${[1,3,5,7,10,20,0].filter(r=>r||!cf.each).map(r=>opt(r,cf.reps,r?r+' fois':'À l\'infini')).join('')}</select></label>
+        <label>Vitesse<select id="lRate">${[[0.5,'Très lente'],[0.75,'Lente'],[0.9,'Normale']].map(r=>opt(r[0],cf.rate,r[1])).join('')}</select></label>
+        <label>Pause<select id="lPause">${[[0.5,'Courte'],[1.2,'Moyenne'],[3,'Longue']].map(r=>opt(r[0],cf.pause,r[1])).join('')}</select></label>
+        <label>Voix<select id="lVoice">${calibrated()?opt('rec',LP.src,'Récitateur'):''}${opt('tts',LP.src,'Voix de synthèse')}${opt('none',LP.src,'Silencieux (je récite)')}</select></label>
+        <label class="full">Ordre<select id="lMode">${[['all','Tout le passage, puis on recommence'],['each','Chaque verset plusieurs fois'],['all-echo','Tout le passage, je répète après lui'],['each-echo','Chaque verset plusieurs fois, je répète après lui']].map(r=>opt(r[0],order,r[1])).join('')}</select></label>
+        <label class="full">À la fin de la sourate<select id="lAfter">${opt('repeat',cf.after,'S\'arrêter (ou recommencer si ∞)')}${opt('next',cf.after,'Passer à la sourate suivante')}</select></label>
       </div>
-      <p class="hint" style="text-align:left;margin-top:8px">Astuce : touche 🔁 sur un verset pour répéter uniquement celui-ci.</p>
       </details>
       ${REC&&REC.builtin&&!CAL?'':recPanel(s)}
     </div>
@@ -1860,14 +1981,16 @@ function openSurah(idx,keep){
       <div class="chips scroll">${memoLabels.map((l,k)=>`<button class="chip ${R.memo===k?'on':''}" data-m="${k}">${l}</button>`).join('')}</div>
     </div>
     <p class="hint" id="memoHint" style="margin:0 0 10px" ${R.memo>0?'':'hidden'}>Récite de mémoire, puis touche un verset pour vérifier.</p>
+    <p class="hint" id="selHint" style="margin:0 0 10px" ${R.memo>0?'hidden':''}>Touche ⋯ sur un verset pour le répéter ou le découper, puis un autre verset pour choisir une plage.</p>
     <div id="ayat" class="${R.tr?'':'notr'} ${R.fr?'':'nofr'}">${s.a.map((a,k)=>{const words=a[0].split(' '),m=hideMask(words);
       const tjw=S.tj?tajwidHTML(s,k):null;
       const cutOpen=CUT.si===idx&&CUT.k===k,plHere=PL&&PL.s===s&&PL.k===k;
       const cutHTML=!cutOpen?'':`<div class="cutbox"><div class="cut-n">Découper en ${[2,3,4].filter(n=>n<=words.length).map(n=>`<button data-cn="${n}" class="${CUT.n===n?'on':''}">${n}</button>`).join('')}<button class="cut-x" aria-label="Fermer le découpage">✕</button></div>
         <div class="cut-p">${cutWords(s,k,CUT.n).map(([j0,j1],p)=>`<button data-p="${p}" class="${plHere&&PL.n===CUT.n&&PL.p===p?'on':''}" aria-label="Répéter la partie ${p+1}"><b>${plHere&&PL.n===CUT.n&&PL.p===p?'🔁 ':''}Partie ${p+1}</b><span>${words.slice(j0,j1).join(' ')}</span></button>`).join('')}</div></div>`;
-      return `<div class="card ayah" data-k="${k}"><button class="loop1" data-l="${k}" aria-label="Répéter le verset ${k+1}">🔁</button><button class="cut1 ${cutOpen?'on':''}" data-c="${k}" aria-label="Découper le verset ${k+1}">✂️</button><div class="txt" style="font-size:${S.fs}px">${words.map((w,j)=>`<span class="w ${m[j]?'hid':''} ${plHere&&j>=PL.j0&&j<PL.j1?'cutsel':''}" data-j="${j}">${tjw?tjw[j]:w}</span>`).join(' ')} <span class="end">${arNum(k+1)}</span></div>
+      return `<div class="card ayah" data-k="${k}"><button class="vbtn" data-v="${k}" aria-label="Options du verset ${k+1}">⋯</button><div class="txt" style="font-size:${S.fs}px">${words.map((w,j)=>`<span class="w ${m[j]?'hid':''} ${plHere&&j>=PL.j0&&j<PL.j1?'cutsel':''}" data-j="${j}">${tjw?tjw[j]:w}</span>`).join(' ')} <span class="end">${arNum(k+1)}</span></div>
       <div class="tr">${a[1]}</div><div class="fr">${k+1}. ${a[2]}</div>${a[3]?`<div class="fn">${a[3]}</div>`:''}${cutHTML}</div>`;}).join('')}</div>
     ${s.credit?`<p class="foot" style="margin:6px 0 14px">${s.credit}</p>`:''}
+    <div class="card selbar" id="selBar" hidden><div><b id="selT"></b><span id="selS"></span></div><button class="btn" id="selGo">▶ Répéter</button><button class="pbtn" id="selX" aria-label="Annuler la sélection">✕</button></div>
     <div class="card memo-box">
       <p style="margin:0 0 12px">${S.mem[s.n]?'Tu as marqué cette sourate comme mémorisée. Continue à la réviser !':'Quand tu sais la réciter sans regarder, marque-la comme mémorisée.'}</p>
       <button class="btn ${S.mem[s.n]?'gold':''}" id="memB">${S.mem[s.n]?'✓ Mémorisée':'Je la connais par cœur'}</button>
@@ -1887,10 +2010,42 @@ function openSurah(idx,keep){
     $('#cFr').onclick=()=>{R.fr=!R.fr;syncChips();};
     view.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{R.memo=+b.dataset.m;if(R.memo>0){R.fr=false;R.tr=false;}render();});
     const ls=$('#lset');if(ls)ls.ontoggle=()=>{S.loopOpen=ls.open;save();};
-    view.querySelectorAll('.ayah').forEach(a=>a.onclick=()=>a.classList.toggle('reveal'));
+    /* versets : un toucher ouvre le menu, un second toucher sur un autre verset fait une plage */
+    const last=s.a.length-1;
+    const paintSel=()=>{
+      view.querySelectorAll('.vmenu').forEach(m=>m.remove());
+      view.querySelectorAll('.ayah').forEach(a=>{const k=+a.dataset.k;a.classList.toggle('sel1',SEL.n===1&&k===SEL.a);a.classList.toggle('selr',SEL.n===2&&k>=LP.from&&k<=LP.to);});
+      if(SEL.n===1){
+        const a=view.querySelector(`.ayah[data-k="${SEL.a}"]`),m=document.createElement('div');m.className='vmenu';
+        m.innerHTML='<button data-a="rep"><i>🔁</i>Répéter</button><button data-a="cut"><i>✂️</i>Découper</button><button data-a="from"><i>▶</i>Lire d\'ici</button><p class="hint">Ou touche un autre verset pour choisir une plage.</p>';
+        m.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const k=SEL.a;SEL.n=0;
+          if(b.dataset.a==='cut'){if(PL)stopPart();CUT={si:idx,k,n:CUT.n||2};render();return;}
+          paintSel();
+          if(b.dataset.a==='rep')runLoop(s,k,k,repCfg());
+          else if(LP.src==='rec'&&calibrated())plainFrom(k);
+          else runLoop(s,k,last,modeCfg('listen'));};
+        if(a)a.appendChild(m);
+      }
+      $('#selBar').hidden=SEL.n!==2;
+      $('#selT').textContent=`Versets ${LP.from+1} à ${LP.to+1}`;$('#selS').textContent=cfgTxt(repCfg());
+      const part=LP.from>0||LP.to<last;$('#lRange').hidden=!part;$('#lRangeT').textContent=LP.from===LP.to?`Verset ${LP.from+1} seulement`:`Versets ${LP.from+1} à ${LP.to+1}`;
+      $('#lFrom').value=LP.from;$('#lTo').value=LP.to;syncGo();
+    };
+    const wholeSel=()=>{SEL.n=0;LP.from=0;LP.to=last;paintSel();};
+    const tapVerse=k=>{
+      if(SEL.n===1&&SEL.a!==k){LP.from=Math.min(SEL.a,k);LP.to=Math.max(SEL.a,k);SEL.n=2;}
+      else if(SEL.n===1)SEL.n=0;
+      else{LP.from=0;LP.to=last;SEL.n=1;SEL.a=k;}
+      paintSel();
+    };
+    view.querySelectorAll('.vbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();tapVerse(+b.dataset.v);});
+    view.querySelectorAll('.ayah').forEach(a=>a.onclick=()=>{if(R.memo>0)a.classList.toggle('reveal');else tapVerse(+a.dataset.k);});
+    $('#selX').onclick=wholeSel;$('#lRangeX').onclick=wholeSel;
+    $('#selGo').onclick=()=>{SEL.n=0;paintSel();runLoop(s,LP.from,LP.to,repCfg());};
     view.querySelectorAll('.ayah .w').forEach(w=>w.onclick=e=>{
       const a=w.closest('.ayah');
       if(w.classList.contains('hid')&&!a.classList.contains('reveal'))return;
+      if(!R.memo&&SEL.n===1&&SEL.a!==+a.dataset.k)return; // on est en train de choisir une plage
       e.stopPropagation();openWord(s,+a.dataset.k,+w.dataset.j);});
     $('#cTj').onclick=()=>{S.tj=!S.tj;save();$('#cTj').classList.toggle('on',S.tj);$('#tjLeg').hidden=!S.tj;
       view.querySelectorAll('.ayah').forEach(a=>{const k=+a.dataset.k,ws=a.querySelectorAll('.w'),t=S.tj?tajwidHTML(s,k):null,pl=s.a[k][0].split(' ');ws.forEach((w,j)=>w.innerHTML=t?t[j]:pl[j]);});};
@@ -1898,31 +2053,39 @@ function openSurah(idx,keep){
     $('#fsP').onclick=()=>{S.fs=Math.min(52,(S.fs||31)+3);save();view.querySelectorAll('.ayah .txt').forEach(t=>t.style.fontSize=S.fs+'px');};
     const th=$('#tjHelp');if(th)th.onclick=openTajwidHelp;
     const fromS=$('#lFrom'),toS=$('#lTo');
-    fromS.onchange=()=>{LP.from=+fromS.value;if(LP.to<LP.from){LP.to=LP.from;toS.value=LP.to;}};
-    toS.onchange=()=>{LP.to=+toS.value;if(LP.from>LP.to){LP.from=LP.to;fromS.value=LP.from;}};
-    $('#lReps').onchange=e=>LP.reps=+e.target.value;
-    $('#lAfter').onchange=e=>{LP.after=e.target.value;
-      if(LP.after==='repeat'){LP.reps=0;toast('La sourate se répètera sans fin');}
-      else{if(!LP.reps)LP.reps=1;toast(`Après ${LP.reps} lecture${LP.reps>1?'s':''}, on passe à la suivante`);}
-      $('#lReps').value=LP.reps;};
-    $('#lMode').onchange=e=>{LP.echo=e.target.value==='echo';if(LOOP.on)stopLoop();toast(LP.echo?'Il lit un verset, puis c\'est à toi de le répéter':'Mode boucle');};
-    $('#lRate').onchange=e=>LP.rate=+e.target.value;
-    $('#lPause').onchange=e=>LP.pause=+e.target.value;
-    $('#lVoice').onchange=e=>{LP.src=e.target.value;if(LOOP.on)stopLoop();};
-    $('#loopGo').onclick=()=>{if(LOOP.on)stopLoop();else startLoop(s,LP.from,LP.to);};
-    $('#loopAll').onclick=()=>{LP.from=0;LP.to=s.a.length-1;fromS.value=0;toS.value=LP.to;startLoop(s,0,LP.to);};
-    view.querySelectorAll('.cut1').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=+b.dataset.c;
-      if(CUT.si===idx&&CUT.k===k){CUT.k=-1;if(PL&&PL.s===s&&PL.k===k)stopPart();}else{CUT={si:idx,k,n:CUT.n||2};}
-      render();});
+    fromS.onchange=()=>{LP.from=+fromS.value;if(LP.to<LP.from)LP.to=LP.from;SEL.n=0;paintSel();};
+    toS.onchange=()=>{LP.to=+toS.value;if(LP.from>LP.to)LP.from=LP.to;SEL.n=0;paintSel();};
+    /* mode : on arrête ce qui joue ici ; répétitions et vitesse : la boucle repart du verset en cours */
+    const loopHere=()=>LOOP.on&&LOOP.s===s;
+    view.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+      if(lpState().mode===b.dataset.mode)return;
+      if(hereOn())$('#miniStop').click();
+      S.lp.mode=b.dataset.mode;if(calibrated())LP.src='rec';save();render();});
+    const setOpt=o=>{const m=lpState().mode;S.lp.set[m]=Object.assign({},S.lp.set[m],o);save();
+      if(loopHere())relaunch(o);else if(o.rate&&hereOn())PLAYER.playbackRate=AUDRATE[o.rate]||1;
+      render();};
+    view.querySelectorAll('[data-reps]').forEach(b=>b.onclick=()=>setOpt({reps:+b.dataset.reps}));
+    view.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>setOpt({rate:+b.dataset.rate}));
+    const custom=o=>{const c=Object.assign(curCfg(),o);if(hereOn())$('#miniStop').click();S.lp.set.custom=c;S.lp.mode='custom';save();render();};
+    $('#lReps').onchange=e=>custom({reps:+e.target.value});
+    $('#lRate').onchange=e=>custom({rate:+e.target.value});
+    $('#lPause').onchange=e=>custom({pause:+e.target.value});
+    $('#lAfter').onchange=e=>custom(Object.assign({after:e.target.value},e.target.value==='next'&&!curCfg().reps?{reps:1}:{}));
+    $('#lMode').onchange=e=>{const v=e.target.value,each=v.startsWith('each');custom(Object.assign({each,echo:v.endsWith('echo')},each&&!(curCfg().reps>1)?{reps:5}:{}));};
+    $('#lVoice').onchange=e=>{LP.src=e.target.value;custom({});};
+    $('#loopGo').onclick=()=>{
+      if(hereOn()){$('#miniStop').click();return;}
+      SEL.n=0;paintSel();
+      if(lpState().mode==='listen'&&LP.to===last&&LP.src==='rec'&&calibrated())plainFrom(LP.from);
+      else runLoop(s,LP.from,LP.to,curCfg());
+    };
     view.querySelectorAll('.cutbox').forEach(bx=>bx.onclick=e=>e.stopPropagation());
     view.querySelectorAll('.cut-n [data-cn]').forEach(b=>b.onclick=()=>{CUT.n=+b.dataset.cn;if(PL&&PL.s===s&&PL.k===CUT.k&&PL.n!==CUT.n)stopPart();render();});
     view.querySelectorAll('.cut-x').forEach(b=>b.onclick=()=>{if(PL&&PL.s===s&&PL.k===CUT.k)stopPart();CUT.k=-1;render();});
     view.querySelectorAll('.cut-p [data-p]').forEach(b=>b.onclick=()=>{const p=+b.dataset.p;
       if(PL&&PL.s===s&&PL.k===CUT.k&&PL.n===CUT.n&&PL.p===p){stopPart();render();return;}
       startPart(s,CUT.k,CUT.n,p);render();});
-    view.querySelectorAll('.loop1').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=+b.dataset.l;
-      if(LOOP.on&&LOOP.from===k&&LOOP.to===k){stopLoop();return;}
-      LP.from=LP.to=k;fromS.value=k;toS.value=k;startLoop(s,k,k);});
+    paintSel();
     // recitation
     const af=$('#audFile');
     if(af)af.onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -1947,7 +2110,7 @@ function openSurah(idx,keep){
     const p=$('#prevS'),n=$('#nextS');
     if(p)p.onclick=()=>{openSurah(idx-1);};
     if(n)n.onclick=()=>{openSurah(idx+1);};
-    if(wasOn&&LOOP.on){const b=$('#loopGo');b.textContent='■ Arrêter';b.classList.add('gold');const el=loopAyah(LOOP.k);if(el)el.classList.add('playing');}
+    if(LOOP.on){const el=loopAyah(LOOP.k);if(el)el.classList.add('playing');}
   }
   rerender=render;
   render();window.scrollTo(0,0);
