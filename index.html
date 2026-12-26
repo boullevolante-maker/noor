@@ -1236,7 +1236,8 @@ function lpState(){
   if(!MODES[S.lp.mode]&&!(S.lp.mode==='custom'&&S.lp.set.custom))S.lp.mode='memo';
   return S.lp;
 }
-function modeCfg(m){const x=lpState().set[m]||{};return m==='custom'?Object.assign({},MODES.revise.c,x):Object.assign({},MODES[m].c,x);}
+function modeCfg(m){const x=lpState().set[m]||{};if(m!=='custom')return Object.assign({},MODES[m].c,x);
+  const c=Object.assign({},MODES.revise.c,x);if(c.echo)c.each=true;if(c.each&&!c.reps)c.reps=5;return c;}
 function curCfg(){return modeCfg(lpState().mode);}
 /* « Répéter » n'a pas de sens en mode Écouter : on prend alors la boucle de Réviser */
 function repCfg(){return modeCfg(lpState().mode==='listen'?'revise':lpState().mode);}
@@ -1946,7 +1947,7 @@ function openSurah(idx,keep){
   const vOpts=sel=>s.a.map((_,k)=>opt(k,sel,'Verset '+(k+1))).join('');
   function render(){
     if(LP.src==='rec'&&!calibrated())LP.src='tts';
-    const y=window.scrollY,lm=lpState().mode,cf=curCfg(),order=(cf.each?'each':'all')+(cf.echo?'-echo':'');
+    const y=window.scrollY,lm=lpState().mode,cf=curCfg(),order=cf.echo?'echo':cf.each?'each':'all';
     view.innerHTML=`<button class="back" id="bk">← Toutes les sourates</button>
     <div class="card shead"><div class="arn">سُورَةُ ${s.ar}</div><div style="font-weight:700">${s.n}. ${s.name} — ${s.fr}</div>
       ${s.n!==1?`<div class="bism">${BISM}</div>`:''}</div>
@@ -1965,8 +1966,8 @@ function openSurah(idx,keep){
         <label>Vitesse<select id="lRate">${[[0.5,'Très lente'],[0.75,'Lente'],[0.9,'Normale']].map(r=>opt(r[0],cf.rate,r[1])).join('')}</select></label>
         <label>Pause<select id="lPause">${[[0.5,'Courte'],[1.2,'Moyenne'],[3,'Longue']].map(r=>opt(r[0],cf.pause,r[1])).join('')}</select></label>
         <label>Voix<select id="lVoice">${calibrated()?opt('rec',LP.src,'Récitateur'):''}${opt('tts',LP.src,'Voix de synthèse')}${opt('none',LP.src,'Silencieux (je récite)')}</select></label>
-        <label class="full">Ordre<select id="lMode">${[['all','Tout le passage, puis on recommence'],['each','Chaque verset plusieurs fois'],['all-echo','Tout le passage, je répète après lui'],['each-echo','Chaque verset plusieurs fois, je répète après lui']].map(r=>opt(r[0],order,r[1])).join('')}</select></label>
-        <label class="full">À la fin de la sourate<select id="lAfter">${opt('repeat',cf.after,'S\'arrêter (ou recommencer si ∞)')}${opt('next',cf.after,'Passer à la sourate suivante')}</select></label>
+        <label class="full">Ordre<select id="lMode">${[['all','Tout à la suite'],['each','Verset par verset'],['echo','Je répète après lui']].map(r=>opt(r[0],order,r[1])).join('')}</select></label>
+        <label class="full">À la fin<select id="lAfter">${opt('repeat',cf.after,cf.reps?'S\'arrêter':'Recommencer')}${opt('next',cf.after,'Sourate suivante')}</select></label>
       </div>
       </div>
       <div class="lrange" id="lRange" hidden><span id="lRangeT"></span><button class="linkbtn" id="lRangeX">Toute la sourate</button></div>
@@ -2071,7 +2072,7 @@ function openSurah(idx,keep){
     $('#lRate').onchange=e=>custom({rate:+e.target.value});
     $('#lPause').onchange=e=>custom({pause:+e.target.value});
     $('#lAfter').onchange=e=>custom(Object.assign({after:e.target.value},e.target.value==='next'&&!curCfg().reps?{reps:1}:{}));
-    $('#lMode').onchange=e=>{const v=e.target.value,each=v.startsWith('each');custom(Object.assign({each,echo:v.endsWith('echo')},each&&!(curCfg().reps>1)?{reps:5}:{}));};
+    $('#lMode').onchange=e=>{const v=e.target.value,each=v!=='all';custom(Object.assign({each,echo:v==='echo'},each&&!(curCfg().reps>1)?{reps:5}:{}));};
     $('#lVoice').onchange=e=>{LP.src=e.target.value;custom({});};
     $('#loopGo').onclick=()=>{
       if(hereOn()){$('#miniStop').click();return;}
