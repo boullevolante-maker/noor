@@ -1954,12 +1954,10 @@ function openSurah(idx,keep){
     <div class="card loopbox">
       <div class="lhead"><b>Comment veux-tu écouter ?</b><span id="loopStatus" class="lstat"></span></div>
       <div class="modes">${Object.keys(MODES).map(m=>`<button class="mode ${lm===m?'on':''}" data-mode="${m}" aria-pressed="${lm===m}"><div><b>${MODES[m].t}</b><span>${MODES[m].d}</span></div></button>`).join('')}
-        ${lm==='custom'?'<button class="mode on" aria-pressed="true"><div><b>Personnalisé</b><span>Tes propres réglages, ci-dessous</span></div></button>':''}</div>
+        <button class="mode ${lm==='custom'?'on':''}" data-mode="custom" aria-pressed="${lm==='custom'}"><div><b>Personnalisé</b><span>${lm==='custom'?'Tes réglages, gardés pour la prochaine fois':'Choisis tout toi-même : versets, répétitions, pause…'}</span></div></button></div>
       ${lm!=='custom'&&MODES[lm].reps?`<div class="optrow"><span>Répéter</span>${MODES[lm].reps.map(r=>`<button class="chip ${cf.reps===r?'on':''}" data-reps="${r}" aria-label="${r?r+' fois':'Sans fin'}">${r?r+'×':'∞'}</button>`).join('')}</div>`:''}
       ${lm!=='custom'?`<div class="optrow"><span>Vitesse</span>${[[0.75,'Lente'],[0.9,'Normale']].map(r=>`<button class="chip ${cf.rate===r[0]?'on':''}" data-rate="${r[0]}">${r[1]}</button>`).join('')}</div>`:''}
-      <div class="lrange" id="lRange" hidden><span id="lRangeT"></span><button class="linkbtn" id="lRangeX">Toute la sourate</button></div>
-      <button class="btn" id="loopGo" style="width:100%;margin-top:12px;min-height:50px"></button>
-      <details class="lset" id="lset" ${S.loopOpen?'open':''}><summary>Personnaliser</summary>
+      <div id="lset" ${lm==='custom'?'':'hidden'}>
       <div class="lgrid">
         <label>Du<select id="lFrom">${vOpts(LP.from)}</select></label>
         <label>Au<select id="lTo">${vOpts(LP.to)}</select></label>
@@ -1970,7 +1968,9 @@ function openSurah(idx,keep){
         <label class="full">Ordre<select id="lMode">${[['all','Tout le passage, puis on recommence'],['each','Chaque verset plusieurs fois'],['all-echo','Tout le passage, je répète après lui'],['each-echo','Chaque verset plusieurs fois, je répète après lui']].map(r=>opt(r[0],order,r[1])).join('')}</select></label>
         <label class="full">À la fin de la sourate<select id="lAfter">${opt('repeat',cf.after,'S\'arrêter (ou recommencer si ∞)')}${opt('next',cf.after,'Passer à la sourate suivante')}</select></label>
       </div>
-      </details>
+      </div>
+      <div class="lrange" id="lRange" hidden><span id="lRangeT"></span><button class="linkbtn" id="lRangeX">Toute la sourate</button></div>
+      <button class="btn" id="loopGo" style="width:100%;margin-top:12px;min-height:50px"></button>
       ${REC&&REC.builtin&&!CAL?'':recPanel(s)}
     </div>
 
@@ -2009,7 +2009,6 @@ function openSurah(idx,keep){
     $('#cTr').onclick=()=>{R.tr=!R.tr;syncChips();};
     $('#cFr').onclick=()=>{R.fr=!R.fr;syncChips();};
     view.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{R.memo=+b.dataset.m;if(R.memo>0){R.fr=false;R.tr=false;}render();});
-    const ls=$('#lset');if(ls)ls.ontoggle=()=>{S.loopOpen=ls.open;save();};
     /* versets : un toucher ouvre le menu, un second toucher sur un autre verset fait une plage */
     const last=s.a.length-1;
     const paintSel=()=>{
@@ -2060,6 +2059,7 @@ function openSurah(idx,keep){
     view.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
       if(lpState().mode===b.dataset.mode)return;
       if(hereOn())$('#miniStop').click();
+      if(b.dataset.mode==='custom'&&!S.lp.set.custom)S.lp.set.custom=curCfg(); // on part du mode en cours
       S.lp.mode=b.dataset.mode;if(calibrated())LP.src='rec';save();render();});
     const setOpt=o=>{const m=lpState().mode;S.lp.set[m]=Object.assign({},S.lp.set[m],o);save();
       if(loopHere())relaunch(o);else if(o.rate&&hereOn())PLAYER.playbackRate=AUDRATE[o.rate]||1;
