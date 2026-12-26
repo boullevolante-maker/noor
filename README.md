@@ -16,6 +16,7 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 |---|---|
 | `index.html` | L'application (écrans, styles, logique) |
 | `data/quran.js` | Texte, phonétique, traduction et minutage des sourates |
+| `data/mots.js` | Minutage réel de chaque mot dans la récitation |
 | `letters/` | Prononciation des 28 lettres |
 | `sw.js`, `manifest.webmanifest`, `icon*` | Installation et fonctionnement hors ligne |
 | `fonts/` | Polices Amiri et Inter (licence SIL OFL 1.1), gardées dans l'app pour le mode avion |
@@ -27,6 +28,7 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 - Phonétique : equran.id
 - Récitation : Mishary Rashid Al-Afasy — versets via everyayah.com,
   sourates complètes via quranicaudio.com (minutage quran.com)
+- Minutage des mots : quran-align, Colin Fair (github.com/cpfair/quran-align, CC BY 4.0), adapté
 - Sons des lettres : projet libre KLettres (KDE, GPL)
 
 Les traductions sont des approximations du sens, pas le Coran lui-même.

@@ -2,9 +2,9 @@
    - fichiers du site : réseau d'abord (toujours la dernière version), copie de secours sinon ;
    - polices Google : copie locale d'abord ;
    - récitations (everyayah, quranicaudio) : non interceptées, l'app les garde elle-même. */
-const CACHE = 'noor-v6';
+const CACHE = 'noor-v7';
 /* tout ce qu'il faut pour que l'app marche en mode avion (les récitations sont gardées par l'app elle-même) */
-const CORE = ['./', 'index.html', 'data/quran.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-180.png', 'icon-512.png',
+const CORE = ['./', 'index.html', 'data/quran.js', 'data/mots.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-180.png', 'icon-512.png',
   'fonts/amiri.woff2', 'fonts/inter-regular.woff', 'fonts/inter-medium.woff', 'fonts/inter-semibold.woff', 'fonts/inter-bold.woff']
   .concat(Array.from({ length: 28 }, (_, i) => 'letters/' + String(i + 1).padStart(2, '0') + '.mp3'));
 /* une réponse « redirigée » ne peut pas servir à ouvrir l'app sur iPhone : on en fait une copie propre */
