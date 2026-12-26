@@ -1966,7 +1966,7 @@ function openSurah(idx,keep){
         <label>Vitesse<select id="lRate">${[[0.5,'Très lente'],[0.75,'Lente'],[0.9,'Normale']].map(r=>opt(r[0],cf.rate,r[1])).join('')}</select></label>
         <label>Pause<select id="lPause">${[[0.5,'Courte'],[1.2,'Moyenne'],[3,'Longue']].map(r=>opt(r[0],cf.pause,r[1])).join('')}</select></label>
         <label>Voix<select id="lVoice">${calibrated()?opt('rec',LP.src,'Récitateur'):''}${opt('tts',LP.src,'Voix de synthèse')}${opt('none',LP.src,'Silencieux (je récite)')}</select></label>
-        <label class="full">Ordre<select id="lMode">${[['all','Tout à la suite'],['each','Verset par verset'],['echo','Je répète après lui']].map(r=>opt(r[0],order,r[1])).join('')}</select></label>
+        <label class="full">Façon de répéter<select id="lMode">${[['all','Tout à la suite'],['each','Verset par verset'],['echo','Je répète après lui']].map(r=>opt(r[0],order,r[1])).join('')}</select></label>
         <label class="full">À la fin<select id="lAfter">${opt('repeat',cf.after,cf.reps?'S\'arrêter':'Recommencer')}${opt('next',cf.after,'Sourate suivante')}</select></label>
       </div>
       </div>
