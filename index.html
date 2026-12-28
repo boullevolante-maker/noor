@@ -186,6 +186,7 @@ nav.tabs a.on{color:var(--green)}
 .mode.on{border-color:var(--green);background:var(--green-soft)}
 .mode b{display:block;font-size:15.5px}.mode.on b{color:var(--green)}.mode span{font-size:12.5px;color:var(--muted)}
 .optrow{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.optrow[hidden]{display:none}
 .optrow>span{font-size:13px;color:var(--muted);width:58px;flex:none}
 .optrow .chip{min-width:44px;min-height:40px;padding:7px 11px;font-size:13.5px}
 .modes+.optrow{margin-top:16px}
@@ -1075,7 +1076,7 @@ function loadBuiltinAudio(n,src){
 }
 function prefetchSurahAudio(n){const b=builtinRec(n);if(b&&b.src.startsWith('cat:'))loadBuiltinAudio(n,b.src).catch(()=>{});}
 function setRec(n,r){
-  RECN=n;REC=r;
+  RECN=n;REC=r;PLAYER.loop=false;
   try{PLAYER.pause();}catch(e){}
   if(RECURL){try{URL.revokeObjectURL(RECURL);}catch(e){}RECURL=null;}
   if(r&&r.blob){RECURL=URL.createObjectURL(r.blob);PLAYER.src=RECURL;}
@@ -1253,7 +1254,7 @@ let LP={from:0,to:null,reps:3,rate:0.75,pause:1.2,src:'tts',echo:false,each:fals
 /* Trois modes prêts à l'emploi + réglages personnalisés. Les choix de l'écran (S.lp) sont séparés
    de LP (la boucle qui tourne) : LP ne change qu'au lancement. */
 const MODES={
-  listen:{t:'Écouter',d:'Sans répétition',go:'▶ Écouter',c:{reps:1,rate:0.9,pause:0.5,echo:false,each:false,after:'repeat'}},
+  listen:{t:'Écouter',d:'Toute la sourate',go:'▶ Écouter',c:{end:'next',reps:1,rate:0.9,pause:0.5,echo:false,each:false,after:'repeat'}},
   memo:{t:'Mémoriser',d:'Chaque verset plusieurs fois',go:'▶ Commencer à mémoriser',c:{reps:5,rate:0.75,pause:1.2,echo:true,each:true,after:'repeat'},reps:[3,5,7,10]},
   revise:{t:'Réviser',d:'Le passage en boucle',go:'▶ Réviser en boucle',c:{reps:0,rate:0.9,pause:1.2,echo:false,each:false,after:'repeat'},reps:[1,3,5,0]}
 };
@@ -1278,12 +1279,21 @@ function relaunch(patch){
   if(LP.each&&LP.reps&&from!==to)startLoop(s,Math.min(Math.max(k,from),to),to);
   else{RESUMEK=k;startLoop(s,from,to);}
 }
+/* mode Écouter : à la fin, la sourate recommence (lecteur en boucle) ou la suivante s'enchaîne (moteur
+   de boucle, qui continue écran verrouillé). « Lire d'ici » depuis un autre mode s'arrête à la fin. */
+function listenEnd(){return lpState().mode==='listen'?modeCfg('listen').end:'';}
+function listenFrom(s,k){
+  const c=modeCfg('listen'),end=listenEnd(),last=s.a.length-1,rec=LP.src==='rec'&&calibrated();
+  if(end==='next')runLoop(s,k,last,Object.assign(c,{after:'next'}));
+  else if(rec)plainFrom(k);
+  else runLoop(s,k,last,Object.assign(c,{reps:end==='loop'?0:1}));
+}
 /* lecture simple, directement depuis le verset k */
 function plainFrom(k){
   if(LOOP.on||PL)stopLoop();
   if(audioNotReady())return;
   const s=SURAHS[CURSI],t=k>0&&REC&&REC.marks?REC.marks[k]:0;
-  PLAYER.playbackRate=AUDRATE[modeCfg('listen').rate]||1;
+  PLAYER.playbackRate=AUDRATE[modeCfg('listen').rate]||1;PLAYER.loop=listenEnd()==='loop';
   const seek=()=>{try{PLAYER.currentTime=t;}catch(e){}};
   LASTK=-1;seek();
   if(t&&PLAYER.readyState<1)PLAYER.addEventListener('loadedmetadata',()=>{if(RECN===s.n&&!LOOP.on&&!PL)seek();},{once:true});
@@ -1292,7 +1302,10 @@ function plainFrom(k){
   setTimeout(()=>{if(RECN===s.n&&navigator.onLine===false&&!LOOP.on&&!PL&&!PLAYER.paused&&PLAYER.readyState<3){PLAYER.pause();updMini();toast('Pas de réseau : cette sourate n\'est pas sur ton téléphone');}},1500);
   updMini();
 }
-PLAYER.addEventListener('ended',()=>{if(!LOOP.on&&!PL&&!CAL){try{PLAYER.currentTime=0;}catch(e){}document.querySelectorAll('.ayah.playing').forEach(a=>a.classList.remove('playing'));clearLit();updMini();}});
+PLAYER.addEventListener('ended',()=>{if(!LOOP.on&&!PL&&!CAL){try{PLAYER.currentTime=0;}catch(e){}document.querySelectorAll('.ayah.playing').forEach(a=>a.classList.remove('playing'));clearLit();updMini();
+  const i=SURAHS.findIndex(x=>x.n===RECN); // choix changé pendant l'écoute : on enchaîne
+  if(REC&&REC.builtin&&!S.simple&&listenEnd()==='next'&&i>=0&&i<SURAHS.length-1)runLoop(SURAHS[i+1],0,SURAHS[i+1].a.length-1,Object.assign(modeCfg('listen'),{after:'next'}));
+}});
 /* la sourate ouverte est-elle en train de jouer (ou en pause) ? */
 function hereOn(){const s=SURAHS[CURSI];return !!s&&((LOOP.on&&LOOP.s===s)||(PL&&PL.s===s)||(!LOOP.on&&!PL&&!CAL&&RECN===s.n&&plainOn()));}
 function syncGo(){
@@ -1391,7 +1404,7 @@ let lastSaveK=null;
 function rememberPos(s,k){if(!s)return;const key=s.n+':'+k;if(key===lastSaveK)return;lastSaveK=key;S.last={n:s.n,k};save();}
 function stopLoop(){
   const used=!!PL||(LOOP.on&&!BL); // le lecteur servait à la boucle : on le remet au début
-  stopPart();
+  stopPart();PLAYER.loop=false;
   LOOP.on=false;LOOPHOLD=false;LOOP.tok=(LOOP.tok||0)+1;keepAwake(false);noSleep(false);
   SEG=null;GAP=null;NEEDTAP=false;clearTimeout(NEXTWAIT);NEXTWAIT=null;loopTickStop();blStop();clearTimeout(LOOP.t);clearTimeout(LOOP.safe);clearInterval(LOOP.iv);
   try{speechSynthesis.cancel();}catch(e){}
@@ -1705,7 +1718,7 @@ function updMini(){
     $('#miniName').textContent='✂️ '+PL.s.name;
     $('#miniSub').textContent=`V. ${PL.k+1} · partie ${PL.p+1}/${PL.n} · ×${PL.rep+1}`;
   }else if(loop){
-    $('#miniName').textContent='🔁 '+LOOP.s.name;
+    $('#miniName').textContent=(LP.reps===1?'▶ ':'🔁 ')+LOOP.s.name;
     $('#miniSub').textContent=`Verset ${(LOOP.k||0)+1}`;
   }else{
     const ci=miniCur();$('#miniName').textContent='▶ '+(SURAHS[ci]?SURAHS[ci].name:'Récitation');
@@ -2010,8 +2023,9 @@ function openSurah(idx,keep){
       <div class="lhead"><b>Comment veux-tu écouter ?</b><span id="loopStatus" class="lstat"></span></div>
       <div class="modes">${Object.keys(MODES).map(m=>`<button class="mode ${lm===m?'on':''}" data-mode="${m}" aria-pressed="${lm===m}"><div><b>${MODES[m].t}</b><span>${m==='memo'?'Chaque verset '+modeCfg('memo').reps+'×':MODES[m].d}</span></div></button>`).join('')}
         <button class="mode ${lm==='custom'?'on':''}" data-mode="custom" aria-pressed="${lm==='custom'}"><div><b>Personnalisé</b><span>Tes réglages</span></div></button></div>
-      <div class="optrow vrange" id="vRange"><span>Versets</span><select id="lFrom" aria-label="Du verset">${vOpts(LP.from)}</select><em>à</em><select id="lTo" aria-label="Au verset">${vOpts(LP.to)}</select><button class="linkbtn" id="lRangeX" aria-label="Revenir à toute la sourate" hidden>↺<i> Tout</i></button></div>
+      <div class="optrow vrange" id="vRange" ${lm==='listen'?'hidden':''}><span>Versets</span><select id="lFrom" aria-label="Du verset">${vOpts(LP.from)}</select><em>à</em><select id="lTo" aria-label="Au verset">${vOpts(LP.to)}</select><button class="linkbtn" id="lRangeX" aria-label="Revenir à toute la sourate" hidden>↺<i> Tout</i></button></div>
       ${lm!=='custom'&&MODES[lm].reps?`<div class="optrow"><span>Répéter</span>${MODES[lm].reps.map(r=>`<button class="chip ${cf.reps===r?'on':''}" data-reps="${r}" aria-label="${r?r+' fois':'Sans fin'}">${r?r+'×':'∞'}</button>`).join('')}</div>`:''}
+      ${lm==='listen'?`<div class="optrow"><span>À la fin</span>${[['next','Sourate suivante'],['loop','En boucle']].map(r=>`<button class="chip ${cf.end===r[0]?'on':''}" data-end="${r[0]}">${r[1]}</button>`).join('')}</div>`:''}
       ${lm!=='custom'?`<div class="optrow"><span>Vitesse</span>${[[0.75,'Lente'],[0.9,'Normale']].map(r=>`<button class="chip ${cf.rate===r[0]?'on':''}" data-rate="${r[0]}">${r[1]}</button>`).join('')}</div>`:''}
       <div id="lset" ${lm==='custom'?'':'hidden'}>
       <div class="lgrid">
@@ -2074,8 +2088,7 @@ function openSurah(idx,keep){
           if(b.dataset.a==='cut'){if(PL)stopPart();CUT={si:idx,k,n:CUT.n||2};render();return;}
           paintSel();
           if(b.dataset.a==='rep')runLoop(s,k,k,repCfg());
-          else if(LP.src==='rec'&&calibrated())plainFrom(k);
-          else runLoop(s,k,last,modeCfg('listen'));};
+          else listenFrom(s,k);};
         if(a)a.appendChild(m);
       }
       $('#selBar').hidden=SEL.n!==2;
@@ -2119,6 +2132,13 @@ function openSurah(idx,keep){
       render();};
     view.querySelectorAll('[data-reps]').forEach(b=>b.onclick=()=>setOpt({reps:+b.dataset.reps}));
     view.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>setOpt({rate:+b.dataset.rate}));
+    view.querySelectorAll('[data-end]').forEach(b=>b.onclick=()=>{
+      const v=b.dataset.end;S.lp.set.listen=Object.assign({},S.lp.set.listen,{end:v});save();
+      if(!PL&&hereOn()){ /* pendant l'écoute : on change la suite sans couper */
+        if(!LOOP.on)PLAYER.loop=v==='loop';
+        else if(v==='loop'&&LP.reps===1&&LP.after==='next'){const k=LOOP.k;stopLoop();listenFrom(s,k);}
+      }
+      render();});
     const custom=o=>{const c=Object.assign(curCfg(),o);if(hereOn())$('#miniStop').click();S.lp.set.custom=c;S.lp.mode='custom';save();render();};
     $('#lReps').onchange=e=>custom({reps:+e.target.value});
     $('#lRate').onchange=e=>custom({rate:+e.target.value});
@@ -2129,7 +2149,7 @@ function openSurah(idx,keep){
     $('#loopGo').onclick=()=>{
       if(hereOn()){$('#miniStop').click();return;}
       SEL.n=0;paintSel();
-      if(lpState().mode==='listen'&&LP.to===last&&LP.src==='rec'&&calibrated())plainFrom(LP.from);
+      if(lpState().mode==='listen')listenFrom(s,0);
       else runLoop(s,LP.from,LP.to,curCfg());
     };
     view.querySelectorAll('.cutbox').forEach(bx=>bx.onclick=e=>e.stopPropagation());
