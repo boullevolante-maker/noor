@@ -33,12 +33,12 @@
   --green:#1f6b4f; --green-2:#2f8a67; --green-soft:#e3efe8; --gold:#b8892f; --gold-soft:#f6ecd6;
   --red:#ab4034; --red-soft:#f7e3df; --shadow:0 1px 2px rgba(31,42,36,.06),0 4px 14px rgba(31,42,36,.06);
 }
-:root{--fill:var(--green);--fill-2:var(--green-2);--fill-gold:var(--gold);--gold-ink:#845d10;color-scheme:light}
+:root{--fill:var(--green);--fill-gold:var(--gold);--gold-ink:#845d10;color-scheme:light}
 :root[data-theme=dark]{
   --bg:#111714; --card:#1a221e; --ink:#ecebe4; --muted:#a3aca6; --line:#2d3932;
   --green:#6cc79b; --green-2:#86d6b0; --green-soft:#1d3329; --gold:#dcb25e; --gold-soft:#332a18;
   --red:#e89284; --red-soft:#3a221e; --shadow:0 1px 2px rgba(0,0,0,.3);
-  --fill:#237557; --fill-2:#2f8a67; --fill-gold:#8f6a22; --gold-ink:#dcb25e; color-scheme:dark;
+  --fill:#237557; --fill-gold:#8f6a22; --gold-ink:#dcb25e; color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.45}
@@ -72,20 +72,14 @@ nav.tabs a .i{display:block;font-size:22px;line-height:1.2;font-family:Amiri,ser
 nav.tabs a.on{color:var(--green)}
 
 /* home */
-.hero{padding:20px;background:linear-gradient(135deg,var(--fill),var(--fill-2));color:#fff;border:0}
-.hero .bism{font-size:30px;text-align:center;margin:4px 0 8px}
-.hero p{margin:0;text-align:center;opacity:.9;font-size:14px}
+.hero{padding:12px 16px 16px;background:linear-gradient(135deg,var(--fill),#27795a);color:#fff;border:0}
+.hero .bism{font-size:30px;line-height:1.8;text-align:center;margin-bottom:8px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .stat{padding:14px}
 .stat .n{font-size:26px;font-weight:700}
 .stat .l{font-size:13px;color:var(--muted)}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
 .bar>i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .4s}
-.steps{display:grid;gap:10px;margin-top:4px}
-.step{display:flex;gap:12px;align-items:center;padding:14px;text-decoration:none;color:inherit}
-.step .num{width:34px;height:34px;border-radius:50%;background:var(--gold-soft);color:var(--gold-ink);display:grid;place-items:center;font-weight:700;flex:none}
-.step b{display:block}
-.step span{color:var(--muted);font-size:13px}
 
 /* alphabet */
 .seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px;margin-bottom:14px}
@@ -291,7 +285,12 @@ details.own summary{font-weight:600;font-size:14px;cursor:pointer;padding:4px 0}
 .wsub{text-align:center;color:var(--muted);font-size:13px;margin:0}
 .gapw{display:inline-block;min-width:2.5em;border-bottom:3px solid var(--gold);color:var(--gold-ink)}
 .fn{font-size:12.5px;color:var(--muted);margin-top:6px;padding-left:10px;border-left:2px solid var(--line);font-style:italic}
-.offl{margin-top:14px}
+.more{margin-top:14px;padding:0 14px}
+.more>*{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;border:0;background:none;text-align:left}
+.more>*+*{border-top:1px solid var(--line)}
+.more i{flex:none;width:28px;font-size:22px;font-style:normal;text-align:center}
+.more .grow{min-width:0}.more b{display:block;font-size:15px}.more span{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
+.more .btn{flex:none;min-height:44px;padding:8px 14px;font-size:14px}
 .vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 10px}
 .vhead b{font-size:17px}
 .vhead .chip{min-height:44px;padding:8px 16px;font-size:14px}
@@ -311,16 +310,18 @@ details.lset summary{font-weight:600;font-size:14px;cursor:pointer;padding:6px 0
 .rname{font-size:12px;color:var(--muted);text-align:right;line-height:1.2}
 .resume{display:flex;align-items:center;gap:12px;padding:14px;margin-top:14px;width:100%;text-align:left;border:1px solid var(--gold)}
 .resume .ic{width:42px;height:42px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
-.resume b{display:block}.resume span{font-size:13px;color:var(--muted)}
-.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px;text-decoration:none;color:inherit;min-height:118px;position:relative;overflow:hidden}
-.cat .ci{font-family:Amiri,serif;font-size:28px;line-height:1.2;margin-bottom:6px;width:52px;height:52px;border-radius:14px;display:grid;place-items:center}
-.cat b{font-size:17px}.cat span:last-child{font-size:13px;color:var(--muted)}
+.resume b{display:block}.resume span{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
+.resume.next{border-color:var(--green)}.resume.next small{display:block;font-size:13px;font-weight:700;color:var(--green)}.resume.next .ic{background:var(--green-soft);color:var(--green);font-family:Amiri,serif;font-size:26px;line-height:1.2}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cat{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;padding:11px;text-decoration:none;color:inherit}
+.cat .ci{font-family:Amiri,serif;font-size:25px;line-height:1.2;grid-row:1/3;width:46px;height:46px;border-radius:13px;display:grid;place-items:center}
+.cat b{align-self:end;font-size:16px;line-height:1.25}.cat span:last-child{align-self:start;font-size:12.5px;line-height:1.3;color:var(--muted)}
 .cat.c1 .ci{background:var(--green-soft);color:var(--green)}
 .cat.c2 .ci{background:var(--gold-soft);color:var(--gold-ink)}
 .cat.c3 .ci{background:var(--fill);color:#fff}
 .cat.c4 .ci{background:var(--fill-gold);color:#fff}
 .cat:active{transform:scale(.98)}
+@media (max-width:359px){.cat{column-gap:8px;padding:9px}.cat .ci{width:36px;height:36px;font-size:19px;border-radius:10px}.cat b{font-size:15px}.cat span:last-child{font-size:12px}.streak .sl{width:100%;margin-left:0}}
 .tapgo{min-height:36px;padding:6px 12px;font-size:14px}
 body.simple nav.tabs{display:none}
 body.simple .wrap{padding-bottom:30px}
@@ -398,15 +399,14 @@ body.hasmini .wrap{padding-bottom:170px}
 body.hasmini .toast{bottom:150px}
 .sq{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:44px}
 .sq:focus{outline:2px solid var(--green);outline-offset:1px}
-.streak{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-top:14px}
-.streak .fire{font-size:34px;line-height:1;flex:none}
-.streak .sn{font-size:22px;font-weight:700}
-.streak .sl{font-size:13px;color:var(--muted)}
-.week{display:flex;gap:6px;margin-left:auto}
-.week i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);font-style:normal;font-size:11px;font-weight:700;color:var(--muted)}
-.week i.on{background:var(--fill);color:#fff}
-.week i.today{box-shadow:0 0 0 2px var(--gold)}
-@media (max-width:420px){.streak{flex-wrap:wrap}.week{margin-left:0;width:100%;justify-content:space-between}}
+.streak{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25)}
+.streak .fire{font-size:20px;line-height:1}
+.streak .sn{font-size:16px;font-weight:700}
+.streak .sl{font-size:13px;margin-left:auto}
+.week{display:flex;justify-content:space-between;width:100%;margin-top:8px}
+.week i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.18);font-style:normal;font-size:11.5px;font-weight:700;color:#fff}
+.week i.on{background:#fff;color:#1f6b4f}
+.week i.today{box-shadow:0 0 0 2px #f0c667}
 .recap{text-align:left;margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .recap .ri{border:1px solid var(--line);border-radius:12px;padding:4px 12px;min-height:56px;display:flex;gap:12px;align-items:center}
 .recap .rq{font-family:Amiri,serif;font-size:26px;line-height:2.2;direction:rtl;flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -840,7 +840,7 @@ async function downloadAll(btn,out){
   btn.disabled=false;
   const st=await offlineStatus();
   out.textContent=fail?`⚠️ ${st.ok}/${st.total} sourates gardées. Vérifie la connexion et réessaie.`:`✓ Al-Fâtiha et le Juz' Amma sont sur ton téléphone (${st.ok} sourates + 28 lettres).`;
-  btn.textContent=fail?'Réessayer':'✓ Prêt pour le hors ligne';
+  btn.textContent=fail?'Réessayer':'✓ Prêt';
   /* pack complet : la carte n'a plus d'utilité, on la retire de l'accueil */
   if(!fail&&packDone()){const c=btn.closest('.offl');if(c)setTimeout(()=>{c.style.transition='opacity .5s';c.style.opacity='0';setTimeout(()=>c.remove(),500);},2500);}
 }
@@ -895,56 +895,55 @@ async function downloadQuran(){
 let HOMEDAY=0; // jour affiché sur l'accueil
 function Home(){
   HOMEDAY=dayNo();
-  const k=Object.keys(S.known).filter(x=>!String(x).startsWith('r:')).length, m=Object.keys(S.mem).length;
+  const k=Object.keys(S.known).filter(x=>!String(x).startsWith('r:')).length, m=Object.keys(S.mem).length,
+    L=!LOOP.on&&S.loop&&Date.now()-S.loop.at<24*3600e3&&SURAHS[S.loop.si0]?S.loop:null,last=S.last&&SURAHS.find(x=>x.n===S.last.n);
   view.innerHTML=`
-  <div class="card hero"><div class="bism ar">${BISM}</div><p>Bienvenue ! Avance pas à pas, quelques minutes par jour.</p></div>
-  ${revisionHTML()}
-  ${streakHTML()}
-  ${S.last&&SURAHS.find(x=>x.n===S.last.n)?(()=>{const x=SURAHS.find(y=>y.n===S.last.n);return `<button class="card resume" id="resume"><div class="ic">▶</div><div><b>Reprendre : ${x.name}</b><span>Verset ${S.last.k+1} sur ${x.a.length}</span></div></button>`;})():''}
-  ${!LOOP.on&&S.loop&&Date.now()-S.loop.at<24*3600e3&&SURAHS[S.loop.si0]?(()=>{const L=S.loop,x=SURAHS.find(y=>y.n===L.n)||SURAHS[L.si0];return `<button class="card resume loopres" id="resumeLoop"><div class="ic">🔁</div><div><b>Reprendre ta boucle : ${x.name}</b><span>Verset ${L.k+1} · répétition ${L.rep+1}${L.reps?'/'+L.reps:' (∞)'}</span></div></button>`;})():''}
+  <div class="card hero"><div class="bism ar">${BISM}</div>${streakHTML()}</div>
+  ${revisionHTML()||nextStepHTML(k)}
+  ${L?(()=>{const x=SURAHS.find(y=>y.n===L.n)||SURAHS[L.si0];return `<button class="card resume loopres" id="resumeLoop"><div class="ic">🔁</div><div><b>Reprendre ta boucle : ${x.name}</b><span>Verset ${L.k+1} · répétition ${L.rep+1}${L.reps?'/'+L.reps:' (∞)'}</span></div></button>`;})()
+    :last?`<button class="card resume" id="resume"><div class="ic">▶</div><div><b>Reprendre : ${last.name}</b><span>Verset ${S.last.k+1} sur ${last.a.length}</span></div></button>`:''}
   <h3>Que veux-tu faire ?</h3>
   <div class="cats">
     <a class="card cat c1" href="#alphabet"><span class="ci ar">أ ب</span><b>Alphabet</b><span>${k}/28 lettres</span></a>
-    <a class="card cat c2" href="#lecture"><span class="ci ar">بَ</span><b>Lecture</b><span>Syllabes et mots</span></a>
-    <a class="card cat c3" href="#sourates"><span class="ci">۞</span><b>Sourates</b><span>${m}/${SURAHS.length} mémorisées</span></a>
+    <a class="card cat c2" href="#lecture"><span class="ci ar">بَ</span><b>Lecture</b><span>Syllabes, mots</span></a>
+    <a class="card cat c3" href="#sourates"><span class="ci">۞</span><b>Sourates</b><span>${m} mémorisée${m>1?'s':''}</span></a>
     <a class="card cat c4" href="#quiz"><span class="ci ar">؟</span><b>Quiz</b><span>Teste-toi</span></a>
   </div>
-  <h3>Ton parcours</h3>
-  <div class="steps">
-    <a class="card step" href="#alphabet"><div class="num">1</div><div><b>Apprendre les 28 lettres</b><span>Forme, nom et prononciation de chaque lettre</span></div></a>
-    <a class="card step" href="#alphabet" data-go="harakat"><div class="num">2</div><div><b>Les voyelles (harakât)</b><span>Fatha, kasra, damma, soukoun, chadda…</span></div></a>
-    <a class="card step" href="#lecture"><div class="num">3</div><div><b>Lire des petits mots</b><span>Syllabes, soukoun, chadda, tanwîn, mots du Coran</span></div></a>
-    <a class="card step" href="#quiz"><div class="num">4</div><div><b>Te tester</b><span>Quiz sur les lettres et les versets</span></div></a>
-    <a class="card step" href="#sourates"><div class="num">5</div><div><b>Mémoriser les sourates</b><span>Al-Fâtiha puis les sourates courtes</span></div></a>
+  <div class="card more">
+    <button id="goSimple"><i>👵</i><div class="grow"><b>Mode simple</b><span>Gros boutons, pour une personne âgée</span></div></button>
+    ${packDone()?'':`<div class="offl"><i>📥</i><div class="grow"><b>Hors ligne</b><span id="offOut">Al-Fâtiha et le Juz' Amma : ${Math.round(PACKMB())} Mo, à faire en Wi-Fi</span></div><button class="btn soft" id="offBtn">Télécharger</button></div>`}
   </div>
-  <button class="card resume" id="goSimple"><div class="ic" style="background:var(--fill-gold)">👵</div><div><b>Mode simple</b><span>Gros boutons : on touche une sourate, tout s'enchaîne. Idéal pour une personne âgée.</span></div></button>
-  ${packDone()?'':`<div class="card pad offl"><b>📥 Mode hors ligne</b>
-    <p class="sub" style="margin:4px 0 10px">Garde Al-Fâtiha et tout le Juz' Amma (sourates 78 à 114) sur ton téléphone pour les écouter sans réseau : environ ${Math.round(PACKMB())} Mo, à faire en Wi-Fi.</p>
-    <button class="btn" id="offBtn" style="width:100%">Télécharger Al-Fâtiha + Juz' Amma</button>
-    <p class="hint" id="offOut" style="text-align:left;margin:8px 0 0"></p>
-    <p class="hint" style="text-align:left;margin:6px 0 0">Pour une autre sourate : ouvre-la et touche « Garder hors ligne ». Les versets déjà écoutés restent aussi sur le téléphone.</p></div>`}
   <p class="foot">Ta progression est gardée sur cet appareil.</p>`;
   const ob=$('#offBtn'),oo=$('#offOut');
-  if(ob){offlineStatus().then(st=>{if(st.ok===st.total){ob.textContent='✓ Prêt pour le hors ligne';oo.textContent=`${st.ok}/${st.total} sourates (Al-Fâtiha + Juz' Amma) déjà sur ton téléphone.`;}else if(st.ok)oo.textContent=`${st.ok}/${st.total} sourates (Al-Fâtiha + Juz' Amma) déjà sur ton téléphone.`;});
+  if(ob){offlineStatus().then(st=>{if(st.ok)oo.textContent=`Al-Fâtiha et le Juz' Amma : ${st.ok}/${st.total} sourates déjà là`;});
   ob.onclick=()=>downloadAll(ob,oo);}
   const rl=$('#resumeLoop');if(rl)rl.onclick=resumeSavedLoop;
   $('#goSimple').onclick=simpleOn;
   const rv=$('#rvGo');if(rv)rv.onclick=()=>{RV=rvDue()[0]||null;location.hash='#revision';};
   const rs=$('#resume');if(rs)rs.onclick=()=>{const i=SURAHS.findIndex(x=>x.n===S.last.n),k=S.last.k;location.hash='#sourates';setTimeout(()=>{openSurah(i);setTimeout(()=>{const el=document.querySelector(`.ayah[data-k="${k}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),1500);}},80);},60);};
-  view.querySelector('[data-go=harakat]').onclick=()=>{alphaTab='harakat';};
+  const nx=$('#nextGo');if(nx)nx.onclick=()=>{location.hash=nx.dataset.go;};
 }
 /* l'app reste souvent ouverte en arrière-plan : si on la retrouve un autre jour, l'accueil se met à jour */
 ['visibilitychange','pageshow'].forEach(ev=>(ev==='pageshow'?window:document).addEventListener(ev,()=>{
   if(document.visibilityState==='visible'&&HOMEDAY&&HOMEDAY!==dayNo()&&!S.simple&&/^(#accueil)?$/.test(location.hash||''))Home();}));
 
+/* pas encore de sourate mémorisée : une seule prochaine étape, selon la progression.
+   Qui écoute déjà des sourates sans avoir touché à l'alphabet n'est pas débutant : on lui propose de mémoriser. */
+function nextStepHTML(k){
+  const words=LESSONS.reduce((a,L)=>a+(L.words?L.words.length:0),0),read=LESSONS.reduce((a,L)=>a+(L.words?lessonDone(L):0),0),skip=!k&&S.last;
+  const x=k<28&&!skip?['أ','Les 28 lettres',k?`${k} connue${k>1?'s':''} sur 28`:'On commence par là','#alphabet']
+    :read<words&&!skip?['بَ','Lire des petits mots',read?`${read} lu${read>1?'s':''} sur ${words}`:'Syllabes, puis mots du Coran','#lecture']
+    :['۞','Mémoriser une sourate','Marque-la quand tu la sais par cœur','#sourates'];
+  return `<button class="card resume next" id="nextGo" data-go="${x[3]}"><div class="ic">${x[0]}</div><div><small>Prochaine étape</small><b>${x[1]}</b><span>${x[2]}</span></div></button>`;
+}
 function streakHTML(){
   const cur=streakNow(),st=S.st||{best:0,tot:0,h:[]},d=dayNo(),h=new Set(st.h||[]);
   const J=['D','L','M','M','J','V','S'];
   const dots=[...Array(7)].map((_,i)=>{const x=d-6+i,wd=new Date(Date.now()-(6-i)*864e5).getDay();return `<i class="${h.has(x)?'on':''} ${x===d?'today':''}" title="${x===d?'Aujourd\'hui':''}">${J[wd]}</i>`;}).join('');
   const doneToday=h.has(d);
-  const lbl=cur===0?'Commence ta série aujourd\'hui':cur===1?'1 jour de suite':`${cur} jours de suite`;
-  const sub=doneToday?(st.best>1?`✓ Fait aujourd'hui · record : ${st.best} jours`:'✓ Fait aujourd\'hui, reviens demain !'):(cur?'Pratique aujourd\'hui pour garder ta série':'Un quiz ou une lettre suffit');
-  return `<div class="card streak"><div class="fire">${cur?'🔥':'🌱'}</div><div><div class="sn">${lbl}</div><div class="sl">${sub}</div></div><div class="week" aria-label="7 derniers jours">${dots}</div></div>`;
+  const lbl=cur>1?`${cur} jours de suite`:cur?'1 jour de suite':st.tot?'Reprends ta série':'Bienvenue !';
+  const sub=doneToday?(st.best>1?`✓ Fait · record ${st.best} jours`:'✓ Fait, à demain !'):cur?'Pas encore aujourd\'hui':st.tot?'Un quiz suffit':'Quelques minutes par jour';
+  return `<div class="streak"><span class="fire">${cur?'🔥':'🌱'}</span><b class="sn">${lbl}</b><span class="sl">${sub}</span><div class="week" aria-label="7 derniers jours">${dots}</div></div>`;
 }
 
 /* ---------- RÉVISION DU JOUR ----------
