@@ -347,6 +347,37 @@ body.simple .wrap{padding-bottom:30px}
 .sp-resume{border-color:var(--gold);margin-bottom:6px}.sp-resume .sp-ic{background:var(--fill-gold)}
 .sp-exit{display:block;margin:28px auto 0;border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline;padding:10px}
 .sp-exit-top{margin:0 0 6px auto;text-decoration:none;font-size:15px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+/* révision du jour */
+.rvc{display:grid;gap:14px;padding:16px;margin-top:14px;border:1.5px solid var(--green)}
+.rvc.ok{background:var(--green-soft);box-shadow:none}
+.rvc .btn{width:100%;min-height:48px}
+.rvc.ok .btn{background:var(--card)}
+.rvt{display:flex;align-items:center;gap:12px}
+.rvt>div{flex:1;min-width:0}
+.rvt small{display:block;font-size:13px;font-weight:700;color:var(--green)}
+.rvt b,.rvt h2{display:block;font-size:22px;font-weight:700;line-height:1.35;margin:0}
+.rvt span{font-size:13px;color:var(--muted)}
+.rvt .ar{flex:none;font-size:36px;line-height:1.8;color:var(--ink)}
+.rvt>i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}
+.rvc.ok .rvt b{font-size:19px}.rvc.ok .rvt span{font-size:14px}
+.rvh{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:4px}
+.rvh .back{min-height:44px;margin:0;padding-right:12px}.rvh .chip{min-height:44px;padding:8px 16px;font-size:14px}
+.rvl{display:grid;gap:10px;padding-bottom:130px}
+.rvv{display:flex;flex-wrap:wrap;align-items:center;gap:0 9px;width:100%;min-height:76px;padding:4px 14px;font-family:Amiri,serif;line-height:2.15;text-align:right;direction:rtl}
+.rvv .rvn{display:flex;align-items:center;gap:9px}
+.rvv i{flex:none;min-width:32px;height:32px;padding:0 3px;border:1.5px solid var(--gold);border-radius:99px;color:var(--gold-ink);font-size:16px;font-style:normal;line-height:29px;text-align:center}
+.rvw{position:relative;white-space:nowrap}
+.rvw.h{color:transparent;user-select:none;-webkit-user-select:none}
+.rvw.h::before{content:"";position:absolute;left:0;right:0;top:50%;height:1.15em;margin-top:-.575em;border-radius:8px;background:var(--line)}
+.rvv.open .rvw.h{color:inherit}.rvv.open .rvw.h::before{display:none}
+.rvbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:696px;z-index:24;padding:12px;border:1.5px solid var(--green)}
+.rvbar>b{display:block;text-align:center;margin-bottom:10px}
+.rvbar>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rvbar button{min-height:58px;padding:4px 2px;border:0;border-radius:12px;background:var(--green-soft);color:var(--green)}
+.rvbar button b,.rvbar button span{display:block}.rvbar button span{font-size:13px;font-weight:500}
+.rvbar button:nth-child(2){background:var(--gold-soft);color:var(--gold-ink)}.rvbar button:nth-child(3){background:var(--red-soft);color:var(--red)}
+body.hasmini .rvbar{bottom:calc(140px + env(safe-area-inset-bottom))}
+body.hasmini .rvbar::after{content:"";position:absolute;left:-14px;right:-14px;top:calc(100% + 1.5px);height:72px;background:var(--bg)}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 .mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:696px;z-index:25;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--green)}
@@ -771,7 +802,7 @@ function route(){
   const tab=['alphabet','lecture','sourates','quiz'].includes(h)?h:'accueil';
   document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
   closeSheet(); /* la boucle continue pendant qu'on navigue (mini-lecteur en bas) */
-  ({accueil:Home,alphabet:Alphabet,lecture:Lecture,sourates:Surahs,quiz:Quiz})[tab]();
+  ({accueil:h==='revision'?Revision:Home,alphabet:Alphabet,lecture:Lecture,sourates:Surahs,quiz:Quiz})[tab]();
   window.scrollTo(0,0);
   if(typeof updMini==='function')updMini();
 }
@@ -861,10 +892,13 @@ async function downloadQuran(){
 }
 
 /* ---------- HOME ---------- */
+let HOMEDAY=0; // jour affiché sur l'accueil
 function Home(){
+  HOMEDAY=dayNo();
   const k=Object.keys(S.known).filter(x=>!String(x).startsWith('r:')).length, m=Object.keys(S.mem).length;
   view.innerHTML=`
   <div class="card hero"><div class="bism ar">${BISM}</div><p>Bienvenue ! Avance pas à pas, quelques minutes par jour.</p></div>
+  ${revisionHTML()}
   ${streakHTML()}
   ${S.last&&SURAHS.find(x=>x.n===S.last.n)?(()=>{const x=SURAHS.find(y=>y.n===S.last.n);return `<button class="card resume" id="resume"><div class="ic">▶</div><div><b>Reprendre : ${x.name}</b><span>Verset ${S.last.k+1} sur ${x.a.length}</span></div></button>`;})():''}
   ${!LOOP.on&&S.loop&&Date.now()-S.loop.at<24*3600e3&&SURAHS[S.loop.si0]?(()=>{const L=S.loop,x=SURAHS.find(y=>y.n===L.n)||SURAHS[L.si0];return `<button class="card resume loopres" id="resumeLoop"><div class="ic">🔁</div><div><b>Reprendre ta boucle : ${x.name}</b><span>Verset ${L.k+1} · répétition ${L.rep+1}${L.reps?'/'+L.reps:' (∞)'}</span></div></button>`;})():''}
@@ -895,9 +929,13 @@ function Home(){
   ob.onclick=()=>downloadAll(ob,oo);}
   const rl=$('#resumeLoop');if(rl)rl.onclick=resumeSavedLoop;
   $('#goSimple').onclick=simpleOn;
+  const rv=$('#rvGo');if(rv)rv.onclick=()=>{RV=rvDue()[0]||null;location.hash='#revision';};
   const rs=$('#resume');if(rs)rs.onclick=()=>{const i=SURAHS.findIndex(x=>x.n===S.last.n),k=S.last.k;location.hash='#sourates';setTimeout(()=>{openSurah(i);setTimeout(()=>{const el=document.querySelector(`.ayah[data-k="${k}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),1500);}},80);},60);};
   view.querySelector('[data-go=harakat]').onclick=()=>{alphaTab='harakat';};
 }
+/* l'app reste souvent ouverte en arrière-plan : si on la retrouve un autre jour, l'accueil se met à jour */
+['visibilitychange','pageshow'].forEach(ev=>(ev==='pageshow'?window:document).addEventListener(ev,()=>{
+  if(document.visibilityState==='visible'&&HOMEDAY&&HOMEDAY!==dayNo()&&!S.simple&&/^(#accueil)?$/.test(location.hash||''))Home();}));
 
 function streakHTML(){
   const cur=streakNow(),st=S.st||{best:0,tot:0,h:[]},d=dayNo(),h=new Set(st.h||[]);
@@ -908,6 +946,63 @@ function streakHTML(){
   const sub=doneToday?(st.best>1?`✓ Fait aujourd'hui · record : ${st.best} jours`:'✓ Fait aujourd\'hui, reviens demain !'):(cur?'Pratique aujourd\'hui pour garder ta série':'Un quiz ou une lettre suffit');
   return `<div class="card streak"><div class="fire">${cur?'🔥':'🌱'}</div><div><div class="sn">${lbl}</div><div class="sl">${sub}</div></div><div class="week" aria-label="7 derniers jours">${dots}</div></div>`;
 }
+
+/* ---------- RÉVISION DU JOUR ----------
+   Chaque jour, une sourate mémorisée à réciter. S.rv[n]={l:dernier jour, i:écart, d:jour prévu} ;
+   sans fiche (mémorisée avant cette fonction), elle est à réviser dès maintenant.
+   S.rvd={d:jour, n:sourate} : la dernière révision faite. */
+let RV=null; // sourate choisie sur l'accueil
+const RVSTEP=[1,3,7,14,30,60];
+const rvOf=s=>(S.rv||{})[s.n];
+const rvIn=n=>n<=1?'demain':`dans ${n} jours`;
+const rvAgo=n=>n<=0?'récitée aujourd\'hui':n===1?'récitée hier':`récitée il y a ${n} jours`;
+function rvSet(n,gap){const t=dayNo();S.rv=S.rv||{};S.rv[n]={l:t,i:gap,d:t+gap};}
+/* « Facile » : l'écart suivant, en comptant les jours vraiment passés */
+function rvEasy(s){const r=rvOf(s);if(!r)return 7;const g=Math.max(r.i,dayNo()-r.l);return RVSTEP.find(x=>x>g)||60;}
+/* à réviser aujourd'hui : les fragiles d'abord (oubliée, difficile, toute nouvelle), puis la plus ancienne */
+function rvDue(){
+  const t=dayNo(),key=s=>{const r=rvOf(s);return [r&&r.i<=2?0:1,r?r.l:-1,-s.n];};
+  return SURAHS.filter(s=>S.mem[s.n]&&(!rvOf(s)||rvOf(s).d<=t)).sort((a,b)=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2];});
+}
+function revisionHTML(){
+  const mem=SURAHS.filter(s=>S.mem[s.n]);if(!mem.length)return '';
+  const t=dayNo(),due=rvDue(),s=due[0],done=S.rvd&&S.rvd.d===t?mem.find(x=>x.n===S.rvd.n&&rvOf(x)):null;
+  if(s&&!done)return `<section class="card rvc" aria-label="Révision du jour"><div class="rvt"><div><small>Révision du jour</small><b>${s.name}</b><span>${s.a.length} versets · ${rvOf(s)?rvAgo(t-rvOf(s).l):'première révision'}</span></div><span class="ar">${s.ar}</span></div>
+    <button class="btn" id="rvGo">Réciter de mémoire</button></section>`;
+  const nx=done||mem.reduce((a,b)=>rvOf(b).d<rvOf(a).d?b:a),when=rvIn(rvOf(nx).d-t);
+  return `<section class="card rvc ok" aria-label="Révision du jour"><div class="rvt"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
+    <div><b>${done?'Révision faite':'Révisions à jour'}</b><span>${done?`${nx.name} revient ${when}.`:`Prochaine : ${nx.name}, ${when}.`}</span></div></div>
+    ${s?`<button class="btn ghost" id="rvGo">Encore une : ${s.name}</button>`:''}</section>`;
+}
+function Revision(){
+  const s=RV&&S.mem[RV.n]?RV:rvDue()[0];
+  if(!s){history.replaceState(null,'','#accueil');Home();return;} // rien à réviser (retour arrière, page rouverte)
+  RV=s;const ez=rvEasy(s);
+  view.innerHTML=`<div class="rvh"><button class="back" id="rvBk">← Accueil</button><button class="chip" id="rvPlay"></button></div>
+  <div class="rvt"><div><small>Révision du jour</small><h2>${s.name}</h2></div><span class="ar">${s.ar}</span></div>
+  <p class="sub" style="margin:2px 0 10px">Récite, puis touche un verset pour vérifier.</p>
+  <div class="rvl">${s.a.map((v,k)=>{const w=v[0].split(' '),n=w.length-1,h=j=>`<span class="rvw${j?' h':''}">${w[j]}</span>`;
+    return `<button class="card rvv" style="font-size:${S.fs||31}px" aria-expanded="false" aria-label="Verset ${k+1}, vérifier">${w.slice(0,n).map((_,j)=>h(j)).join('')}<span class="rvn">${h(n)}<i>${arNum(k+1)}</i></span></button>`;}).join('')}</div>
+  <div class="card rvbar"><b>C'était comment ?</b><div>
+    <button data-g="${ez}"><b>Facile</b><span>${rvIn(ez)}</span></button><button data-g="2"><b>Difficile</b><span>${rvIn(2)}</span></button><button data-g="1"><b>Oubliée</b><span>${rvIn(1)}</span></button></div></div>`;
+  $('#rvBk').onclick=()=>{location.hash='#accueil';};
+  $('#rvPlay').onclick=()=>rvListen(s);rvSync();
+  view.querySelectorAll('.rvv').forEach((b,k)=>b.onclick=()=>{const o=b.classList.toggle('open');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?`Verset ${k+1} : ${s.a[k][0]}`:`Verset ${k+1}, vérifier`);});
+  view.querySelectorAll('.rvbar [data-g]').forEach(b=>b.onclick=()=>{
+    rvSet(s.n,+b.dataset.g);S.rvd={d:dayNo(),n:s.n};save();RV=null;
+    if(LOOP.on&&LOOP.s===s)stopLoop();
+    location.replace('#accueil');
+  });
+}
+/* écouter la sourate une fois, sans toucher aux réglages d'écoute de l'écran Sourates */
+function rvListen(s){
+  if(LOOP.on&&LOOP.s===s){$('#miniPlay').click();return;}
+  if(RECN!==s.n)setRec(s.n,builtinRec(s.n));
+  LP.src='rec';
+  if(!canBlobLoop()){toast('Récitation indisponible pour cette sourate');return;}
+  runLoop(s,0,s.a.length-1,{reps:1,rate:0.9,pause:0.5,after:'repeat'});rvSync();
+}
+function rvSync(){const b=$('#rvPlay');if(!b||!RV)return;const t=LOOP.on&&LOOP.s===RV&&!miniPaused()?'⏸ Pause':'▶ Écouter';if(b.textContent!==t)b.textContent=t;}
 
 /* ---------- ALPHABET ---------- */
 let alphaTab='lettres';
@@ -1722,7 +1817,7 @@ async function blEnded(){
   const last=BL.last||BL.tl[BL.tl.length-1];const isLast=last.si>=SURAHS.length-1,offS=BL.offStop;
   stopLoop();
   if(offS){toast(`Pas de réseau : ${offS.name} n'est pas sur ton téléphone. Télécharge-la quand tu as du réseau.`);if(S.simple)setTimeout(Simple,60);return;}
-  toast(LP.after==='next'&&isLast?'Dernière sourate terminée, bârak Allâhu fîk !':'Boucle terminée');
+  toast(LP.after==='next'&&isLast?'Dernière sourate terminée, bârak Allâhu fîk !':LP.reps===1?'Récitation terminée':'Boucle terminée');
   if(S.simple)setTimeout(Simple,60);
 }
 LPA.addEventListener('ended',blEnded);
@@ -1749,7 +1844,7 @@ function updMini(){
   const m=$('#mini');if(!m)return;
   const part=!!(PL&&!S.simple),loop=!part&&!!(LOOP.on&&LOOP.s&&!S.simple),plain=!part&&!loop&&plainOn();
   const show=part||loop||plain;
-  m.hidden=!show;document.body.classList.toggle('hasmini',show);syncGo();
+  m.hidden=!show;document.body.classList.toggle('hasmini',show);syncGo();rvSync();
   const rb=$('#miniRep'),rs=loop&&LP.reps!==1;rb.hidden=!rs;if(!rs)$('#repPop').hidden=true;
   else rb.textContent=LP.reps?`${(LOOP.rep||0)+1}/${LP.reps}`:'∞';
   if(!show)return;
@@ -1972,7 +2067,7 @@ let NEXTWAIT=null;
 function loopFinished(){
   const s=LOOP.s;
   stopLoop();
-  if(LP.after!=='next'){toast('Boucle terminée');return;}
+  if(LP.after!=='next'){toast(LP.reps===1?'Récitation terminée':'Boucle terminée');return;}
   const i=SURAHS.indexOf(s);
   if(i<0||i>=SURAHS.length-1){toast('Dernière sourate terminée, bârak Allâhu fîk !');return;}
   const s2=SURAHS[i+1];
@@ -2099,7 +2194,7 @@ function openSurah(idx,keep){
     ${s.credit?`<p class="foot" style="margin:6px 0 14px">${s.credit}</p>`:''}
     <div class="card selbar" id="selBar" hidden><div><b id="selT"></b><span id="selS"></span></div><button class="btn" id="selGo">▶ Répéter</button><button class="pbtn" id="selX" aria-label="Annuler la sélection">✕</button></div>
     <div class="card memo-box">
-      <p style="margin:0 0 12px">${S.mem[s.n]?'Tu as marqué cette sourate comme mémorisée. Continue à la réviser !':'Quand tu sais la réciter sans regarder, marque-la comme mémorisée.'}</p>
+      <p style="margin:0 0 12px">${S.mem[s.n]?'Tu as marqué cette sourate comme mémorisée. Continue à la réviser !':'Quand tu sais la réciter sans regarder, marque-la comme mémorisée : Noor te la fera réviser.'}</p>
       <button class="btn ${S.mem[s.n]?'gold':''}" id="memB">${S.mem[s.n]?'✓ Mémorisée':'Je la connais par cœur'}</button>
     </div>
     <button class="btn ghost" id="offS" style="width:100%;margin-top:12px" ${S.off&&S.off[s.n]?'disabled':''}>${S.off&&S.off[s.n]?'✓ Gardée hors ligne sur ce téléphone':`📥 Garder hors ligne (≈ ${surahMB(s.n)} Mo)`}</button>
@@ -2220,7 +2315,7 @@ function openSurah(idx,keep){
       try{await keepSurah(s.n,(d,t)=>{if(b.isConnected)b.textContent=`Téléchargement… ${Math.round(d*100/t)} %`;});toast('Sourate gardée hors ligne ✓');if(CURSI===idx&&!LOOP.on){RECN=null;openSurah(idx,true);}else if(b.isConnected)b.textContent='✓ Gardée hors ligne sur ce téléphone';}
       catch(e){toast('Téléchargement interrompu : vérifie la connexion');if(b.isConnected){b.disabled=false;b.textContent='📥 Réessayer de garder hors ligne';}}
     };
-    $('#memB').onclick=()=>{if(S.mem[s.n])delete S.mem[s.n];else{S.mem[s.n]=1;toast('Mâ shâ\' Allah ! Sourate ajoutée');}save();render();};
+    $('#memB').onclick=()=>{if(S.mem[s.n]){delete S.mem[s.n];if(S.rv)delete S.rv[s.n];}else{S.mem[s.n]=1;rvSet(s.n,1);toast('Mâ shâ\' Allah ! Sourate ajoutée');}save();render();};
     const p=$('#prevS'),n=$('#nextS');
     if(p)p.onclick=()=>{openSurah(idx-1);};
     if(n)n.onclick=()=>{openSurah(idx+1);};
