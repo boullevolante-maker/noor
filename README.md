@@ -6,6 +6,7 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 - Alphabet, voyelles, lecture de syllabes et de mots
 - Les 114 sourates : texte arabe, phonétique, traduction française
 - Boucles de mémorisation, mode « récite après lui », tajwîd en couleurs
+- Révision du jour : une sourate mémorisée à réciter, au bon moment
 - Quiz, série de jours, sauvegarde de la progression
 - Mode simple pour les personnes âgées
 - Installable sur téléphone (« Ajouter à l'écran d'accueil »), hors ligne
