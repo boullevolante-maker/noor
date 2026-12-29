@@ -26,7 +26,8 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 
 - Texte arabe : Tanzil (lecture de Hafs)
 - Traduction française : Rachid Maach (QuranEnc)
-- Phonétique : equran.id
+- Phonétique : equran.id, relue lettre par lettre d'après le texte arabe (335 versets corrigés), puis passée en écriture française (ch, dj, dh, th, gh, ou)
+- Couleurs du tajwîd : règles de Noor, comparées lettre par lettre à quran-ws/quran-tajweed
 - Récitation : Mishary Rashid Al-Afasy — versets via everyayah.com,
   sourates complètes via quranicaudio.com (minutage quran.com)
 - Minutage des mots : quran-align, Colin Fair (github.com/cpfair/quran-align, CC BY 4.0), adapté
