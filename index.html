@@ -124,7 +124,6 @@ nav.tabs a.on{color:var(--green)}
 .shead{text-align:center;padding:18px}
 .shead .arn{font-family:Amiri,serif;font-size:40px;line-height:1.4}
 .shead .bism{font-family:Amiri,serif;font-size:26px;margin-top:8px;color:var(--green)}
-.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:grid;gap:8px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}
 .chip.on{background:var(--green);border-color:var(--green);color:#fff}
@@ -271,7 +270,13 @@ details.own summary{font-weight:600;font-size:14px;cursor:pointer;padding:4px 0}
 .gapw{display:inline-block;min-width:2.5em;border-bottom:3px solid var(--gold);color:var(--gold)}
 .fn{font-size:12.5px;color:var(--muted);margin-top:6px;padding-left:10px;border-left:2px solid var(--line);font-style:italic}
 .offl{margin-top:14px}
-.toolbar{position:static!important}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 10px}
+.vhead b{font-size:17px}
+.vhead .chip{min-height:44px;padding:8px 16px;font-size:14px}
+.vhead i{font-style:normal;display:inline-block;transition:transform .2s}.vhead [aria-expanded=true] i{transform:rotate(180deg)}
+.disp{padding:4px 14px 14px;margin-bottom:12px}.disp[hidden]{display:none}
+.disp .mgrid{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.disp .optrow:last-child{align-items:flex-start;flex-wrap:nowrap}.disp .optrow:last-child>span{padding-top:11px}
 [hidden]{display:none!important}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .chips.scroll::-webkit-scrollbar{display:none}
@@ -1317,6 +1322,7 @@ function syncGo(){
   const on=hereOn(),m=lpState().mode,t=on?'■ Arrêter':m==='custom'?'▶ Commencer':MODES[m].go;
   if(b.textContent!==t)b.textContent=t;b.classList.toggle('gold',on);
 }
+let DISPOPEN=false;          // panneau « Affichage » ouvert
 let SEL={si:-1,n:0,a:-1};   // versets touchés : n=1 un verset (menu ouvert), n=2 une plage
 let CUT={si:-1,k:-1,n:2};   // verset dont le découpage est ouvert
 let PL=null;                 // boucle partielle en cours {s,k,n,p,j0,j1,t0,t1,rep,hold,gap,iv,to}
@@ -2045,14 +2051,15 @@ function openSurah(idx,keep){
       ${REC&&REC.builtin&&!CAL?'':recPanel(s)}
     </div>
 
-    <div class="toolbar">
-      <div class="chips"><button class="chip ${R.tr?'on':''}" id="cTr">Phonétique</button><button class="chip ${R.fr?'on':''}" id="cFr">Sens en français</button><button class="chip ${S.tj?'on':''}" id="cTj">🎨 Tajwîd</button>
-        <span class="fsz"><button class="chip" id="fsM" aria-label="Texte plus petit">A−</button><button class="chip" id="fsP" aria-label="Texte plus grand">A+</button></span></div>
-      <div class="tjleg" id="tjLeg" ${S.tj?'':'hidden'}>${['madd','ghunna','qalqala','ikhfa','idgham','iqlab','silent'].map(c=>`<span class="tj-${c}">${TJ[c].n}</span>`).join('')}<button class="linkbtn" id="tjHelp">Explications</button></div>
-      <div class="chips scroll">${memoLabels.map((l,k)=>`<button class="chip ${R.memo===k?'on':''}" data-m="${k}">${l}</button>`).join('')}</div>
+    <div class="vhead"><b>Versets</b><button class="chip ${R.memo>0?'on':''}" id="dispB" aria-expanded="${DISPOPEN}" aria-controls="dispP">${R.memo>0?memoLabels[R.memo]:'Affichage'} <i>▾</i></button></div>
+    <div class="card disp" id="dispP" ${DISPOPEN?'':'hidden'}>
+      <div class="optrow"><span>Montrer</span><button class="chip ${R.tr?'on':''}" id="cTr">Phonétique</button><button class="chip ${R.fr?'on':''}" id="cFr">Français</button><button class="chip ${S.tj?'on':''}" id="cTj">Tajwîd</button></div>
+      <div class="optrow"><span>Taille</span><button class="chip" id="fsM" aria-label="Texte plus petit">A−</button><button class="chip" id="fsP" aria-label="Texte plus grand">A+</button></div>
+      <div class="optrow"><span>Réciter</span><div class="mgrid">${memoLabels.map((l,k)=>`<button class="chip ${R.memo===k?'on':''}" data-m="${k}">${l}</button>`).join('')}</div></div>
     </div>
+    <div class="tjleg" id="tjLeg" style="margin:0 0 10px" ${S.tj?'':'hidden'}>${['madd','ghunna','qalqala','ikhfa','idgham','iqlab','silent'].map(c=>`<span class="tj-${c}">${TJ[c].n}</span>`).join('')}<button class="linkbtn" id="tjHelp">Explications</button></div>
     <p class="hint" id="memoHint" style="margin:0 0 10px" ${R.memo>0?'':'hidden'}>Récite de mémoire, puis touche un verset pour vérifier.</p>
-    <p class="hint" id="selHint" style="margin:0 0 10px" ${R.memo>0?'hidden':''}>Touche ⋯ sur un verset pour le répéter ou le découper, puis un autre verset pour choisir une plage.</p>
+    <p class="hint" id="selHint" style="margin:0 0 10px" ${R.memo>0||S.dots?'hidden':''}>Touche ⋯ sur un verset pour le répéter ou le découper.</p>
     <div id="ayat" class="${R.tr?'':'notr'} ${R.fr?'':'nofr'}">${s.a.map((a,k)=>{const words=a[0].split(' '),m=hideMask(words);
       const tjw=S.tj?tajwidHTML(s,k):null;
       const cutOpen=CUT.si===idx&&CUT.k===k,plHere=PL&&PL.s===s&&PL.k===k;
@@ -2077,6 +2084,7 @@ function openSurah(idx,keep){
     const ay=$('#ayat');
     const syncChips=()=>{$('#cTr').classList.toggle('on',R.tr);$('#cFr').classList.toggle('on',R.fr);ay.classList.toggle('notr',!R.tr);ay.classList.toggle('nofr',!R.fr);
       view.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===R.memo));$('#memoHint').hidden=!(R.memo>0);};
+    $('#dispB').onclick=()=>{DISPOPEN=!DISPOPEN;$('#dispP').hidden=!DISPOPEN;$('#dispB').setAttribute('aria-expanded',DISPOPEN);};
     $('#cTr').onclick=()=>{R.tr=!R.tr;syncChips();};
     $('#cFr').onclick=()=>{R.fr=!R.fr;syncChips();};
     view.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{R.memo=+b.dataset.m;if(R.memo>0){R.fr=false;R.tr=false;}render();});
@@ -2107,7 +2115,7 @@ function openSurah(idx,keep){
       else{LP.from=0;LP.to=last;SEL.n=1;SEL.a=k;}
       paintSel();
     };
-    view.querySelectorAll('.vbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();tapVerse(+b.dataset.v);});
+    view.querySelectorAll('.vbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!S.dots){S.dots=true;save();$('#selHint').hidden=true;}tapVerse(+b.dataset.v);});
     view.querySelectorAll('.ayah').forEach(a=>a.onclick=()=>{if(R.memo>0)a.classList.toggle('reveal');else tapVerse(+a.dataset.k);});
     $('#selX').onclick=wholeSel;$('#lRangeX').onclick=()=>{if(hereOn())$('#miniStop').click();wholeSel();};
     $('#selGo').onclick=()=>{SEL.n=0;paintSel();runLoop(s,LP.from,LP.to,repCfg());};
