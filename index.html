@@ -80,9 +80,9 @@ nav.tabs a.on{color:var(--green)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:rtl}
 @media (min-width:520px){.grid{grid-template-columns:repeat(7,1fr)}}
-.tile{position:relative;aspect-ratio:1/1.08;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px;box-shadow:var(--shadow)}
-.tile .g{font-family:Amiri,serif;font-size:36px;line-height:1.25}
-.tile .nm{font-size:11px;color:var(--muted);direction:ltr}
+.tile{position:relative;aspect-ratio:1/1.22;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px;box-shadow:var(--shadow)}
+.tile .g{font-family:Amiri,serif;font-size:34px;line-height:1.3;height:1.9em}
+.tile .nm{font-size:12px;line-height:1.2;color:var(--muted);direction:ltr}
 .tile.known{border-color:var(--green);background:var(--green-soft)}
 .tile.known::after{content:"✓";position:absolute;top:4px;left:7px;font-size:11px;color:var(--green);font-weight:700}
 .harakat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -116,7 +116,8 @@ nav.tabs a.on{color:var(--green)}
 .sitem .no span{transform:rotate(-45deg)}
 .sitem .meta b{display:block}
 .sitem .meta span{color:var(--muted);font-size:13px}
-.sitem .arn{font-family:Amiri,serif;font-size:24px;margin-left:auto}
+.sitem .arn{font-family:Amiri,serif;font-size:24px;margin-left:auto;flex:none;white-space:nowrap}
+.sitem .meta{min-width:0}
 .sitem.mem{border-color:var(--gold)}
 .badge{display:inline-block;font-size:11px;font-weight:700;background:var(--gold-soft);color:var(--gold);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
 .back{border:0;background:none;color:var(--green);font-weight:600;padding:6px 0;margin-bottom:6px}
@@ -174,9 +175,12 @@ nav.tabs a.on{color:var(--green)}
 .cut-p button.on{border-color:var(--gold);background:var(--gold-soft)}
 .cut-p button.on b{color:var(--ink)}
 .w.cutsel{background:var(--gold-soft);border-radius:6px}
-.vbtn{float:left;margin:-6px 10px 0 -8px;position:relative;border:1px solid var(--line);background:var(--bg);border-radius:12px;width:44px;height:44px;font-size:20px;line-height:1;color:var(--green);z-index:2}
+.vbtn{float:right;margin:6px -6px 0 10px;position:relative;border:1px solid var(--line);background:var(--bg);border-radius:12px;width:44px;height:44px;font-size:20px;line-height:1;color:var(--green);z-index:2}
 .ayah.sel1{border-color:var(--green)}
 .ayah.selr{border-color:var(--gold);background:var(--gold-soft)}
+.vmenu,.cutbox{clear:both}
+.ayah{display:flow-root}
+.ayah .nb{white-space:nowrap}
 .vmenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .vmenu button{min-height:54px;border:1px solid var(--line);background:var(--bg);border-radius:12px;font-size:13px;font-weight:600;color:var(--ink);display:grid;place-items:center;gap:2px;padding:6px 2px}
 .vmenu button i{font-style:normal;font-size:17px;line-height:1.1}
@@ -293,8 +297,8 @@ details.lset summary{font-weight:600;font-size:14px;cursor:pointer;padding:6px 0
 .tapgo{min-height:36px;padding:6px 12px;font-size:14px}
 body.simple nav.tabs{display:none}
 body.simple .wrap{padding-bottom:30px}
-.sp-head{text-align:center;margin:-4px 0 8px}
-.sp-bism{font-size:28px;color:var(--green)}
+.sp-head{text-align:center;margin:10px 0 8px}
+.sp-bism{font-size:28px;line-height:1.8;color:var(--green)}
 .sp-player{padding:18px;text-align:center;border:2px solid var(--green);margin-bottom:16px;position:sticky;top:6px;z-index:6}
 .sp-now{font-size:22px;font-weight:700;color:var(--green)}
 .sp-verse{font-size:17px;color:var(--muted);margin-top:2px}
@@ -2054,8 +2058,8 @@ function openSurah(idx,keep){
       const cutOpen=CUT.si===idx&&CUT.k===k,plHere=PL&&PL.s===s&&PL.k===k;
       const cutHTML=!cutOpen?'':`<div class="cutbox"><div class="cut-n">Découper en ${[2,3,4].filter(n=>n<=words.length).map(n=>`<button data-cn="${n}" class="${CUT.n===n?'on':''}">${n}</button>`).join('')}<button class="cut-x" aria-label="Fermer le découpage">✕</button></div>
         <div class="cut-p">${cutWords(s,k,CUT.n).map(([j0,j1],p)=>`<button data-p="${p}" class="${plHere&&PL.n===CUT.n&&PL.p===p?'on':''}" aria-label="Répéter la partie ${p+1}"><b>${plHere&&PL.n===CUT.n&&PL.p===p?'🔁 ':''}Partie ${p+1}</b><span>${words.slice(j0,j1).join(' ')}</span></button>`).join('')}</div></div>`;
-      return `<div class="card ayah" data-k="${k}"><button class="vbtn" data-v="${k}" aria-label="Options du verset ${k+1}">⋯</button><div class="txt" style="font-size:${S.fs}px">${words.map((w,j)=>`<span class="w ${m[j]?'hid':''} ${plHere&&j>=PL.j0&&j<PL.j1?'cutsel':''}" data-j="${j}">${tjw?tjw[j]:w}</span>`).join(' ')} <span class="end">${arNum(k+1)}</span></div>
-      <div class="tr">${a[1]}</div><div class="fr">${k+1}. ${a[2]}</div>${a[3]?`<div class="fn">${a[3]}</div>`:''}${cutHTML}</div>`;}).join('')}</div>
+      return `<div class="card ayah" data-k="${k}"><div class="txt" style="font-size:${S.fs}px">${words.map((w,j)=>`${j===words.length-1?'<span class="nb">':''}<span class="w ${m[j]?'hid':''} ${plHere&&j>=PL.j0&&j<PL.j1?'cutsel':''}" data-j="${j}">${tjw?tjw[j]:w}</span>`).join(' ')} <span class="end">${arNum(k+1)}</span></span></div>
+      <button class="vbtn" data-v="${k}" aria-label="Options du verset ${k+1}">⋯</button><div class="tr">${a[1]}</div><div class="fr">${k+1}. ${a[2]}</div>${a[3]?`<div class="fn">${a[3]}</div>`:''}${cutHTML}</div>`;}).join('')}</div>
     ${s.credit?`<p class="foot" style="margin:6px 0 14px">${s.credit}</p>`:''}
     <div class="card selbar" id="selBar" hidden><div><b id="selT"></b><span id="selS"></span></div><button class="btn" id="selGo">▶ Répéter</button><button class="pbtn" id="selX" aria-label="Annuler la sélection">✕</button></div>
     <div class="card memo-box">
