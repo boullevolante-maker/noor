@@ -5,7 +5,7 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 
 - Parcours en cinq étapes, de la première lettre aux sourates : on reprend là où on s'était arrêté
 - Alphabet pas à pas : 7 petits groupes de lettres, avec des exercices ; les 28 lettres restent consultables librement
-- Voyelles, lecture de syllabes et de mots
+- Voyelles et signes pas à pas : 4 petits groupes (voyelles courtes, voyelles longues, soukoun et chadda, tanwîn), avec des exercices ; puis des mots à lire
 - Les 114 sourates : texte arabe, phonétique, traduction française
 - Chaque mot en trois temps : écouter, comprendre (syllabes, lettres, règles), puis lire sans aide
 - Boucles de mémorisation, mode « récite après lui », tajwîd en couleurs
