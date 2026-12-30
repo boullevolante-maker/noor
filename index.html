@@ -46,7 +46,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ar{font-family:Amiri,"Traditional Arabic","Geeza Pro",serif;direction:rtl}
 .wrap{max-width:720px;margin:0 auto;padding:16px 16px 96px}
 header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 14px}
-header.top .logo{width:38px;height:38px;border-radius:11px;background:var(--fill);color:#fff;display:grid;place-items:center;font-size:24px;font-family:Amiri,serif;line-height:1}
+header.top .logo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;width:38px;height:38px;border-radius:11px;background:var(--fill);color:#fff;display:grid;place-items:center;font-size:24px;font-family:Amiri,serif;line-height:1}
 header.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}
 header.top p{margin:0;color:var(--muted);font-size:13px}
 .themeb{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--green);display:grid;place-items:center}
@@ -760,9 +760,9 @@ function forms(L){
   if(L.nc) return {iso:L.c,ini:L.c,med:TT+L.c,fin:TT+L.c};
   return {iso:L.c,ini:L.c+TT,med:TT+L.c+TT,fin:TT+L.c};
 }
-let arVoice=null;
-function loadVoices(){try{const v=speechSynthesis.getVoices();arVoice=v.find(x=>/^ar/i.test(x.lang))||null;}catch(e){}}
-try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}
+let arVoice=null,VOIX=0;
+/* voix du téléphone : demandées au premier besoin, jamais à l'ouverture (leur liste peut bloquer un iPhone un moment) */
+function loadVoices(){try{speechSynthesis.onvoiceschanged=loadVoices;const v=speechSynthesis.getVoices();VOIX=v.length;arVoice=v.find(x=>/^ar/i.test(x.lang))||null;}catch(e){}}
 /* mots des leçons : vraie voix (Quran.com, mot par mot), gardée sur le téléphone ; sinon voix de l'iPhone */
 const WBWURL=k=>'https://audio.qurancdn.com/wbw/'+k+'.mp3';
 const WPLAYER=new Audio();WPLAYER.preload='auto';
@@ -798,11 +798,11 @@ const speakInstead=t=>{toast('Enregistrement indisponible : voix de synthèse');
 function speak(t,fin){
   try{
     if(!('speechSynthesis' in window)) throw 0;
-    speechSynthesis.cancel();
+    speechSynthesis.cancel();if(!arVoice)loadVoices();
     const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.75;if(arVoice)u.voice=arVoice;
     if(fin){let f=0;const z=ok=>{if(!f){f=1;clearTimeout(to);fin(ok);}},to=setTimeout(()=>z(true),6000);u.onend=()=>z(true);u.onerror=()=>z(false);}
     speechSynthesis.speak(u);
-    if(!arVoice) toast("Voix arabe non trouvée sur cet appareil");
+    if(!arVoice&&VOIX) toast("Voix arabe non trouvée sur cet appareil");
   }catch(e){toast("Synthèse vocale indisponible ici");if(fin)fin(false);}
 }
 
@@ -814,7 +814,6 @@ const LETTER_AUDIO={'ا':'01','ب':'02','ت':'03','ث':'04','ج':'05','ح':'06',
 const LPLAYER=new Audio();
 /* Lecture instantanée : sons des lettres préchargés et décodés en mémoire (Web Audio) */
 let ACTX=null,LSRC=null;const LBUF={},LEL={};
-try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
 function decodeBuf(ab){return new Promise((res,rej)=>{try{const p=ACTX.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej);}catch(e){rej(e);}});}
 async function getLetterBlob(n){
   const k='L2-'+n;
@@ -824,18 +823,19 @@ async function getLetterBlob(n){
   try{aPut(k,b);aDel('L'+n);}catch(e){}
   return b;
 }
-function preloadLetters(){
+function preloadLetters(){ // à la première page qui fait entendre des lettres, pas à l'ouverture de l'app
+  if(preloadLetters.fait)return;preloadLetters.fait=true;
   try{const AC=window.AudioContext||window.webkitAudioContext;if(AC)ACTX=new AC();}catch(e){ACTX=null;}
   Object.entries(LETTER_AUDIO).forEach(([c,n])=>{
-    const url=LURL(n);
-    const a=new Audio();a.preload='auto';a.src=url;LEL[c]=a;
     getLetterBlob(n).then(blob=>{
-      try{a.src=URL.createObjectURL(blob);}catch(e){}
-      if(ACTX)return blob.arrayBuffer().then(decodeBuf).then(b=>{LBUF[c]=b;});
+      if(!ACTX){const a=new Audio();a.preload='auto';a.src=URL.createObjectURL(blob);LEL[c]=a;return;}
+      return blob.arrayBuffer().then(decodeBuf).then(b=>{LBUF[c]=b;});
     }).catch(()=>{});
   });
 }
-function unlockAudio(){try{if(ACTX&&ACTX.state!=='running')ACTX.resume();}catch(e){}}
+/* au premier toucher, pas à l'ouverture : le son sort même si l'iPhone est en mode silencieux */
+function unlockAudio(){try{if(!unlockAudio.fait){unlockAudio.fait=true;if(navigator.audioSession)navigator.audioSession.type='playback';}}catch(e){}
+  try{if(ACTX&&ACTX.state!=='running')ACTX.resume();}catch(e){}}
 ['touchstart','pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
 function playLetter(c,fallback){
   const n=LETTER_AUDIO[c];
@@ -851,7 +851,6 @@ function playLetter(c,fallback){
   const a=LEL[c]||LPLAYER;
   try{if(a===LPLAYER)a.src=LURL(n);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='AbortError')return;speakInstead(fallback||c);});}catch(e){speakInstead(fallback||c);}
 }
-(window.requestIdleCallback||((f)=>setTimeout(f,1200)))(()=>preloadLetters());
 
 /* ---------- MODE SIMPLE (personnes âgées / débutants) ----------
    Une liste de grosses cases : on touche une sourate, la récitation démarre
@@ -963,6 +962,7 @@ function route(){
   closeSheet(); /* la boucle continue pendant qu'on navigue (mini-lecteur en bas) */
   ({accueil:h==='revision'?Revision:h==='parcours'?Parcours:Home,alphabet:h==='apprendre'?Apprendre:Alphabet,lecture:Lecture,sourates:Surahs,quiz:Quiz})[tab]();
   window.scrollTo(0,0);
+  if(tab!=='accueil'&&tab!=='sourates')preloadLetters();
   if(typeof updMini==='function')updMini();
 }
 window.addEventListener('hashchange',route);
@@ -3463,6 +3463,16 @@ function ordonne(Q,z,rep){
 }
 
 route();
+const PRET=performance.now();
+/* durée des dernières ouvertures : appui long sur le « ن » en haut de l'accueil */
+setTimeout(()=>{try{
+  const n=performance.getEntriesByType('navigation')[0]||{},q=performance.getEntriesByName(new URL('data/quran.js',location).href)[0]||{},f=performance.getEntriesByName('first-contentful-paint')[0]||{};
+  const D=JSON.parse(localStorage.getItem('noor-ouvertures')||'[]');D.unshift([Date.now(),PRET,f.startTime||0,n.responseEnd||0,(q.responseEnd||0)-(q.startTime||0),navigator.serviceWorker&&navigator.serviceWorker.controller?1:0].map(Math.round));
+  localStorage.setItem('noor-ouvertures',JSON.stringify(D.slice(0,12)));}catch(e){}},2000);
+{const L=document.querySelector('.logo');let t=0;const s=x=>(x/1000).toFixed(1).replace('.',',')+' s';
+  const montre=()=>{let D=[];try{D=JSON.parse(localStorage.getItem('noor-ouvertures')||'[]');}catch(e){}
+    $('#sheet').innerHTML=`<button class="close-x" aria-label="Fermer">✕</button><h2>Dernières ouvertures</h2><p class="sub">Du lancement à l'accueil prêt à toucher.</p>${D.map(d=>`<p style="margin:6px 0"><b>${s(d[1])}</b> · affichée ${s(d[2])} · page ${s(d[3])} · Coran ${s(d[4])}${d[5]?'':' · réseau'}<br><small style="color:var(--muted)">${new Date(d[0]).toLocaleString('fr-FR',{weekday:'short',hour:'2-digit',minute:'2-digit'})}</small></p>`).join('')}`;$('#sheetBg').classList.add('open');$('#sheet .close-x').onclick=closeSheet;};
+  L.addEventListener('pointerdown',()=>{t=setTimeout(montre,700);});['pointerup','pointerleave','pointercancel'].forEach(e=>L.addEventListener(e,()=>clearTimeout(t)));}
 setTimeout(offlineCheck,1500);
 /* mises à jour : l'app s'ouvre avec la copie du téléphone (sw.js) ; une nouvelle version s'installe derrière, puis s'affiche
    tout de suite si on n'a encore rien touché, sinon au prochain passage par l'accueil */
