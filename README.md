@@ -10,7 +10,8 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 - Chaque mot en trois temps : écouter, comprendre (syllabes, lettres, règles), puis lire sans aide
 - Boucles de mémorisation, mode « récite après lui », tajwîd en couleurs
 - Révision du jour : une sourate mémorisée à réciter, au bon moment
-- Quiz, série de jours, sauvegarde de la progression
+- Quiz sur les lettres, la lecture et le Coran : choisir, composer un mot, remettre des versets dans l'ordre ; chaque erreur est expliquée et se revoit
+- Série de jours, sauvegarde de la progression
 - Mode simple pour les personnes âgées
 - Installable sur téléphone (« Ajouter à l'écran d'accueil »), hors ligne
 
