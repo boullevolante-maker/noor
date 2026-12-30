@@ -25,6 +25,7 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 | `letters/` | Prononciation des 28 lettres |
 | `sw.js`, `manifest.webmanifest`, `icon*` | Installation, ouverture immédiate et fonctionnement hors ligne |
 | `outils/empreintes.py` | À lancer avant de publier (voir ci-dessous) |
+| `syllabes/` | Voix des syllabes et des signes : un seul fichier son, avec sa licence (CC BY-SA 4.0) |
 | `fonts/` | Polices Amiri et Inter (licence SIL OFL 1.1), gardées dans l'app pour le mode avion |
 
 ## Publier une modification
@@ -50,5 +51,6 @@ Un appui long sur le « ن », en haut de l'accueil, affiche la durée des derni
   sourates complètes via quranicaudio.com (minutage quran.com)
 - Minutage des mots : quran-align, Colin Fair (github.com/cpfair/quran-align, CC BY 4.0), adapté
 - Sons des lettres : projet libre KLettres (KDE, GPL), silences retirés et volume égalisé
+- Voix des syllabes : Mufti Mohammed Ghiyas Mohiuddin, *Al Qaida Al Nooraniya* (Qamar Apps, CC BY-SA 4.0), syllabes découpées et volume égalisé (`syllabes/LICENCE.md`)
 
 Les traductions sont des approximations du sens, pas le Coran lui-même.

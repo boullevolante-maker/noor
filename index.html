@@ -258,6 +258,7 @@ body.hasmini :is(.exo .btn,.dit){scroll-margin-bottom:calc(158px + env(safe-area
 .qmenu .ic{width:44px;height:44px;border-radius:12px;background:var(--gold-soft);color:var(--gold-ink);font-family:Amiri,serif;font-size:26px;display:grid;place-items:center;flex:none}
 .qmenu b{display:block}.qmenu span{font-size:13px;color:var(--muted)}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:26px}
+.foot a{color:inherit}
 .ayah{position:relative}
 .ayah.playing{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
 .cutbox{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:grid;gap:8px}
@@ -345,10 +346,11 @@ details.own summary{font-weight:600;font-size:14px;cursor:pointer;padding:4px 0}
 .lpick button.on{background:var(--fill);border-color:var(--fill);color:#fff}
 .sylgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media (min-width:520px){.sylgrid{grid-template-columns:repeat(4,1fr)}}
-.syl{padding:10px;text-align:center;display:grid;gap:0}
+.syl{padding:10px;text-align:center;display:grid;gap:0;scroll-margin:12px 0 96px}
+.syl.on{border-color:var(--green);background:var(--green-soft)}
 .syl .g{font-size:52px;line-height:1.7}
-.syl b{font-size:18px;color:var(--green)}
-.syl span:last-child{font-size:12px;color:var(--muted)}
+.syl>b{margin-top:6px;font-size:18px;color:var(--green)}
+.syl>span:last-child{font-size:12px;color:var(--muted)}
 .lgrid label.full{grid-column:1/-1}
 .ayah.yourturn{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
 .turnbar{margin-top:10px;background:var(--green-soft);border-radius:10px;overflow:hidden;position:relative}
@@ -628,8 +630,8 @@ const HARAKAT = [
  {g:'بَ',n:'Fatha',s:'« ba »',d:"Petit trait au-dessus : son « a »."},
  {g:'بِ',n:'Kasra',s:'« bi »',d:"Petit trait en dessous : son « i »."},
  {g:'بُ',n:'Damma',s:'« bou »',d:"Petit wâw au-dessus : son « ou »."},
- {g:'بْ',n:'Soukoun',s:'« b »',d:"Petit rond : aucune voyelle."},
- {g:'بّ',n:'Chadda',s:'« bb »',d:"Lettre doublée, appuyée."},
+ {g:'بْ',n:'Soukoun',s:'« b »',d:"Petit rond : aucune voyelle. Tu entends « ab »."},
+ {g:'بّ',n:'Chadda',s:'« bb »',d:"Lettre doublée, appuyée. Tu entends « ab\u2060-\u2060ba »."},
  {g:'بً',n:'Tanwîn fath',s:'« ban »',d:"Double fatha : « an »."},
  {g:'بٍ',n:'Tanwîn kasr',s:'« bin »',d:"Double kasra : « in »."},
  {g:'بٌ',n:'Tanwîn damm',s:'« boun »',d:"Double damma : « oun »."},
@@ -794,7 +796,7 @@ function prefetchWords(){
 }
 /* on ne confond jamais la voix du téléphone avec un récitateur */
 const SYNTH='<p class="hint">Voix de synthèse du téléphone, pas un récitateur.</p>';
-const speakInstead=t=>{toast('Enregistrement indisponible : voix de synthèse');speak(t);};
+const speakInstead=(t,fin)=>{toast('Enregistrement indisponible : voix de synthèse');speak(t,fin);};
 function speak(t,fin){
   try{
     if(!('speechSynthesis' in window)) throw 0;
@@ -823,9 +825,10 @@ async function getLetterBlob(n){
   try{aPut(k,b);aDel('L'+n);}catch(e){}
   return b;
 }
+function moteur(){if(!ACTX)try{const AC=window.AudioContext||window.webkitAudioContext;if(AC)ACTX=new AC();}catch(e){ACTX=null;}}
 function preloadLetters(){ // à la première page qui fait entendre des lettres, pas à l'ouverture de l'app
   if(preloadLetters.fait)return;preloadLetters.fait=true;
-  try{const AC=window.AudioContext||window.webkitAudioContext;if(AC)ACTX=new AC();}catch(e){ACTX=null;}
+  moteur();
   Object.entries(LETTER_AUDIO).forEach(([c,n])=>{
     getLetterBlob(n).then(blob=>{
       if(!ACTX){const a=new Audio();a.preload='auto';a.src=URL.createObjectURL(blob);LEL[c]=a;return;}
@@ -837,20 +840,45 @@ function preloadLetters(){ // à la première page qui fait entendre des lettres
 function unlockAudio(){try{if(!unlockAudio.fait){unlockAudio.fait=true;if(navigator.audioSession)navigator.audioSession.type='playback';}}catch(e){}
   try{if(ACTX&&ACTX.state!=='running')ACTX.resume();}catch(e){}}
 ['touchstart','pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
+/* une lettre ou une syllabe à la fois */
+function tais(){
+  playSyl.t=(playSyl.t||0)+1;
+  try{if(LSRC){LSRC.stop();LSRC=null;}}catch(e){}
+  Object.values(LEL).forEach(a=>{try{a.pause();}catch(e){}});
+}
+function joueBuf(b){
+  if(ACTX.state!=='running')ACTX.resume();
+  const s=ACTX.createBufferSource();s.buffer=b;s.connect(ACTX.destination);s.start(0);return LSRC=s;
+}
 function playLetter(c,fallback){
   const n=LETTER_AUDIO[c];
   if(!n){speak(fallback||c);return;}
-  try{if(LSRC){LSRC.stop();LSRC=null;}}catch(e){}
-  Object.values(LEL).forEach(a=>{try{a.pause();}catch(e){}});
-  if(ACTX&&LBUF[c]){
-    try{
-      if(ACTX.state!=='running')ACTX.resume();
-      const s=ACTX.createBufferSource();s.buffer=LBUF[c];s.connect(ACTX.destination);s.start(0);LSRC=s;return;
-    }catch(e){}
-  }
+  tais();
+  if(ACTX&&LBUF[c]){try{joueBuf(LBUF[c]);return;}catch(e){}}
   const a=LEL[c]||LPLAYER;
   try{if(a===LPLAYER)a.src=LURL(n);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='AbortError')return;speakInstead(fallback||c);});}catch(e){speakInstead(fallback||c);}
 }
+
+/* Voix des syllabes : Mufti Mohammed Ghiyas Mohiuddin, « Al Qaida Al Nooraniya » (Qamar Apps, CC BY-SA 4.0), voir syllabes/LICENCE.md.
+   Un seul fichier : les syllabes l'une après l'autre. Son en-tête donne leurs longueurs, 11 par lettre (rangs de HARAKAT), lettres dans l'ordre de CONS ; 000 : pas d'enregistrement. */
+let SYLF=null;
+const syllabes=()=>SYLF=SYLF||fetch('syllabes/v1.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>{
+  const u=new Uint8Array(b),n=10+(u[6]<<21|u[7]<<14|u[8]<<7|u[9]),t=/SYL1:(\w+)/.exec(new TextDecoder('latin1').decode(u.subarray(0,n)))[1],T={};let p=n;
+  Object.keys(CONS).forEach((c,i)=>{for(let k=0;k<11;k++){const l=parseInt(t.substr((i*11+k)*3,3),36);if(l)T[c+k]=b.slice(p,p+=l);}});
+  if(p!==b.byteLength)throw 0;return T;
+}).catch(e=>{SYLF=null;throw e;});
+/* un soukoun et une chadda ne se disent pas seuls : « ab », « ab-ba » (le qâf est enregistré dans « taq ») */
+const sylDeux=(c,k)=>k===3||k===4?(c==='ق'&&k===3?'ت':'أ')+c:c,sylAr=(c,k)=>vEcrit(k,sylDeux(c,k)),sylLit=(c,k)=>vLit(k,sylDeux(c,k));
+/* c : lettre, k : rang du signe. auto : son lancé sans que l'élève le demande ; sans enregistrement, rien ne le remplace */
+function playSyl(c,k,auto,fin){
+  tais();moteur();unlockAudio(); // dans le toucher lui-même, l'iPhone l'exige
+  const n=playSyl.t,t0=performance.now(),att=auto?0:setTimeout(()=>{if(n===playSyl.t)toast('Chargement de la voix…');},700);
+  syllabes().then(T=>{if(!T[c+k])throw 0;return decodeBuf(T[c+k].slice(0));}).then(b=>{
+    clearTimeout(att);if(n!==playSyl.t||performance.now()-t0>(auto?1500:8000))return;
+    joueBuf(b).onended=()=>{if(fin&&n===playSyl.t)fin();};
+  }).catch(()=>{clearTimeout(att);if(n===playSyl.t&&!auto)speakInstead(sylAr(c,k),fin);});
+}
+const VOIXSYL='<p class="foot">Voix des syllabes : Mufti Mohammed Ghiyas Mohiuddin, extraits découpés de « Al Qaida Al Nooraniya » (Qamar Apps, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>).</p>';
 
 /* ---------- MODE SIMPLE (personnes âgées / débutants) ----------
    Une liste de grosses cases : on touche une sourate, la récitation démarre
@@ -1284,9 +1312,9 @@ function Alphabet(){
   }else{
     body.innerHTML=`<section class="card cont" id="pas" aria-label="Apprendre pas à pas"></section>
     <div class="tip">Les voyelles courtes sont de petits signes placés au-dessus ou au-dessous des lettres. Dans le Coran, elles sont toujours écrites : c'est ce qui permet de lire correctement. Exemple ici avec la lettre <span class="ar" style="font-size:20px">ب</span>.</div>
-    <p class="hint">Touche un signe pour l'entendre : voix de synthèse du téléphone, pas un récitateur.</p>
-    ${VG.map((G,g)=>`<h3>${VGN[g]}</h3><div class="harakat h${G.length}">${G.map(i=>{const h=HARAKAT[i];return `<button class="card hk" data-v="${i}"><div class="g" lang="ar">${signeHTML(h.g,i)}</div><b>${h.n}</b><span>${insec(h.s+' — '+h.d)}</span></button>`;}).join('')}</div>`).join('')}`;
-    body.querySelectorAll('.hk').forEach(b=>b.onclick=()=>speak(HARAKAT[b.dataset.v].g));
+    <p class="hint">Touche un signe pour l'entendre.</p>
+    ${VG.map((G,g)=>`<h3>${VGN[g]}</h3><div class="harakat h${G.length}">${G.map(i=>{const h=HARAKAT[i];return `<button class="card hk" data-v="${i}"><div class="g" lang="ar">${signeHTML(h.g,i)}</div><b>${h.n}</b><span>${insec(h.s+' — '+h.d)}</span></button>`;}).join('')}</div>`).join('')}${VOIXSYL}`;
+    body.querySelectorAll('.hk').forEach(b=>b.onclick=()=>playSyl('ب',+b.dataset.v));syllabes().catch(()=>{});
     GSEL=undefined;refreshTiles();
   }
 }
@@ -1384,7 +1412,7 @@ const proche=(ar,t)=>`<div class="prox">${ar?`<span class="ar">${ar}</span>`:''}
 const SONS=['a','i','ou',,,'an','in','oun','â','î','oû'],ECRIT=['َ','ِ','ُ',,,'ًا','ٍ','ٌ','َا','ِي','ُو'];
 /* syllabe avec le signe k : c est une lettre ; pour soukoun (3), chadda (4) ou deux voyelles simples ('p'), ce sont deux lettres */
 const vEcrit=(k,c)=>k===3?c[0]+'َ'+c[1]+'ْ':k===4?c[0]+'َ'+c[1]+'َّ':k==='p'?c[0]+'َ'+c[1]+'َ':c+ECRIT[k];
-const vLit=(k,c)=>{const x=CONS[c[0]],y=CONS[c[1]];return k===3?x+'a'+y:k===4?x+'a'+y+'-'+y+'a':k==='p'?x+'a-'+y+'a':x+SONS[k];};
+const vLit=(k,c)=>{const x=CONS[c[0]]||'',y=CONS[c[1]];return k===3?x+'a'+y:k===4?x+'a'+y+'-'+y+'a':k==='p'?x+'a-'+y+'a':x+SONS[k];};
 /* le signe en couleur. Voyelle longue : la lettre qui allonge ; sinon le signe seul, par superposition */
 function signeHTML(t,i){
   if(i>=8)return t.slice(0,2)+`<b class="sig">${t.slice(2)}</b>`;
@@ -1436,14 +1464,14 @@ const PAS={
   touche:(Q,k)=>dire(k),
   apres:g=>{const x=suivG(g+1);return x===undefined?null:[`${reste(x).map(nomL).join(', ')}`,'Groupe suivant',()=>lnNew(x,reste(x))];}},
  v:{G:VG,cle:i=>'v:'+i,nom:i=>bas(HARAKAT[i].n),ar:i=>HARAKAT[i].g,groupe:g=>VGN[g],onglet:'harakat',retour:'Voyelles',un:'Signe',tout:'Tu connais les 11 signes',puis:'Lire des mots',suite:()=>ouvrePas(SUITE.find(x=>x.id&&!pasFini(x))||SUITE[10]),
-  entendre:i=>speak(HARAKAT[i].g),muet:1, // la voix de synthèse ne part jamais toute seule
+  entendre:(i,auto)=>playSyl('ب',i,auto),
   fiche:i=>{const h=HARAKAT[i];return `<button class="gl v" id="lnG" lang="ar" aria-label="Écouter ${h.n}">${signeHTML(h.g,i)}</button><h2>${h.n}</h2>
-      <button class="btn soft" id="lnSay">${JOUER}Écouter (voix de synthèse)</button>
+      <button class="btn soft" id="lnSay">${JOUER}Écouter</button>
       <p><b>${h.s}</b><br>${insec(h.d)}</p>
       ${cases(VEX(i).map(c=>[signeHTML(vEcrit(i,c),i),vLit(i,c)]))}${proche(TRV[i][1],TRV[i][2])}`;},
   questions:(G,L,plus)=>{
     const deux=G.includes(3),opt=i=>deux?[3,4,'p']:i<3?G:[i,i-(i<8?5:8),...pick(G,1,[i])],prend=shuffle(deux?VPAIR:VLET);let z=0;
-    const q=t=>i=>{const c=prend[z++%prend.length];return {l:i,b:i,t,ch:shuffle(opt(i)).map(k=>({k,a:vEcrit(k,c),r:vLit(k,c)}))};};
+    const q=t=>i=>{const c=prend[z++%prend.length];return {l:i,b:i,t,c,ch:shuffle(opt(i)).map(k=>({k,a:vEcrit(k,c),r:vLit(k,c)}))};};
     return [...shuffle([...L,...plus]).map(q('lire')),...shuffle(L).map(q('voir')),...shuffle(L).map(i=>({l:i,b:i,t:'mot',...vMot(i)}))];},
   titre:Q=>Q.t==='lire'?`Comment ${Q.l===3||Q.l===4?'ça se lit':'se lit cette syllabe'} ?`:Q.t==='voir'?`Où est «\u00a0${Q.ch.find(x=>x.k===Q.b).r}\u00a0» ?`:'Comment se lit ce mot ?',
   montre:Q=>Q.t==='voir'?'':`${Q.t==='mot'||Q.l===3||Q.l===4?"<small>L'arabe se lit de droite à gauche.</small>":''}<span class="ar mot ${Q.t==='mot'?'':'sy'}" lang="ar">${Q.t==='mot'?Q.w:Q.ch.find(x=>x.k===Q.b).a}</span>`,
@@ -1451,7 +1479,7 @@ const PAS={
   dit:(Q,k,ok)=>{const x=Q.ch.find(y=>y.k===k),r=`«\u00a0${x.r}\u00a0»`,voici=(a,i,t)=>`<span class="ar" lang="ar">${i==='p'?a:signeHTML(a,i)}</span><span>${t} Essaie encore.</span>`;
     if(ok)return `Oui, ${r} : ${Q.t==='mot'?Q.fr:vTrait(k)}.`;
     return Q.t==='mot'?voici(Q.vu,Q.l,'Regarde bien cette syllabe.'):voici(x.a,k,`${Q.t==='voir'?`Ça, c'est ${r}`:`${r} s'écrit comme ça`} : ${vTrait(k)}.`);},
-  touche:(Q,k,ok)=>{if(ok&&Q.t==='mot')sayWord(Q.w,1);}, // vraie voix, mot par mot
+  touche:(Q,k,ok)=>{if(Q.t!=='mot')playSyl(Q.c,k,1);else if(ok)sayWord(Q.w,1);}, // on entend ce qu'on touche ; un mot, seulement s'il est bien lu
   apres:g=>{const y=pasApres(SUITE.findIndex(x=>x.v===g));if(y===undefined)return null;const x=SUITE[y];return [bas(nomPas(x)),x.id?'Lire des mots':'Groupe suivant',x.id?null:()=>lnNew(x.v,reste(x.v,'v'),undefined,'v'),()=>ouvrePas(x)];}}
 };
 function lnNew(g,L,l,d='l'){
@@ -1470,7 +1498,7 @@ function apprendre(g,d='l'){
   lnDire();if(location.hash==='#apprendre'){Apprendre();scrollTo(0,0);}else location.hash='#apprendre';
 }
 /* le son part dans le toucher lui-même (l'iPhone l'exige) */
-function lnDire(){if(PAS[LN.d].muet)return;if(LN.v==='fiche')dire(LN.L[LN.i]);else if(LN.v==='exo'&&LN.Q[LN.q].t==='son')dire(LN.Q[LN.q].l);}
+function lnDire(){if(LN.v==='fiche')PAS[LN.d].entendre(LN.L[LN.i],1);else if(LN.v==='exo'&&LN.Q[LN.q].t==='son')dire(LN.Q[LN.q].l);}
 const lnVa=f=>()=>{f();lnDire();Apprendre();scrollTo(0,0);};
 function lnSuite(){LN.p=null;if(++LN.q>=LN.Q.length)LN.v='fin';}
 function lnRetour(){alphaTab=PAS[LN.d].onglet;location.hash='#alphabet';}
@@ -3025,17 +3053,18 @@ function Lecture(){
 let SYL_L='ب';
 function Syllables(){
   S.ap=Object.assign({},S.ap,{at:Date.now()});save();
-  const c=SYL_L,t=CONS[c];
-  const items=[[c+'َ',t+'a','fatha'],[c+'ِ',t+'i','kasra'],[c+'ُ',t+'ou','damma'],[c+'ْ',t,'soukoun'],[c+'َا',t+'â','a long'],[c+'ِي',t+'î','i long'],[c+'ُو',t+'oû','ou long']];
+  const c=SYL_L,items=[[0,'fatha'],[1,'kasra'],[2,'damma'],[3,'soukoun'],[8,'a long'],[9,'i long'],[10,'ou long']];
   view.innerHTML=`<button class="back" id="bk">← Leçons</button><h2>Les syllabes</h2>
-  <div class="tip">Choisis une lettre, puis touche chaque syllabe pour l'écouter. Lis-la à voix haute avant d'écouter !</div>
+  <div class="tip">Choisis une lettre, puis touche chaque syllabe pour l'écouter. Lis-la à voix haute avant d'écouter\u00a0!</div>
   <div class="lpick">${Object.keys(CONS).map(l=>`<button class="${l===c?'on':''}" data-c="${l}">${l}</button>`).join('')}</div>
-  ${SYNTH}<div class="sylgrid">${items.map(x=>`<button class="card syl" data-say="${x[0]}"><span class="ar g">${x[0]}</span><b>${x[1]}</b><span>${x[2]}</span></button>`).join('')}</div>
-  <div class="row" style="margin-top:14px"><button class="btn soft grow" id="sylAll">🔊 Écouter les 7 syllabes</button></div>`;
-  $('#bk').onclick=Lecture;
+  <div class="sylgrid">${items.map(([k,t])=>`<button class="card syl" data-k="${k}"><span class="ar g" lang="ar">${signeHTML(sylAr(c,k),k)}</span><b>${sylLit(c,k)}</b><span>${t}</span></button>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="btn soft grow" id="sylAll">🔊 Écouter les 7 syllabes</button></div>${VOIXSYL}`;
+  $('#bk').onclick=Lecture;syllabes().catch(()=>{});
   view.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{SYL_L=b.dataset.c;const y=window.scrollY;Syllables();window.scrollTo(0,y);});
-  view.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
-  $('#sylAll').onclick=()=>speak(items.map(x=>x[0]).join(' ، '));
+  const B=[...view.querySelectorAll('.syl')];let tour=0;
+  const joue=(b,puis)=>{B.forEach(x=>x.classList.toggle('on',x===b));if(puis)b.scrollIntoView({block:'nearest',behavior:'smooth'});playSyl(c,+b.dataset.k,0,()=>{b.classList.remove('on');if(puis)puis();});};
+  B.forEach(b=>b.onclick=()=>{tour++;joue(b);});
+  $('#sylAll').onclick=()=>{const moi=++tour;let i=0;(function suite(){if(moi===tour&&i<B.length&&B[0].isConnected)joue(B[i++],()=>setTimeout(suite,350));})();};
 }
 function openLesson(li,wi,showCut,showRead){
   const L=LESSONS[li],x=L.words[wi],k=readKey(x.w);S.ap={id:L.id,w:wi,at:Date.now()};save();
@@ -3261,7 +3290,7 @@ function qSigne(i){
   const q=hasard(PAS.v.questions(VG.find(G=>G.includes(i)),[i],[]).slice(-3)),b=q.ch.find(x=>x.k===i),mot=q.t==='mot';
   const ligne=x=>[x.k==='p'?x.a:signeHTML(x.a,x.k),`${lis(x.r)} : ${vTrait(x.k)}.`];
   return {id:'v'+i+q.t,c:'v:'+i,titre:PAS.v.titre(q),vu:q.t==='voir'?'':enGrand(mot?q.w:b.a,mot?'':'sy'),forme:PAS.v.choix(q)[0],
-    opts:q.ch.map(x=>({x,ok:x.k===i,h:q.t==='voir'?x.a:x.r})),son:mot?q.w:null,
+    opts:q.ch.map(x=>({x,ok:x.k===i,h:q.t==='voir'?x.a:x.r})),son:mot?q.w:null,syl:mot||q.c[1]?null:[q.c,i],
     dit:o=>mot?expl([[...BON,q.w,`${lis(b.r)} : ${q.fr}.`],[...TOI,'',lis(o.x.r)],['Regarde bien','',signeHTML(q.vu,i),`${vTrait(i)}.`]]):expl([[...BON,...ligne(b)],[...TOI,...ligne(o.x)]]),
     rq:mot?q.w:q.t==='voir'?lis(b.r):b.a,ra:q.t==='voir'?b.a:lis(b.r)};
 }
@@ -3405,9 +3434,9 @@ function serie(o){
     const rep=(ok,dit,c=Q.c)=>{
       if(fait)return;fait=true;i++;[].concat(c).forEach(x=>noter(x,ok));
       if(ok){score++;if(Q.juste)Q.juste();}else rates.push(Q);save();
-      if(Q.son&&!recite())sayWord(Q.son,1);if(Q.comble)Q.comble();if($('#qMuet'))$('#qMuet').remove();
+      if(!recite()){if(Q.son)sayWord(Q.son,1);else if(Q.syl)playSyl(...Q.syl,1);}if(Q.comble)Q.comble();if($('#qMuet'))$('#qMuet').remove();
       view.querySelector('.lbar i').style.width=i/o.n*100+'%';view.querySelector('.ltop span').textContent=`Question ${i} sur ${o.n} · Score ${score}`;
-      if(ok){setTimeout(()=>{if(E.isConnected)question();},Q.son?1200:650);return;} // sauf si on a quitté le quiz entre-temps
+      if(ok){setTimeout(()=>{if(E.isConnected)question();},Q.son||Q.syl?1200:650);return;} // sauf si on a quitté le quiz entre-temps
       const d=$('#qDit');d.hidden=false;d.innerHTML=dit;d.insertAdjacentHTML('afterend','<button class="btn" id="qNext">Continuer</button>');
       const b=$('#qNext');b.onclick=()=>question();b.scrollIntoView({block:'nearest'});
     };
