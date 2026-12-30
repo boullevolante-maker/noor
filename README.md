@@ -23,8 +23,20 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 | `data/quran.js` | Texte, phonétique, traduction et minutage des sourates |
 | `data/mots.js` | Minutage réel de chaque mot dans la récitation |
 | `letters/` | Prononciation des 28 lettres |
-| `sw.js`, `manifest.webmanifest`, `icon*` | Installation et fonctionnement hors ligne |
+| `sw.js`, `manifest.webmanifest`, `icon*` | Installation, ouverture immédiate et fonctionnement hors ligne |
+| `outils/empreintes.py` | À lancer avant de publier (voir ci-dessous) |
 | `fonts/` | Polices Amiri et Inter (licence SIL OFL 1.1), gardées dans l'app pour le mode avion |
+
+## Publier une modification
+
+```
+python3 outils/empreintes.py
+```
+
+L'app s'ouvre avec la copie gardée sur le téléphone, sans attendre le réseau. Cette commande met à jour dans `sw.js`
+l'empreinte de chaque fichier : c'est ce qui prévient les téléphones qu'une nouvelle version existe. Ils ne téléchargent
+que les fichiers modifiés, puis remplacent tout d'un coup. Si on l'oublie, la nouvelle version arrive quand même, mais
+une ouverture plus tard.
 
 ## Sources
 

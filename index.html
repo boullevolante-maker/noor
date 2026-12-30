@@ -945,8 +945,16 @@ function simpleUpdate(e){
 let SPWIRED=false;
 
 /* ---------- ROUTER ---------- */
+/* une nouvelle version est prête : on ne la montre jamais pendant une récitation ou une boucle, même en pause */
+let NEUVE=false;
+function versionNeuve(){
+  if(!NEUVE||LOOP.on||PL||!PLAYER.paused)return false;
+  NEUVE=false;try{sessionStorage.setItem('noor-maj','1');}catch(e){}
+  location.reload();return true;
+}
 function route(){
   const h=(location.hash||'#accueil').slice(1);
+  if(h==='accueil'&&versionNeuve())return;
   document.body.classList.toggle('plein',h==='apprendre'&&!S.simple);
   if(S.simple||h==='simple'){if(!S.simple){S.simple=true;save();}closeSheet();Simple();return;}
   document.body.classList.remove('simple');
@@ -3456,13 +3464,18 @@ function ordonne(Q,z,rep){
 
 route();
 setTimeout(offlineCheck,1500);
-/* mises à jour : on vérifie à chaque ouverture et on recharge dès qu'une nouvelle version est prête */
-if('serviceWorker' in navigator&&location.protocol==='https:'){
-  const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded&&!LOOP.on&&PLAYER.paused){reloaded=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});
+/* mises à jour : l'app s'ouvre avec la copie du téléphone (sw.js) ; une nouvelle version s'installe derrière, puis s'affiche
+   tout de suite si on n'a encore rien touché, sinon au prochain passage par l'accueil */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  const SW=navigator.serviceWorker,avait=!!SW.controller;let touche=false;
+  ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{touche=true;},{once:true,capture:true,passive:true}));
+  SW.addEventListener('controllerchange',()=>{if(avait){NEUVE=true;if(!touche)versionNeuve();}});
+  SW.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const cherche=()=>reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cherche();});
+    setTimeout(()=>cherche().then(()=>{if(reg.active&&!reg.installing&&!reg.waiting)reg.active.postMessage('verifie');}),5000);
   }).catch(()=>{});
+  try{if(sessionStorage.getItem('noor-maj')){sessionStorage.removeItem('noor-maj');toast('Noor est à jour');}}catch(e){}
 }
 </script>
 </body>
