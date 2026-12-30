@@ -147,7 +147,7 @@ body.hasmini :is(.exo .btn,.dit){scroll-margin-bottom:calc(158px + env(safe-area
 /* modal */
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none;align-items:flex-end;justify-content:center}
 .sheet-bg.open{display:flex}
-.sheet{background:var(--card);width:100%;max-width:720px;border-radius:20px 20px 0 0;padding:18px 18px 28px;max-height:90vh;overflow:auto;animation:up .22s ease}
+.sheet{background:var(--card);width:100%;max-width:720px;border-radius:20px 20px 0 0;padding:18px 18px calc(16px + max(12px,env(safe-area-inset-bottom)));max-height:90vh;overflow:auto;animation:up .22s ease}
 @keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
 .sheet .big{cursor:pointer;font-family:Amiri,serif;font-size:88px;line-height:1.4;padding-bottom:.2em;text-align:center;margin:0}
 .sheet .title{text-align:center;font-size:20px;font-weight:700}
@@ -326,7 +326,37 @@ details.own summary{font-weight:600;font-size:14px;cursor:pointer;padding:4px 0}
 .w{cursor:pointer}
 .tjrules{display:grid;gap:8px;font-size:14px;margin-top:12px;text-align:left}
 .tjdot{font-size:16px;margin-right:6px}
-.wsub{text-align:center;color:var(--muted);font-size:13px;margin:0}
+.fmot{display:flex;flex-direction:column;gap:12px;min-height:min(640px,calc(90vh - 48px));min-height:min(640px,calc(90dvh - 48px));text-align:center}
+.fmot p{margin:0}
+.mhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:-2px}
+.mhd span{font-size:13px;color:var(--muted);text-align:left}
+.mhd .close-x{flex:none;float:none;width:40px;height:40px}
+.fmot .seg{margin:0}
+.fmot .seg button{white-space:nowrap}
+.fmot .wbig{margin:0;line-height:2.1}
+.fmot .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 12px}
+.fmot .btn.grand{min-height:56px}
+.fmot .chunks{margin:0}
+.fmot .chunk.nu{padding:6px 10px}
+.fmot .lue{font-size:22px;color:var(--green)}
+.fmot .note{font-size:14px;color:var(--muted)}
+.fmot .hint{margin:0}
+.fmot .txt{min-height:40px;border:0;background:none;font-size:14px;color:var(--muted);text-decoration:underline}
+.m2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mpied{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.fmot details{border:1px solid var(--line);border-radius:12px;text-align:left}
+.fmot summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:4px 16px;font-weight:600;cursor:pointer;list-style:none}
+.fmot summary::-webkit-details-marker{display:none}
+.fmot summary svg{flex:none;transition:transform .2s}
+.fmot details[open] summary svg{transform:rotate(180deg)}
+.fmot details .tjrules{margin:0;padding:0 16px 14px}
+.mlet{display:grid;padding:0 16px 10px}
+.mlet div{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:12px;padding:5px 0;border-top:1px solid var(--line)}
+.mlet .ar{font-size:28px;line-height:1.8;text-align:center}
+.mlet b{display:block;font-size:15px;line-height:1.35}
+.mlet b+span{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
+@media(max-width:379px){.fmot .seg button{font-size:12.5px;padding:9px 2px}}
+@media(max-width:359px){.fmot .chunks{gap:6px}.fmot .chunk,.fmot .chunk.nu{min-width:48px;padding:4px 6px}.mpied .btn{font-size:14px;padding:8px 6px}}
 .gapw{display:inline-block;min-width:2.5em;border-bottom:3px solid var(--gold);color:var(--gold-ink)}
 .fn{font-size:12.5px;color:var(--muted);margin-top:6px;padding-left:10px;border-left:2px solid var(--line);font-style:italic}
 .more{margin-top:14px;padding:0 14px}
@@ -720,14 +750,15 @@ function prefetchWords(){
 /* on ne confond jamais la voix du téléphone avec un récitateur */
 const SYNTH='<p class="hint">Voix de synthèse du téléphone, pas un récitateur.</p>';
 const speakInstead=t=>{toast('Enregistrement indisponible : voix de synthèse');speak(t);};
-function speak(t){
+function speak(t,fin){
   try{
     if(!('speechSynthesis' in window)) throw 0;
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.75;if(arVoice)u.voice=arVoice;
+    if(fin){let f=0;const z=ok=>{if(!f){f=1;clearTimeout(to);fin(ok);}},to=setTimeout(()=>z(true),6000);u.onend=()=>z(true);u.onerror=()=>z(false);}
     speechSynthesis.speak(u);
     if(!arVoice) toast("Voix arabe non trouvée sur cet appareil");
-  }catch(e){toast("Synthèse vocale indisponible ici");}
+  }catch(e){toast("Synthèse vocale indisponible ici");if(fin)fin(false);}
 }
 
 
@@ -1081,7 +1112,8 @@ function Parcours(){
   <div class="path">${ETAPES.map((E,i)=>{
     const W=E.L?E.L.map(id=>LESSONS.find(x=>x.id===id)).filter(x=>x.words):[],n=i?W.reduce((a,x)=>a+lessonDone(x),0):lettresConnues(),tot=i?W.reduce((a,x)=>a+x.words.length,0):28,fini=tot>0&&n===tot;
     const txt=i===4?(m?s_(m,'sourate mémorisée'):E.d):n?`${i?s_(n,'mot lu'):s_(n,'lettre connue')} sur ${tot}`:E.d;
-    return `<button class="card ${i===now?'now':''} ${fini?'fini':''}" data-e="${i}" ${i===now?'aria-current="step"':''}><span class="ic">${fini?COCHE:E.g}</span><span><b>${i+1}. ${E.t}</b><small>${txt}</small>${n&&tot&&!fini?`<span class="bar"><i style="width:${n/tot*100}%"></i></span>`:''}</span></button>`;}).join('')}</div>
+    const q=i===3?Object.keys(S.mots||{}).length:0,sub=q?(n?txt+', et ':'')+s_(q,'mot lu')+' dans tes sourates':txt;
+    return `<button class="card ${i===now?'now':''} ${fini?'fini':''}" data-e="${i}" ${i===now?'aria-current="step"':''}><span class="ic">${fini?COCHE:E.g}</span><span><b>${i+1}. ${E.t}</b><small>${sub}</small>${n&&tot&&!fini?`<span class="bar"><i style="width:${n/tot*100}%"></i></span>`:''}</span></button>`;}).join('')}</div>
   <div class="card hero">${streakHTML(1)}</div>`;
   $('#paBk').onclick=()=>{location.hash='#accueil';};
   view.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{
@@ -1229,7 +1261,7 @@ function refreshTiles(){
   p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{GSEL=+b.dataset.g;refreshTiles();});
   $('#lnGo').onclick=()=>{if(fini)versVoyelles();else apprendre(g);};
 }
-function closeSheet(){$('#sheetBg').classList.remove('open');}
+function closeSheet(){motStop();$('#sheetBg').classList.remove('open');}
 $('#sheetBg').addEventListener('click',e=>{if(e.target.id==='sheetBg')closeSheet();});
 
 /* ---------- APPRENDRE LES LETTRES, GROUPE PAR GROUPE ----------
@@ -2923,46 +2955,126 @@ function lessonQuiz(li){
 const TJC={};
 function tajwidHTML(s,k){const key=s.n+':'+k;return TJC[key]||(TJC[key]=arTajwidVerse(s.a[k][0]).map(w=>w.map(x=>x.cls?`<span class="tj-${x.cls}">${x.ar}</span>`:x.ar).join('')));}
 /* ---------- MOT TOUCHÉ ---------- */
-function playWordSeg(s,k,j){
+function playWordSeg(s,k,j,fin){ // fin(vrai) quand le mot est dit en entier
   if(!calibrated()||RECN!==s.n)return false;
-  if(audioNotReady())return true;
+  if(audioNotReady()){if(fin)fin(false);return true;}
   stopLoop();
   const [a,b]=partTimes(s,k,j,j+1);
   try{PLAYER.playbackRate=1;PLAYER.currentTime=a;}catch(e){}
   const p=PLAYER.play();if(p&&p.catch)p.catch(()=>{});
   clearInterval(playWordSeg.iv);
-  playWordSeg.iv=setInterval(()=>{if(PLAYER.paused||PLAYER.currentTime>=b){PLAYER.pause();clearInterval(playWordSeg.iv);}},20);
+  playWordSeg.iv=setInterval(()=>{const z=PLAYER.currentTime>=b;if(PLAYER.paused||z){PLAYER.pause();clearInterval(playWordSeg.iv);if(fin)fin(z);}},20);
   return true;
 }
-function openWord(s,k,j){
-  const w=s.a[k][0].split(' ')[j],sy=arSyllables(w),tj=arTajwidVerse(s.a[k][0])[j];
+/* Un mot en trois temps : écouter, comprendre, lire sans aide.
+   MOT={t:temps, h:aide montrée au temps 3 (0 rien, 1 syllabes, 2 lecture), l et r:sections ouvertes}, gardé d'un mot à l'autre.
+   S.mots[mot]=1 : lu sans aide, dit par l'utilisateur lui-même. */
+const MOT={t:1,h:0,l:false,r:false};
+const NOMS={'أ':'Hamza sur alif','إ':'Hamza sous alif','آ':'Hamza et alif long','ء':'Hamza','ؤ':'Hamza sur wâw','ئ':'Hamza sur yâ','ة':'Tâ marboûta','ى':'Alif maqsoûra'};
+const SIGNES=[[FATHA,'« a » (fatha)'],[KASRA,'« i » (kasra)'],[DAMMA,'« ou » (damma)'],[TAN_A,'« an » (tanwîn)'],[TAN_I,'« in » (tanwîn)'],[TAN_U,'« oun » (tanwîn)']];
+/* tout ce qu'on sait d'un mot du verset */
+function motInfos(s,k,j){
+  const W=s.a[k][0].split(' '),w=W[j],iso=ISOLEES.includes(w),sy=arSyllables(w),tj=arTajwidVerse(s.a[k][0])[j],u=arUnits(w),z=u[u.length-1];
   /* la fin du mot peut changer dans le verset */
   const der=sy[sy.length-1];let dit='';
   if(tj.some(x=>x.court)){der[1]=der[1].replace(/oû$/,'ou').replace(/â$/,'a').replace(/î$/,'i');dit='Devant le mot suivant, la voyelle longue devient courte.';}
   if(tj.some(x=>x.fin)){der[1]=der[1].replace(/an$/,'â');dit="En fin de verset, on s'arrête : «\u00a0an\u00a0» devient «\u00a0â\u00a0».";}
+  else if(!iso&&j===W.length-1){
+    if(z.c==='ة')dit="En fin de verset, on s'arrête : la dernière lettre se lit «\u00a0h\u00a0».";
+    else if(hasVowel(z))dit=`En fin de verset, on s'arrête : le «\u00a0${shortV(z)}\u00a0» final ne se dit pas.`;
+  }
   const rules=[...new Map(tj.filter(x=>x.cls).map(x=>[/^مْ?$/.test(x.ar)&&TJ[x.cls].m||TJ[x.cls].d,x.cls]))];
-  $('#sheet').innerHTML=`<button class="close-x" aria-label="Fermer">×</button>
-  <p class="wsub">${s.name} · verset ${k+1} · mot ${j+1}</p>
-  <div class="ar wbig" style="text-align:center">${tj.map(x=>x.cls?`<span class="tj-${x.cls}">${x.ar}</span>`:x.ar).join('')}</div>
-  <div class="chunks">${chunksHTML(sy)}</div>
-  <div class="wread" style="text-align:center"><b>${sy.map(x=>x[1]).join('-')}</b>${dit?`<em>${dit}</em>`:''}</div>
-  ${rules.length?`<div class="tjrules">${rules.map(([d,c])=>`<div><span class="tj-${c} tjdot">●</span><b>${TJ[c].n}</b> — ${d}</div>`).join('')}</div>`:''}
-  <div class="row" style="margin-top:16px">
-    ${calibrated()&&RECN===s.n?'<button class="btn grow" id="wRec">🎙️ Al-Afasy</button>':''}
-    <button class="btn soft grow" id="wTts">🔊 Voix de synthèse</button>
-  </div>
-  <p class="hint">Découpage automatique, à vérifier avec un professeur en cas de doute.${calibrated()&&RECN===s.n?' Le mot d\'Al-Afasy est extrait de la récitation : le début peut être légèrement décalé.':''}</p>
-  <div class="row" style="margin-top:6px">
-    <button class="btn ghost grow" id="wPrev" ${k===0&&j===0?'disabled style="opacity:.4"':''}>→ Mot précédent</button>
-    <button class="btn ghost grow" id="wNext">Mot suivant ←</button>
-  </div>`;
-  $('#sheetBg').classList.add('open');
+  return {w,iso,sy,tj,dit,rules,n:W.length,lettres:iso?[...w].map(c=>[c,nomLettre(c),`on dit son nom : «\u00a0${LNOM[c]}\u00a0»`]):motLettres(u,sy,tj)};
+}
+const nomLettre=c=>NOMS[c]||LETTERS.find(L=>L.c===c).n;
+/* chaque lettre du mot : [écriture, nom, ce qu'elle fait ici] */
+function motLettres(u,sy,tj){
+  const R=arRoles(u);
+  return u.map((x,i)=>{
+    const n=u[i+1],role=R[i],c=x.c;let nom=nomLettre(c),t;
+    if(role==='waslA'||role==='waslI'){nom='Alif de liaison';t=`«\u00a0${/^(ou|a|i)/.exec(sy[0][1])[0]}\u00a0» si on commence par ce mot, sinon muet`;}
+    else if(tj[i].fin)t=(c==='ء'?'«\u00a0an\u00a0» (tanwîn) : ':'')+"à l'arrêt, «\u00a0an\u00a0» devient «\u00a0â\u00a0»";
+    else if(tj[i].court)t='ne s\'allonge pas ici, devant le mot suivant';
+    else if(role==='silent')t='ne se prononce pas'+(n&&has(n,SHADDA)&&c!=='ا'?' : la lettre suivante est doublée':'');
+    else if(role==='long')t=`allonge le «\u00a0${c==='و'?'ou':c==='ي'?'i':'a'}\u00a0»`;
+    else{
+      const v=has(x,DAGGER)?'«\u00a0â\u00a0» long (petit alif)':c==='آ'?'«\u00a0â\u00a0» long':(SIGNES.find(([m])=>has(x,m))||['','sans voyelle'+(has(x,SUKUN)?' (soukoun)':'')])[1];
+      t=(has(x,SHADDA)?'doublée (chadda), ':'')+v;
+    }
+    return [c+x.m,nom,t];
+  });
+}
+const motAfasy=s=>!!calibrated()&&RECN===s.n;
+const motTexte=w=>ISOLEES.includes(w)?[...w].map(c=>LETTERS.find(L=>L.c===c).ar).join(' '):w;
+const motDit=(s,k,j,fin)=>{if(!playWordSeg(s,k,j,fin))speak(motTexte(s.a[k][0].split(' ')[j]),fin);};
+/* répétition guidée : le mot, un blanc pour le redire, et ainsi de suite */
+let MREP=null;
+function motStop(){if(!MREP)return;clearTimeout(MREP.to);MREP=null;clearInterval(playWordSeg.iv);try{PLAYER.pause();speechSynthesis.cancel();}catch(e){}}
+function motRepete(s,k,j,fois){
+  const etat=t=>{const p=$('#mEtat'),b=$('#mRep');if(p)p.textContent=t||'Écoute, puis répète à voix haute.';if(b)b.textContent=t?'■ Arrêter':`Répéter ${fois} fois`;};
+  if(MREP){motStop();etat();return;}
+  const R=MREP={n:0,to:0};
+  const tour=()=>{
+    R.n++;etat(`Écoute… (${R.n} sur ${fois})`);const t0=performance.now();
+    motDit(s,k,j,ok=>{
+      if(MREP!==R)return;
+      if(!ok){MREP=null;etat();return;}
+      etat(`À toi, répète ! (${R.n} sur ${fois})`);
+      R.to=setTimeout(()=>{if(MREP!==R)return;if(R.n<fois)tour();else{MREP=null;etat();}},Math.min(4500,1200+1.2*(performance.now()-t0)));
+    });
+  };
+  tour();
+}
+function openWord(s,k,j,t){
+  motStop();if(t)MOT.t=t;MOT.h=0;motRendu(s,k,j);$('#sheetBg').classList.add('open');$('#sheet').scrollTop=0;
+}
+const JOUE='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
+  FLECHE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
+function motRendu(s,k,j){
+  const I=motInfos(s,k,j),T=MOT.t,af=motAfasy(s),lus=S.mots||{},su=!!lus[I.w],W=s.a[k][0].split(' ');
+  const mots=T===2?I.tj.map(x=>x.cls?`<span class="tj-${x.cls}">${x.ar}</span>`:x.ar).join(''):I.w;
+  const syl=nu=>`<div class="chunks">${nu?chunksHTML(I.sy).replace(/<small>.*?<\/small>/g,'').replace(/class="chunk"/g,'class="chunk nu"'):chunksHTML(I.sy)}</div>`;
+  const pli=(id,titre,corps)=>`<details data-p="${id}" ${MOT[id]?'open':''}><summary>${titre}${FLECHE}</summary>${corps}</details>`;
+  $('#sheet').innerHTML=`<div class="fmot">
+  <div class="mhd"><span>${s.name} · verset ${k+1} · mot ${j+1} sur ${I.n}</span><button class="close-x" aria-label="Fermer">×</button></div>
+  <div class="seg">${['1. Écouter','2. Comprendre','3. À toi de lire'].map((x,i)=>`<button data-t="${i+1}" class="${T===i+1?'on':''}" aria-pressed="${T===i+1}">${x}</button>`).join('')}</div>
+  <div class="ar wbig" lang="ar">${mots}</div>
+  ${T===1?`<p id="mEtat" role="status">Écoute, puis répète à voix haute.</p>
+    <button class="btn grand" id="${af?'wRec':'wTts'}">${JOUE}${af?'Écouter Al-Afasy':'Écouter (voix de synthèse)'}</button>
+    <button class="btn soft" id="mRep">Répéter 3 fois</button>
+    ${af?'<button class="txt" id="wTts">Voix de synthèse du téléphone</button><p class="hint">Mot extrait de la récitation : le début peut être légèrement décalé.</p>':SYNTH}`
+  :T===2?`${syl()}${I.dit?`<p class="note">${I.dit}</p>`:''}
+    ${pli('l',`Les ${I.lettres.length} lettres${I.iso?'':' et leurs signes'}`.replace('Les 1 lettres','La lettre'),`<div class="mlet">${I.lettres.map(([a,n,x])=>`<div><span class="ar" lang="ar">${a}</span><span><b>${n}</b><span>${x}</span></span></div>`).join('')}</div>`)}
+    ${I.rules.length?pli('r',`${I.rules.length} règle${I.rules.length>1?'s':''} dans ce mot`,`<div class="tjrules">${I.rules.map(([d,c])=>`<div><span class="tj-${c} tjdot">●</span><b>${TJ[c].n}</b> — ${d}</div>`).join('')}</div>`):''}
+    <p class="hint">Découpage automatique, à vérifier avec un professeur en cas de doute.</p>`
+  :`${MOT.h?syl(1):`<p>${su?'✓ Déjà lu sans aide. Relis-le quand tu veux.':'Lis-le à voix haute, sans aide.'}</p>`}
+    ${MOT.h>1?`<b class="lue">${I.sy.map(x=>x[1]).join('-')}</b>${I.dit?`<p class="note">${I.dit}</p>`:''}`:''}
+    <div class="m2"><button class="btn gold" id="mAide">${['Un indice','Voir la lecture','Cacher'][MOT.h]}</button><button class="btn soft" id="mVer">${JOUE}Vérifier</button></div>
+    ${MOT.h>1?'<p>Cache la lecture, puis relis le mot sans aide.</p>':`<div class="m2"><button class="btn ghost" id="mNon">Pas encore</button><button class="btn" id="mOui">J'ai su le lire</button></div>`}
+    <p class="hint">${s_(W.filter(x=>lus[x]).length,'mot lu')} sans aide sur ${I.n} dans ce verset.${af?'':' Voix de synthèse du téléphone.'}</p>`}
+  <div class="m2 mpied">
+    <button class="btn ghost" id="wPrev" ${k===0&&j===0?'disabled style="opacity:.4"':''}>→ Mot précédent</button>
+    <button class="btn ghost" id="wNext">Mot suivant ←</button>
+  </div></div>`;
+  const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f;},ici=f=>()=>{motStop();f();motRendu(s,k,j);};
+  const suiv=()=>{if(j<I.n-1)openWord(s,k,j+1);else if(k<s.a.length-1)openWord(s,k+1,0);else closeSheet();};
   $('#sheet .close-x').onclick=closeSheet;
-  const r=$('#wRec');if(r)r.onclick=()=>playWordSeg(s,k,j);
-  $('#wTts').onclick=()=>speak(ISOLEES.includes(w)?[...w].map(c=>LETTERS.find(L=>L.c===c).ar).join(' '):w);
-  const n=s.a[k][0].split(' ').length;
-  $('#wPrev').onclick=()=>{if(j>0)openWord(s,k,j-1);else if(k>0)openWord(s,k-1,s.a[k-1][0].split(' ').length-1);};
-  $('#wNext').onclick=()=>{if(j<n-1)openWord(s,k,j+1);else if(k<s.a.length-1)openWord(s,k+1,0);else closeSheet();};
+  $('#sheet').querySelectorAll('[data-t]').forEach(b=>b.onclick=ici(()=>{MOT.t=+b.dataset.t;MOT.h=0;}));
+  $('#sheet').querySelectorAll('details').forEach(d=>d.ontoggle=()=>{MOT[d.dataset.p]=d.open;});
+  on('wRec',()=>{if(MREP)motRepete(s,k,j,3);playWordSeg(s,k,j);});
+  on('wTts',()=>{if(MREP)motRepete(s,k,j,3);speak(motTexte(I.w));});
+  on('mRep',()=>motRepete(s,k,j,3));
+  on('mAide',ici(()=>{MOT.h=(MOT.h+1)%3;}));
+  on('mVer',()=>motDit(s,k,j));
+  on('mNon',ici(()=>{if(su){delete S.mots[I.w];save();}MOT.t=1;MOT.h=0;}));
+  on('mOui',()=>{
+    const fini=()=>W.every(x=>(S.mots||{})[x]),avant=fini();
+    S.mots=S.mots||{};S.mots[I.w]=1;save();
+    if(!avant&&fini())toast(`Verset ${k+1} lu en entier, bravo !`);
+    suiv();
+  });
+  on('wPrev',()=>{if(j>0)openWord(s,k,j-1);else if(k>0)openWord(s,k-1,s.a[k-1][0].split(' ').length-1);});
+  on('wNext',suiv);
 }
 function openTajwidHelp(){
   $('#sheet').innerHTML=`<button class="close-x" aria-label="Fermer">×</button><div class="title" style="margin-bottom:12px">Les couleurs du tajwîd</div>

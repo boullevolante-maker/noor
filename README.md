@@ -7,6 +7,7 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 - Alphabet pas à pas : 7 petits groupes de lettres, avec des exercices ; les 28 lettres restent consultables librement
 - Voyelles, lecture de syllabes et de mots
 - Les 114 sourates : texte arabe, phonétique, traduction française
+- Chaque mot en trois temps : écouter, comprendre (syllabes, lettres, règles), puis lire sans aide
 - Boucles de mémorisation, mode « récite après lui », tajwîd en couleurs
 - Révision du jour : une sourate mémorisée à réciter, au bon moment
 - Quiz, série de jours, sauvegarde de la progression
