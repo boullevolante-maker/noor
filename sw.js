@@ -4,9 +4,9 @@
    - Les empreintes sont écrites par outils/empreintes.py, à relancer après toute modification du site.
    - Récitations (everyayah, quranicaudio) : non interceptées, l'app les garde elle-même. */
 /* empreintes */
-const VERSION = '1077775c';
+const VERSION = '4da5f61d';
 const FICHIERS = {
-  "index.html": "0f4065a578c985eb",
+  "index.html": "84346229753bf4a0",
   "data/mots.js": "ca0622561312e309",
   "data/quran.js": "a7d9ac3f2d9ace38",
   "fonts/amiri.woff2": "c89b5cd2d54bfaa5",
@@ -80,7 +80,9 @@ async function installe() {
   const c = await caches.open(CACHE);
   await Promise.all(Object.entries(FICHIERS).map(async ([f, h]) => { if (!await c.match(f)) await c.put(f, await prends(f, h)); }));
 }
-self.addEventListener('install', e => e.waitUntil(installe().then(() => self.skipWaiting())));
+/* une mise à jour attend que l'app soit ouverte : elle ne lui dispute pas le téléphone */
+const attends = () => self.registration.active ? new Promise(r => setTimeout(r, 1000)) : Promise.resolve();
+self.addEventListener('install', e => e.waitUntil(attends().then(installe).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(K => Promise.all(K.filter(k => k.startsWith('noor-') && k !== CACHE).map(k => caches.delete(k))))
   .then(() => self.clients.claim())));

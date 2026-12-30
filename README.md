@@ -38,6 +38,8 @@ l'empreinte de chaque fichier : c'est ce qui prévient les téléphones qu'une n
 que les fichiers modifiés, puis remplacent tout d'un coup. Si on l'oublie, la nouvelle version arrive quand même, mais
 une ouverture plus tard.
 
+Un appui long sur le « ن », en haut de l'accueil, affiche la durée des dernières ouvertures sur ce téléphone.
+
 ## Sources
 
 - Texte arabe : Tanzil (lecture de Hafs)
