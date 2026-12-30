@@ -311,7 +311,6 @@ details.lset summary{font-weight:600;font-size:14px;cursor:pointer;padding:6px 0
 .resume{display:flex;align-items:center;gap:12px;padding:14px;margin-top:14px;width:100%;text-align:left;border:1px solid var(--gold)}
 .resume .ic{width:42px;height:42px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
 .resume b{display:block}.resume span{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
-.resume.next{border-color:var(--green)}.resume.next small{display:block;font-size:13px;font-weight:700;color:var(--green)}.resume.next .ic{background:var(--green-soft);color:var(--green);font-family:Amiri,serif;font-size:26px;line-height:1.2}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cat{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;padding:11px;text-decoration:none;color:inherit}
 .cat .ci{font-family:Amiri,serif;font-size:25px;line-height:1.2;grid-row:1/3;width:46px;height:46px;border-radius:13px;display:grid;place-items:center}
@@ -349,18 +348,38 @@ body.simple .wrap{padding-bottom:30px}
 .sp-exit{display:block;margin:28px auto 0;border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline;padding:10px}
 .sp-exit-top{margin:0 0 6px auto;text-decoration:none;font-size:15px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
 /* révision du jour */
-.rvc{display:grid;gap:14px;padding:16px;margin-top:14px;border:1.5px solid var(--green)}
+.cont{display:grid;gap:12px;padding:16px;margin-top:14px;border:1.5px solid var(--green)}
+.cont a{display:inline-flex;align-items:center;min-height:44px;margin:-6px 0;font-size:14px;font-weight:600;color:var(--green);text-decoration:none}
+.cont .ar.l4{font-size:28px}
+.cont p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin:6px 0 0;font-size:13px;line-height:1.35;color:var(--muted)}
+.cont .btn{width:100%;min-height:48px}
+.rvc{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;margin-top:12px}
 .rvc.ok{background:var(--green-soft);box-shadow:none}
-.rvc .btn{width:100%;min-height:48px}
+.rvc>div{flex:1;min-width:0}
+.rvc small{display:block;font-size:13px;font-weight:700;color:var(--green)}
+.rvc b{display:block;font-size:17px;line-height:1.35}
+.rvc span{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
+.rvc .btn{flex:none;min-height:44px;padding:8px 16px}
 .rvc.ok .btn{background:var(--card)}
+.rvc>i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}
+.path{display:grid;gap:10px}
+.path .card{display:flex;align-items:center;gap:14px;width:100%;padding:14px;text-align:left}
+.path .ic{flex:none;width:52px;height:52px;border-radius:50%;background:var(--gold-soft);color:var(--gold-ink);display:grid;place-items:center;font-family:Amiri,serif;font-size:26px;line-height:1.2}
+.path .card>span:last-child{flex:1;min-width:0}
+.path b{display:block;font-size:17px;line-height:1.35}
+.path small{display:block;font-size:13px;line-height:1.4;color:var(--muted)}
+.path .bar{display:block}
+.path .now{border:1.5px solid var(--green)}
+.path .now .ic{background:var(--fill);color:#fff}
+.path .fini .ic{background:var(--green-soft);color:var(--green)}
+.path+.hero{margin-top:14px;padding:14px 16px}
+.path+.hero .streak{border-top:0;padding-top:0}
 .rvt{display:flex;align-items:center;gap:12px}
 .rvt>div{flex:1;min-width:0}
 .rvt small{display:block;font-size:13px;font-weight:700;color:var(--green)}
 .rvt b,.rvt h2{display:block;font-size:22px;font-weight:700;line-height:1.35;margin:0}
 .rvt span{font-size:13px;color:var(--muted)}
 .rvt .ar{flex:none;font-size:36px;line-height:1.8;color:var(--ink)}
-.rvt>i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--fill);color:#fff;display:grid;place-items:center}
-.rvc.ok .rvt b{font-size:19px}.rvc.ok .rvt span{font-size:14px}
 .rvh{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:4px}
 .rvh .back{min-height:44px;margin:0;padding-right:12px}.rvh .chip{min-height:44px;padding:8px 16px;font-size:14px}
 .rvl{display:grid;gap:10px;padding-bottom:130px}
@@ -407,6 +426,7 @@ body.hasmini .toast{bottom:150px}
 .week i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.18);font-style:normal;font-size:11.5px;font-weight:700;color:#fff}
 .week i.on{background:#fff;color:#1f6b4f}
 .week i.today{box-shadow:0 0 0 2px #f0c667}
+@media(max-width:374px){.streak{column-gap:6px}.streak .sn{font-size:15px}.streak .fire{font-size:18px}}
 .recap{text-align:left;margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .recap .ri{border:1px solid var(--line);border-radius:12px;padding:4px 12px;min-height:56px;display:flex;gap:12px;align-items:center}
 .recap .rq{font-family:Amiri,serif;font-size:26px;line-height:2.2;direction:rtl;flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -805,7 +825,7 @@ function route(){
   const tab=['alphabet','lecture','sourates','quiz'].includes(h)?h:'accueil';
   document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
   closeSheet(); /* la boucle continue pendant qu'on navigue (mini-lecteur en bas) */
-  ({accueil:h==='revision'?Revision:Home,alphabet:Alphabet,lecture:Lecture,sourates:Surahs,quiz:Quiz})[tab]();
+  ({accueil:h==='revision'?Revision:h==='parcours'?Parcours:Home,alphabet:Alphabet,lecture:Lecture,sourates:Surahs,quiz:Quiz})[tab]();
   window.scrollTo(0,0);
   if(typeof updMini==='function')updMini();
 }
@@ -896,15 +916,20 @@ async function downloadQuran(){
 
 /* ---------- HOME ---------- */
 let HOMEDAY=0; // jour affiché sur l'accueil
+const COCHE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const lettresConnues=()=>LETTERS.filter((_,i)=>S.known[i]).length;
 function Home(){
   HOMEDAY=dayNo();
-  const k=Object.keys(S.known).filter(x=>!String(x).startsWith('r:')).length, m=Object.keys(S.mem).length,
-    L=!LOOP.on&&S.loop&&Date.now()-S.loop.at<24*3600e3&&SURAHS[S.loop.si0]?S.loop:null,last=S.last&&SURAHS.find(x=>x.n===S.last.n);
+  const k=lettresConnues(),m=Object.keys(S.mem).length,[a,b]=apNow();
   view.innerHTML=`
   <div class="card hero"><div class="bism ar">${BISM}</div>${streakHTML()}</div>
-  ${revisionHTML()||nextStepHTML(k)}
-  ${L?(()=>{const x=SURAHS.find(y=>y.n===L.n)||SURAHS[L.si0];return `<button class="card resume loopres" id="resumeLoop"><div class="ic">🔁</div><div><b>Reprendre ta boucle : ${x.name}</b><span>Verset ${L.k+1} · répétition ${L.rep+1}${L.reps?'/'+L.reps:' (∞)'}</span></div></button>`;})()
-    :last?`<button class="card resume" id="resume"><div class="ic">▶</div><div><b>Reprendre : ${last.name}</b><span>Verset ${S.last.k+1} sur ${last.a.length}</span></div></button>`:''}
+  <section class="card cont" aria-label="${a.debut?'Commence':'Continue'} ton apprentissage">
+    <div class="rvt"><div><small>${a.debut?'Commence':'Continue'} ton apprentissage</small><b>${a.t}</b><a href="#parcours">Étape ${a.e+1} sur 5 : ${ETAPES[a.e].c}&nbsp;›</a></div><span class="ar ${a.l4?'l4':''}">${a.ar}</span></div>
+    <div>${a.tot?`<div class="bar" style="margin:0"><i style="width:${a.n/a.tot*100}%"></i></div>`:''}<p><span>${a.txt}</span>${a.suite?`<span>${a.suite}</span>`:''}</p></div>
+    <button class="btn" id="${a.id}">${a.neuf||a.debut?'Commencer':a.id==='resumeLoop'?'Reprendre ma boucle':'Reprendre mon apprentissage'}</button>
+  </section>
+  ${revisionHTML()}
+  ${b?`<button class="card resume" id="${b.id}"><div class="ic ${b.e<4?'ar':''}">${b.e<4?b.ar.split(' ')[0]:b.id==='resumeLoop'?'🔁':'▶'}</div><div><b>Reprendre : ${b.t}</b><span>${b.txt}${b.id==='resumeLoop'?', '+b.suite.toLowerCase():''}</span></div></button>`:''}
   <h3>Que veux-tu faire ?</h3>
   <div class="cats">
     <a class="card cat c1" href="#alphabet"><span class="ci ar">أ ب</span><b>Alphabet</b><span>${k}/28 lettres</span></a>
@@ -920,33 +945,102 @@ function Home(){
   const ob=$('#offBtn'),oo=$('#offOut');
   if(ob){offlineStatus().then(st=>{if(st.ok)oo.textContent=`Al-Fâtiha et le Juz' Amma : ${st.ok}/${st.total} sourates déjà là`;});
   ob.onclick=()=>downloadAll(ob,oo);}
-  const rl=$('#resumeLoop');if(rl)rl.onclick=resumeSavedLoop;
+  [a,b].forEach(x=>{if(x)$('#'+x.id).onclick=x.go;});
   $('#goSimple').onclick=simpleOn;
   const rv=$('#rvGo');if(rv)rv.onclick=()=>{RV=rvDue()[0]||null;location.hash='#revision';};
-  const rs=$('#resume');if(rs)rs.onclick=()=>{const i=SURAHS.findIndex(x=>x.n===S.last.n),k=S.last.k;location.hash='#sourates';setTimeout(()=>{openSurah(i);setTimeout(()=>{const el=document.querySelector(`.ayah[data-k="${k}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),1500);}},80);},60);};
-  const nx=$('#nextGo');if(nx)nx.onclick=()=>{location.hash=nx.dataset.go;};
 }
 /* l'app reste souvent ouverte en arrière-plan : si on la retrouve un autre jour, l'accueil se met à jour */
 ['visibilitychange','pageshow'].forEach(ev=>(ev==='pageshow'?window:document).addEventListener(ev,()=>{
   if(document.visibilityState==='visible'&&HOMEDAY&&HOMEDAY!==dayNo()&&!S.simple&&/^(#accueil)?$/.test(location.hash||''))Home();}));
 
-/* pas encore de sourate mémorisée : une seule prochaine étape, selon la progression.
-   Qui écoute déjà des sourates sans avoir touché à l'alphabet n'est pas débutant : on lui propose de mémoriser. */
-function nextStepHTML(k){
-  const words=LESSONS.reduce((a,L)=>a+(L.words?L.words.length:0),0),read=LESSONS.reduce((a,L)=>a+(L.words?lessonDone(L):0),0),skip=!k&&S.last;
-  const x=k<28&&!skip?['أ','Les 28 lettres',k?`${k} connue${k>1?'s':''} sur 28`:'On commence par là','#alphabet']
-    :read<words&&!skip?['بَ','Lire des petits mots',read?`${read} lu${read>1?'s':''} sur ${words}`:'Syllabes, puis mots du Coran','#lecture']
-    :['۞','Mémoriser une sourate','Marque-la quand tu la sais par cœur','#sourates'];
-  return `<button class="card resume next" id="nextGo" data-go="${x[3]}"><div class="ic">${x[0]}</div><div><small>Prochaine étape</small><b>${x[1]}</b><span>${x[2]}</span></div></button>`;
+/* ---------- PARCOURS ----------
+   Cinq étapes, faites avec ce que l'app contient déjà. La progression vient de S.known et de S.mem.
+   Dernière place : S.ap={l:lettre, at} ou {id:leçon, w:mot, at} pour apprendre à lire, S.last={n,k,at} pour les sourates.
+   S.syl=1 : page des syllabes déjà ouverte (elle n'a pas de mots à marquer). */
+const GROUPES=[[0,1,2,3],[4,5,6],[7,8,9,10],[11,12,13,14],[15,16,17,18],[19,20,21,22],[23,24,25,26,27]]; // lettres qui se ressemblent
+const ETAPES=[
+ {t:"L'alphabet",c:"l'alphabet",g:'ا',d:'Les 28 lettres'},
+ {t:'Les voyelles',c:'les voyelles',g:'بَ',d:'Courtes, syllabes, puis longues',L:['syl','fatha','mix','madd']},
+ {t:'Les signes',c:'les signes',g:'ـّ',d:'Soukoun, chadda, tanwîn',L:['soukoun','chadda','tanwin']},
+ {t:'Lire le Coran',c:'lire le Coran',g:'آ',d:'Les mots de tes sourates',L:['coran']},
+ {t:'Mémoriser',c:'mémoriser',g:'۞',d:'Une sourate à la fois'}];
+const s_=(n,mot)=>`${n} ${mot.split(' ').map(x=>n>1?x+'s':x).join(' ')}`; // 2 lettres connues
+/* change d'onglet, puis ouvre l'écran voulu */
+function ouvrir(h,f){
+  if(location.hash===h){route();f();return;}
+  const on=()=>{window.removeEventListener('hashchange',on);f();};
+  window.addEventListener('hashchange',on);location.hash=h;
 }
-function streakHTML(){
+const ouvreLecon=(li,wi)=>ouvrir('#lecture',()=>LESSONS[li].syl?Syllables():openLesson(li,wi||0));
+const motDe=L=>{const a=S.ap||{},x=L.words&&L.words[a.w];return a.id===L.id&&x&&!S.known[readKey(x.w)]?a.w:Math.max(0,(L.words||[]).findIndex(y=>!S.known[readKey(y.w)]));};
+const leconFinie=L=>L.syl?!!S.syl||LESSONS.some(lessonDone):lessonDone(L)===L.words.length;
+/* apprendre à lire : la dernière place ouverte, ou la suite si elle est finie (null quand tout est su) */
+function apLire(){
+  const a=S.ap||{},reste=g=>GROUPES[g].filter(i=>!S.known[i]),k=lettresConnues(),G=GROUPES.map((_,g)=>g),Li=LESSONS.map((_,i)=>i);
+  const g0=GROUPES.findIndex(x=>x.includes(a.l)),l0=LESSONS.findIndex(L=>L.id===a.id);
+  const suiv=(T,x,ok)=>T.slice(Math.max(x,0)).concat(T.slice(0,Math.max(x,0))).find(ok);
+  const g=suiv(G,g0,x=>reste(x).length),li=suiv(Li,l0,x=>!leconFinie(LESSONS[x]));
+  if(g!==undefined&&(l0<0||li===undefined)){
+    const L=reste(g),i=L.includes(a.l)?a.l:L[0],nom=x=>LETTERS[x].n.replace(/ \(.*/,''),x=suiv(G,g+1,y=>y!==g&&reste(y).length);
+    return {e:0,id:'contGo',debut:!k&&!S.ap,t:L.map(nom).join(', '),ar:L.map(y=>LETTERS[y].c).join(' '),l4:L.length>3,n:k,tot:28,txt:`${s_(k,'lettre connue')} sur 28`,
+      suite:'Ensuite : '+(x===undefined?'les voyelles':reste(x).slice(0,2).map(nom).join(', ')+(reste(x).length>2?'…':'')),
+      go:()=>{playLetter(LETTERS[i].c,LETTERS[i].ar);alphaTab='lettres';ouvrir('#alphabet',()=>openLetter(i));}};
+  }
+  if(li===undefined)return null;
+  const L=LESSONS[li],e=ETAPES.findIndex(E=>E.L&&E.L.includes(L.id)),d=lessonDone(L),wi=motDe(L),x=suiv(Li,li+1,y=>y!==li&&!leconFinie(LESSONS[y]));
+  return {e,id:'contGo',t:L.t,ar:L.syl?'بَ بِ بُ':L.words[wi].w,n:d,tot:L.syl?0:L.words.length,txt:L.syl?'Lettre + voyelle':`${s_(d,'mot lu')} sur ${L.words.length}`,
+    suite:x===undefined?'':'Ensuite : '+LESSONS[x].t[0].toLowerCase()+LESSONS[x].t.slice(1),go:()=>ouvreLecon(li,wi)};
+}
+/* les sourates : boucle interrompue, dernière écoute, sinon la prochaine à mémoriser */
+function apSour(){
+  const m=Object.keys(S.mem).length,L=!LOOP.on&&S.loop&&Date.now()-S.loop.at<24*3600e3&&SURAHS[S.loop.si0]?S.loop:null;
+  if(L){const x=SURAHS.find(y=>y.n===L.n)||SURAHS[L.si0];
+    return {e:4,id:'resumeLoop',at:L.at,t:x.name,ar:x.ar,n:L.k+1,tot:x.a.length,txt:`Boucle : verset ${L.k+1}`,suite:`Répétition ${L.rep+1}${L.reps?' sur '+L.reps:' (∞)'}`,go:resumeSavedLoop};}
+  const suite=m?s_(m,'sourate mémorisée'):'',s=S.last&&SURAHS.find(x=>x.n===S.last.n);
+  const fin=s&&S.last.k>=s.a.length-1,p=[1,...Array(113).keys()].map((x,i)=>i?115-i:1).map(n=>SURAHS.find(x=>x.n===n)).find(x=>x&&!S.mem[x.n]);
+  if(s&&!(fin&&S.mem[s.n]&&p))
+    return {e:4,id:'resume',at:S.last.at||0,t:s.name,ar:s.ar,n:S.last.k+1,tot:s.a.length,txt:fin?'Écoutée jusqu\'au bout':`Verset ${S.last.k+1} sur ${s.a.length}`,suite,go:()=>ouvreVerset(s,fin?0:S.last.k)};
+  const q=p||SURAHS[0]; // de la plus courte à la plus longue, comme le conseille la page Sourates
+  return {e:4,id:'contGo',neuf:1,at:s?S.last.at||0:0,t:q.name,ar:q.ar,n:0,tot:0,txt:`${q.a.length} versets${p?' à mémoriser':''}`,suite,go:()=>ouvreVerset(q,0)};
+}
+function ouvreVerset(s,k){
+  ouvrir('#sourates',()=>{openSurah(SURAHS.indexOf(s));if(k)setTimeout(()=>{const el=document.querySelector(`.ayah[data-k="${k}"]`);if(!el)return;
+    const long=el.offsetHeight>innerHeight*.7; // verset plus haut que l'écran : on montre son début
+    el.scrollIntoView({block:long?'start':'center'});if(long)window.scrollBy(0,-60);
+    el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),1500);},80);});
+}
+/* [ce qu'on reprend, l'autre chose déjà commencée] : la plus récente d'abord.
+   Qui écoute déjà des sourates sans avoir touché à l'alphabet n'est pas débutant. */
+function apNow(){
+  const l=apLire(),s=apSour(),lu=!!S.ap||Object.keys(S.known).length>0,so=!s.neuf||Object.keys(S.mem).length>0;
+  return l&&(!so||(lu&&((S.ap||{}).at||0)>=s.at))?[l,s.neuf?null:s]:[s,l&&lu?l:null];
+}
+function Parcours(){
+  const now=apNow()[0].e,m=Object.keys(S.mem).length;
+  view.innerHTML=`<button class="back" id="paBk">← Accueil</button><h2>Ton parcours</h2>
+  <p class="sub">De la première lettre aux sourates. Tu peux ouvrir chaque étape quand tu veux.</p>
+  <div class="path">${ETAPES.map((E,i)=>{
+    const W=E.L?E.L.map(id=>LESSONS.find(x=>x.id===id)).filter(x=>x.words):[],n=i?W.reduce((a,x)=>a+lessonDone(x),0):lettresConnues(),tot=i?W.reduce((a,x)=>a+x.words.length,0):28,fini=tot>0&&n===tot;
+    const txt=i===4?(m?s_(m,'sourate mémorisée'):E.d):n?`${i?s_(n,'mot lu'):s_(n,'lettre connue')} sur ${tot}`:E.d;
+    return `<button class="card ${i===now?'now':''} ${fini?'fini':''}" data-e="${i}" ${i===now?'aria-current="step"':''}><span class="ic">${fini?COCHE:E.g}</span><span><b>${i+1}. ${E.t}</b><small>${txt}</small>${n&&tot&&!fini?`<span class="bar"><i style="width:${n/tot*100}%"></i></span>`:''}</span></button>`;}).join('')}</div>
+  <div class="card hero">${streakHTML(1)}</div>`;
+  $('#paBk').onclick=()=>{location.hash='#accueil';};
+  view.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{
+    const E=ETAPES[+b.dataset.e];
+    if(!E.L){if(E===ETAPES[0])alphaTab='lettres';location.hash=E===ETAPES[0]?'#alphabet':'#sourates';return;}
+    const T=E.L.map(id=>LESSONS.findIndex(x=>x.id===id)),li=T.find(x=>!leconFinie(LESSONS[x]));
+    ouvreLecon(li===undefined?T[0]:li,li===undefined?0:motDe(LESSONS[li]));
+  });
+}
+/* une ligne sur l'accueil ; avec les 7 derniers jours sur la page « Ton parcours » */
+function streakHTML(sem){
   const cur=streakNow(),st=S.st||{best:0,tot:0,h:[]},d=dayNo(),h=new Set(st.h||[]);
   const J=['D','L','M','M','J','V','S'];
   const dots=[...Array(7)].map((_,i)=>{const x=d-6+i,wd=new Date(Date.now()-(6-i)*864e5).getDay();return `<i class="${h.has(x)?'on':''} ${x===d?'today':''}" title="${x===d?'Aujourd\'hui':''}">${J[wd]}</i>`;}).join('');
   const doneToday=h.has(d);
   const lbl=cur>1?`${cur} jours de suite`:cur?'1 jour de suite':st.tot?'Reprends ta série':'Bienvenue !';
   const sub=doneToday?(st.best>1?`✓ Fait · record ${st.best} jours`:'✓ Fait, à demain !'):cur?'Pas encore aujourd\'hui':st.tot?'Un quiz suffit':'Quelques minutes par jour';
-  return `<div class="streak"><span class="fire">${cur?'🔥':'🌱'}</span><b class="sn">${lbl}</b><span class="sl">${sub}</span><div class="week" aria-label="7 derniers jours">${dots}</div></div>`;
+  return `<div class="streak"><span class="fire">${cur?'🔥':'🌱'}</span><b class="sn">${lbl}</b><span class="sl">${sub}</span>${sem?`<div class="week" aria-label="7 derniers jours">${dots}</div>`:''}</div>`;
 }
 
 /* ---------- RÉVISION DU JOUR ----------
@@ -957,7 +1051,7 @@ let RV=null; // sourate choisie sur l'accueil
 const RVSTEP=[1,3,7,14,30,60];
 const rvOf=s=>(S.rv||{})[s.n];
 const rvIn=n=>n<=1?'demain':`dans ${n} jours`;
-const rvAgo=n=>n<=0?'récitée aujourd\'hui':n===1?'récitée hier':`récitée il y a ${n} jours`;
+const rvAgo=n=>n<=0?'Récitée aujourd\'hui':n===1?'Récitée hier':`Récitée il y a ${n} jours`;
 function rvSet(n,gap){const t=dayNo();S.rv=S.rv||{};S.rv[n]={l:t,i:gap,d:t+gap};}
 /* « Facile » : l'écart suivant, en comptant les jours vraiment passés */
 function rvEasy(s){const r=rvOf(s);if(!r)return 7;const g=Math.max(r.i,dayNo()-r.l);return RVSTEP.find(x=>x>g)||60;}
@@ -969,19 +1063,20 @@ function rvDue(){
 function revisionHTML(){
   const mem=SURAHS.filter(s=>S.mem[s.n]);if(!mem.length)return '';
   const t=dayNo(),due=rvDue(),s=due[0],done=S.rvd&&S.rvd.d===t?mem.find(x=>x.n===S.rvd.n&&rvOf(x)):null;
-  if(s&&!done)return `<section class="card rvc" aria-label="Révision du jour"><div class="rvt"><div><small>Révision du jour</small><b>${s.name}</b><span>${s.a.length} versets · ${rvOf(s)?rvAgo(t-rvOf(s).l):'première révision'}</span></div><span class="ar">${s.ar}</span></div>
-    <button class="btn" id="rvGo">Réciter de mémoire</button></section>`;
+  if(s&&!done)return `<section class="card rvc" aria-label="Révision du jour"><div><small>Révision du jour</small><b>${s.name}</b><span>${s.a.length} versets, ${duree(s.n)}${due.length>1?`<br>${due.length>2?`Et ${due.length-1} autres`:'Et une autre'} à réviser`:''}</span></div>
+    <button class="btn soft" id="rvGo">Réviser</button></section>`;
   const nx=done||mem.reduce((a,b)=>rvOf(b).d<rvOf(a).d?b:a),when=rvIn(rvOf(nx).d-t);
-  return `<section class="card rvc ok" aria-label="Révision du jour"><div class="rvt"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
-    <div><b>${done?'Révision faite':'Révisions à jour'}</b><span>${done?`${nx.name} revient ${when}.`:`Prochaine : ${nx.name}, ${when}.`}</span></div></div>
-    ${s?`<button class="btn ghost" id="rvGo">Encore une : ${s.name}</button>`:''}</section>`;
+  return `<section class="card rvc ok" aria-label="Révision du jour"><i>${COCHE}</i><div><b>${done?'Révision faite':'Révisions à jour'}</b><span>${done?`${nx.name} revient ${when}.`:`Prochaine : ${nx.name}, ${when}.`}</span></div>
+    ${s?`<button class="btn ghost" id="rvGo" aria-label="Encore une : ${s.name}">Encore une</button>`:''}</section>`;
 }
+/* durée estimée : celle de la récitation */
+const duree=n=>{const m=Math.max(1,Math.round(vtotal(n)/60));return m<90?`environ ${m} min`:`environ ${Math.round(m/60)} h`;};
 function Revision(){
   const s=RV&&S.mem[RV.n]?RV:rvDue()[0];
   if(!s){history.replaceState(null,'','#accueil');Home();return;} // rien à réviser (retour arrière, page rouverte)
   RV=s;const ez=rvEasy(s);
   view.innerHTML=`<div class="rvh"><button class="back" id="rvBk">← Accueil</button><button class="chip" id="rvPlay"></button></div>
-  <div class="rvt"><div><small>Révision du jour</small><h2>${s.name}</h2></div><span class="ar">${s.ar}</span></div>
+  <div class="rvt"><div><small>Révision du jour</small><h2>${s.name}</h2><span>${rvOf(s)?rvAgo(dayNo()-rvOf(s).l):'Première révision'}</span></div><span class="ar">${s.ar}</span></div>
   <p class="sub" style="margin:2px 0 10px">Récite, puis touche un verset pour vérifier.</p>
   <div class="rvl">${s.a.map((v,k)=>{const w=v[0].split(' '),n=w.length-1,h=j=>`<span class="rvw${j?' h':''}">${w[j]}</span>`;
     return `<button class="card rvv" style="font-size:${S.fs||31}px" aria-expanded="false" aria-label="Verset ${k+1}, vérifier">${w.slice(0,n).map((_,j)=>h(j)).join('')}<span class="rvn">${h(n)}<i>${arNum(k+1)}</i></span></button>`;}).join('')}</div>
@@ -1031,7 +1126,7 @@ function Alphabet(){
   }
 }
 function openLetter(i){
-  const L=LETTERS[i], f=forms(L);save();
+  const L=LETTERS[i], f=forms(L);S.ap={l:i,at:Date.now()};save();
   $('#sheet').innerHTML=`<button class="close-x" aria-label="Fermer">×</button>
   <p class="big" id="bigL" role="button" aria-label="Écouter">${L.c}</p>
   <div class="title">${L.n} <span class="ar">${L.ar}</span></div>
@@ -1537,7 +1632,7 @@ function markCut(){
 }
 const AUDRATE={0.5:0.75,0.75:0.9,0.9:1};
 let lastSaveK=null;
-function rememberPos(s,k){if(!s)return;const key=s.n+':'+k;if(key===lastSaveK)return;lastSaveK=key;S.last={n:s.n,k};save();}
+function rememberPos(s,k){if(!s)return;const key=s.n+':'+k;if(key===lastSaveK)return;lastSaveK=key;S.last={n:s.n,k,at:Date.now()};save();}
 function stopLoop(){
   const used=!!PL||(LOOP.on&&!BL); // le lecteur servait à la boucle : on le remet au début
   stopPart();PLAYER.loop=false;
@@ -2490,6 +2585,13 @@ const LESSONS=[
   W('عَلِمَ',[['عَ','ʿa'],['لِ','li'],['مَ','ma']],'il a su'),
   W('كُتِبَ',[['كُ','kou'],['تِ','ti'],['بَ','ba']],'il a été écrit'),
   W('خُلِقَ',[['خُ','khou'],['لِ','li'],['قَ','qa']],'il a été créé')]},
+ {id:'madd',t:'Les voyelles longues',d:'Allonger le son : â, î, oû',tip:"Fatha + alif (ـَا) = « â » long. Kasra + yâ (ـِي) = « î » long. Damma + wâw (ـُو) = « oû » long. On tient le son deux fois plus longtemps.",words:[
+  W('قَالَ',[['قَا','qâ'],['لَ','la']],'il a dit'),
+  W('كَانَ',[['كَا','kâ'],['نَ','na']],'il était'),
+  W('يَقُولُ',[['يَ','ya'],['قُو','qoû'],['لُ','lou']],'il dit'),
+  W('فِيهَا',[['فِي','fî'],['هَا','hâ']],'dedans'),
+  W('قُولُوا',[['قُو','qoû'],['لُوا','loû']],'dites !',null,"L'alif à la fin ne se prononce pas."),
+  W('نَادَى',[['نَا','nâ'],['دَى','dâ']],'il a appelé',null,"Le ى en fin de mot (sans points) se lit « â ».")]},
  {id:'soukoun',t:'Le soukoun',d:'La lettre sans voyelle',tip:"Le soukoun (petit rond ـْ) veut dire : pas de voyelle. La lettre se colle à la syllabe d'avant : مِنْ = « min ».",words:[
   W('مِنْ',[['مِنْ','min']],'de'),
   W('قُلْ',[['قُلْ','qoul']],'dis !'),
@@ -2498,13 +2600,6 @@ const LESSONS=[
   W('بَعْدَ',[['بَعْ','baʿ'],['دَ','da']],'après'),
   W('يَعْلَمُ',[['يَعْ','yaʿ'],['لَ','la'],['مُ','mou']],'il sait'),
   W('نَعْبُدُ',[['نَعْ','naʿ'],['بُ','bou'],['دُ','dou']],'nous adorons')]},
- {id:'madd',t:'Les voyelles longues',d:'Allonger le son : â, î, oû',tip:"Fatha + alif (ـَا) = « â » long. Kasra + yâ (ـِي) = « î » long. Damma + wâw (ـُو) = « oû » long. On tient le son deux fois plus longtemps.",words:[
-  W('قَالَ',[['قَا','qâ'],['لَ','la']],'il a dit'),
-  W('كَانَ',[['كَا','kâ'],['نَ','na']],'il était'),
-  W('يَقُولُ',[['يَ','ya'],['قُو','qoû'],['لُ','lou']],'il dit'),
-  W('فِيهَا',[['فِي','fî'],['هَا','hâ']],'dedans'),
-  W('قُولُوا',[['قُو','qoû'],['لُوا','loû']],'dites !',null,"L'alif à la fin ne se prononce pas."),
-  W('نَادَى',[['نَا','nâ'],['دَى','dâ']],'il a appelé',null,"Le ى en fin de mot (sans points) se lit « â ».")]},
  {id:'chadda',t:'La chadda',d:'La lettre doublée',tip:"La chadda (ـّ, comme un petit « w ») double la lettre : on la prononce deux fois, en appuyant. رَبِّ = « rab-bi ».",words:[
   W('رَبِّ',[['رَ','ra'],['بِّ','bbi']],'Seigneur (de)','rab-bi'),
   W('إِنَّ',[['إِ','i'],['نَّ','nna']],'certes','in-na'),
@@ -2551,6 +2646,7 @@ function Lecture(){
 }
 let SYL_L='ب';
 function Syllables(){
+  S.ap={id:'syl',at:Date.now()};S.syl=1;save();
   const c=SYL_L,t=CONS[c];
   const items=[[c+'َ',t+'a','fatha'],[c+'ِ',t+'i','kasra'],[c+'ُ',t+'ou','damma'],[c+'ْ',t,'soukoun'],[c+'َا',t+'â','a long'],[c+'ِي',t+'î','i long'],[c+'ُو',t+'oû','ou long']];
   view.innerHTML=`<button class="back" id="bk">← Leçons</button><h2>Les syllabes</h2>
@@ -2564,7 +2660,7 @@ function Syllables(){
   $('#sylAll').onclick=()=>speak(items.map(x=>x[0]).join(' ، '));
 }
 function openLesson(li,wi,showCut,showRead){
-  const L=LESSONS[li],x=L.words[wi],k=readKey(x.w);
+  const L=LESSONS[li],x=L.words[wi],k=readKey(x.w);S.ap={id:L.id,w:wi,at:Date.now()};save();
   view.innerHTML=`<button class="back" id="bk">← Leçons</button>
   <h2>${L.t}</h2>
   <div class="tip">${L.tip}</div>
