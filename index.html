@@ -467,6 +467,10 @@ body.simple .wrap{padding-bottom:30px}
 /* révision du jour */
 .cont{display:grid;gap:12px;padding:16px;margin-top:14px;border:1.5px solid var(--green)}
 .cont a{display:inline-flex;align-items:center;min-height:44px;margin:-6px 0;font-size:14px;font-weight:600;color:var(--green);text-decoration:none}
+.ctop{display:flex;align-items:center;justify-content:space-between;margin:-16px 0 -22px}
+.ctop small{font-size:13px;font-weight:700;color:var(--green)}
+.ctop .xx{position:relative;z-index:1;margin-right:-12px}
+.cont .rvt .ar{margin-top:8px}
 .cont .ar.l4{font-size:28px}
 .rvt .gt{display:block;font-size:13px;color:var(--muted)}
 .cont p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin:6px 0 0;font-size:13px;line-height:1.35;color:var(--muted)}
@@ -1082,11 +1086,11 @@ async function downloadQuran(){
 
 /* ---------- HOME ---------- */
 let HOMEDAY=0; // jour affiché sur l'accueil
-/* rappels fermés sur l'accueil : cachés jusqu'à la prochaine ouverture de l'app, ou jusqu'au lendemain */
+/* rappels et carte « Continue » fermés sur l'accueil : cachés jusqu'à la prochaine ouverture de l'app, ou jusqu'au lendemain */
 const RAPPEL={};
 const rappelFerme=k=>{let v=RAPPEL[k];try{v=sessionStorage.getItem('noor-'+k)||v;}catch(e){}return +v===dayNo();};
-function fermerRappel(k){RAPPEL[k]=dayNo();try{sessionStorage.setItem('noor-'+k,RAPPEL[k]);}catch(e){}Home();toast('Rappel fermé jusqu\'à la prochaine ouverture');}
-const croix=k=>`<button class="xx" data-x="${k}" aria-label="Fermer ce rappel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
+function fermerRappel(k){RAPPEL[k]=dayNo();try{sessionStorage.setItem('noor-'+k,RAPPEL[k]);}catch(e){}Home();toast((k==='continue'?'Carte fermée':'Rappel fermé')+' jusqu\'à la prochaine ouverture');}
+const croix=k=>`<button class="xx" data-x="${k}" aria-label="Fermer ${k==='continue'?'cette carte':'ce rappel'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
 const COCHE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const lettresConnues=()=>LETTERS.filter((_,i)=>S.known[i]).length;
 function Home(){
@@ -1094,11 +1098,12 @@ function Home(){
   const k=lettresConnues(),m=Object.keys(S.mem).length,[a,b0]=apNow(),b=rappelFerme('suite')?null:b0;
   view.innerHTML=`
   <div class="card hero"><div class="bism ar">${BISM}</div>${streakHTML()}</div>
-  <section class="card cont" aria-label="${a.debut?'Commence':'Continue'} ton apprentissage">
-    <div class="rvt"><div><small>${a.debut?'Commence':'Continue'} ton apprentissage</small><b>${a.t}</b><a href="#parcours">Étape ${a.e+1} sur 5 : ${ETAPES[a.e].c}&nbsp;›</a></div><span class="ar ${a.l4?'l4':''}">${a.ar}</span></div>
+  ${rappelFerme('continue')?'':`<section class="card cont" aria-label="${a.debut?'Commence':'Continue'} ton apprentissage">
+    <div class="ctop"><small>${a.debut?'Commence':'Continue'} ton apprentissage</small>${croix('continue')}</div>
+    <div class="rvt"><div><b>${a.t}</b><a href="#parcours">Étape ${a.e+1} sur 5 : ${ETAPES[a.e].c}&nbsp;›</a></div><span class="ar ${a.l4?'l4':''}">${a.ar}</span></div>
     <div>${a.tot?`<div class="bar" style="margin:0"><i style="width:${a.n/a.tot*100}%"></i></div>`:''}<p><span>${a.txt}</span>${a.suite?`<span>${a.suite}</span>`:''}</p></div>
     <button class="btn" id="${a.id}">${a.neuf||a.debut?'Commencer':a.id==='resumeLoop'?'Reprendre ma boucle':'Reprendre mon apprentissage'}</button>
-  </section>
+  </section>`}
   ${rappelFerme('revision')?'':revisionHTML()}
   ${b?`<div class="card resume"><button class="rgo" id="${b.id}"><div class="ic ${b.e<4?'ar':''}">${b.e<4?b.ar.split(' ')[0]:b.id==='resumeLoop'?'🔁':'▶'}</div><div><b>Reprendre : ${b.t}</b><span>${b.txt}${b.id==='resumeLoop'?', '+b.suite.toLowerCase():''}</span></div></button>${croix('suite')}</div>`:''}
   <h3>Que veux-tu faire ?</h3>
@@ -1116,7 +1121,7 @@ function Home(){
   const ob=$('#offBtn'),oo=$('#offOut');
   if(ob){offlineStatus().then(st=>{if(st.ok)oo.textContent=`Al-Fâtiha et le Juz' Amma : ${st.ok}/${st.total} sourates déjà là`;});
   ob.onclick=()=>downloadAll(ob,oo);}
-  [a,b].forEach(x=>{if(x)$('#'+x.id).onclick=x.go;});
+  [a,b].forEach(x=>{const y=x&&$('#'+x.id);if(y)y.onclick=x.go;});
   view.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>fermerRappel(x.dataset.x));
   $('#goSimple').onclick=simpleOn;
   const rv=$('#rvGo');if(rv)rv.onclick=()=>{RV=rvDue()[0]||null;location.hash='#revision';};
