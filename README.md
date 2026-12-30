@@ -4,7 +4,8 @@ Application web pour apprendre l'alphabet arabe, lire et mémoriser le Coran,
 avec la récitation de **Mishary Rashid Al-Afasy**.
 
 - Parcours en cinq étapes, de la première lettre aux sourates : on reprend là où on s'était arrêté
-- Alphabet, voyelles, lecture de syllabes et de mots
+- Alphabet pas à pas : 7 petits groupes de lettres, avec des exercices ; les 28 lettres restent consultables librement
+- Voyelles, lecture de syllabes et de mots
 - Les 114 sourates : texte arabe, phonétique, traduction française
 - Boucles de mémorisation, mode « récite après lui », tajwîd en couleurs
 - Révision du jour : une sourate mémorisée à réciter, au bon moment
@@ -32,6 +33,6 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 - Récitation : Mishary Rashid Al-Afasy — versets via everyayah.com,
   sourates complètes via quranicaudio.com (minutage quran.com)
 - Minutage des mots : quran-align, Colin Fair (github.com/cpfair/quran-align, CC BY 4.0), adapté
-- Sons des lettres : projet libre KLettres (KDE, GPL)
+- Sons des lettres : projet libre KLettres (KDE, GPL), silences retirés et volume égalisé
 
 Les traductions sont des approximations du sens, pas le Coran lui-même.
