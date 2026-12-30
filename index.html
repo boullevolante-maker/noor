@@ -180,7 +180,8 @@ body.hasmini :is(.exo .btn,.dit){scroll-margin-bottom:calc(158px + env(safe-area
 .ftab .ar{font-size:30px;text-align:center}
 .close-x{float:right;border:0;background:var(--line);width:34px;height:34px;border-radius:50%;font-size:18px}
 .examples{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:rtl;margin-top:8px}
-.examples span{font-family:Amiri,serif;font-size:30px;line-height:2.1;background:var(--bg);border-radius:10px;padding:0 12px}
+.examples button{font-family:Amiri,serif;font-size:30px;line-height:2.1;color:inherit;background:var(--bg);border:1px solid transparent;border-radius:10px;padding:4px 14px 8px}
+.examples .on{background:var(--green-soft);border-color:var(--green)}
 
 /* surahs */
 .slist{display:grid;gap:10px}
@@ -259,6 +260,7 @@ body.hasmini :is(.exo .btn,.dit){scroll-margin-bottom:calc(158px + env(safe-area
 .qmenu b{display:block}.qmenu span{font-size:13px;color:var(--muted)}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:26px}
 .foot a{color:inherit}
+.foot+.foot{margin-top:8px}
 .ayah{position:relative}
 .ayah.playing{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
 .cutbox{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:grid;gap:8px}
@@ -600,34 +602,34 @@ body.hasmini .toast{bottom:150px}
 <script>
 /* ---------- DATA ---------- */
 const LETTERS = [
- {c:'ا',n:'Alif',ar:'أَلِف',s:'â',p:"Porte la voyelle longue « â » (comme dans « âne »). Ne s'attache jamais à la lettre qui suit.",nc:1,ex:['أَب','بَاب']},
- {c:'ب',n:'Bâ',ar:'بَاء',s:'b',p:"« b » comme dans « bateau ». Un point en dessous.",ex:['بَيْت','كِتَاب']},
- {c:'ت',n:'Tâ',ar:'تَاء',s:'t',p:"« t » comme dans « table ». Deux points au-dessus.",ex:['تَمْر','بِنْت']},
- {c:'ث',n:'Thâ',ar:'ثَاء',s:'th',p:"« th » de l'anglais « think » : langue entre les dents, sans voix. Trois points au-dessus.",ex:['ثَوْب','ثَلَاثَة']},
- {c:'ج',n:'Jîm',ar:'جِيم',s:'dj',p:"« dj » comme dans « djinn ».",ex:['جَبَل','جَنَّة']},
- {c:'ح',n:'Hâ (ḥ)',ar:'حَاء',s:'ḥ',p:"« h » soufflé et profond, gorge resserrée — comme pour embuer une vitre, en plus fort.",ex:['حَمْد','رَحِيم']},
- {c:'خ',n:'Khâ',ar:'خَاء',s:'kh',p:"« kh » raclé, comme la « jota » espagnole. Un point au-dessus.",ex:['خُبْز','خَيْر']},
- {c:'د',n:'Dâl',ar:'دَال',s:'d',p:"« d » comme dans « dos ». Ne s'attache pas à la lettre suivante.",nc:1,ex:['دِين','وَلَد']},
- {c:'ذ',n:'Dhâl',ar:'ذَال',s:'dh',p:"« th » de l'anglais « this » : langue entre les dents, avec voix. Ne s'attache pas à la suivante.",nc:1,ex:['ذَهَب','هَٰذَا']},
- {c:'ر',n:'Râ',ar:'رَاء',s:'r',p:"« r » roulé, comme en espagnol. Ne s'attache pas à la suivante.",nc:1,ex:['رَبّ','نُور']},
- {c:'ز',n:'Zây',ar:'زَاي',s:'z',p:"« z » comme dans « zèbre ». Ne s'attache pas à la suivante.",nc:1,ex:['زَيْت','مَوْز']},
- {c:'س',n:'Sîn',ar:'سِين',s:'s',p:"« s » comme dans « soleil ».",ex:['سَلَام','شَمْس']},
- {c:'ش',n:'Chîn',ar:'شِين',s:'ch',p:"« ch » comme dans « chat ». Trois points au-dessus.",ex:['شَمْس','عَرْش']},
- {c:'ص',n:'Sâd',ar:'صَاد',s:'ṣ',p:"« s » emphatique : son grave, langue reculée, bouche arrondie.",ex:['صَبْر','صَلَاة']},
- {c:'ض',n:'Dâd',ar:'ضَاد',s:'ḍ',p:"« d » emphatique : les côtés de la langue s'appuient contre les molaires. Lettre propre à l'arabe.",ex:['ضَوْء','أَرْض']},
- {c:'ط',n:'Tâ (ṭ)',ar:'طَاء',s:'ṭ',p:"« t » emphatique : son grave et appuyé.",ex:['طَيْر','صِرَاط']},
- {c:'ظ',n:'Dhâ (ẓ)',ar:'ظَاء',s:'ẓ',p:"« dh » emphatique : comme le Dhâl, mais grave et appuyé.",ex:['ظِلّ','عَظِيم']},
- {c:'ع',n:'ʿAyn',ar:'عَيْن',s:'ʿ',p:"Son guttural venu du milieu de la gorge, sans équivalent en français. Écoute et imite.",ex:['عِلْم','سَمِيع']},
- {c:'غ',n:'Ghayn',ar:'غَيْن',s:'gh',p:"« r » grasseyé, comme le « r » parisien.",ex:['غَيْب','غَفُور']},
- {c:'ف',n:'Fâ',ar:'فَاء',s:'f',p:"« f » comme dans « fleur ». Un point au-dessus.",ex:['فَجْر','كَهْف']},
- {c:'ق',n:'Qâf',ar:'قَاف',s:'q',p:"« k » très profond, prononcé au fond de la gorge. Deux points au-dessus.",ex:['قَلْب','قُرْآن']},
- {c:'ك',n:'Kâf',ar:'كَاف',s:'k',p:"« k » comme dans « kilo ».",ex:['كِتَاب','مَلِك']},
- {c:'ل',n:'Lâm',ar:'لَام',s:'l',p:"« l » comme dans « lune ».",ex:['لَيْل','جَمِيل']},
- {c:'م',n:'Mîm',ar:'مِيم',s:'m',p:"« m » comme dans « maman ».",ex:['مَاء','قَلَم']},
- {c:'ن',n:'Noûn',ar:'نُون',s:'n',p:"« n » comme dans « nuit ». Un point au-dessus.",ex:['نُور','دِين']},
- {c:'ه',n:'Hâ',ar:'هَاء',s:'h',p:"« h » léger et expiré, comme dans l'anglais « hello ».",ex:['هُدًى','وَجْه']},
- {c:'و',n:'Wâw',ar:'وَاو',s:'w / oû',p:"Consonne « w » (comme « oui »), ou voyelle longue « ou ». Ne s'attache pas à la suivante.",nc:1,ex:['وَرْد','نُور']},
- {c:'ي',n:'Yâ',ar:'يَاء',s:'y / î',p:"Consonne « y » (comme « yoyo »), ou voyelle longue « i ». Deux points en dessous.",ex:['يَد','دِين']}
+ {c:'ا',n:'Alif',ar:'أَلِف',s:'â',p:"Porte la voyelle longue « â » (comme dans « âne »). Ne s'attache jamais à la lettre qui suit.",nc:1,ex:['أَحَدٌ','قَالَ']},
+ {c:'ب',n:'Bâ',ar:'بَاء',s:'b',p:"« b » comme dans « bateau ». Un point en dessous.",m:'بَيْت',ex:['بَصِيرًا','كُتُبٌ']},
+ {c:'ت',n:'Tâ',ar:'تَاء',s:'t',p:"« t » comme dans « table ». Deux points au-dessus.",m:'تَمْر',ex:['تُرَابًا','لَسْتَ']},
+ {c:'ث',n:'Thâ',ar:'ثَاء',s:'th',p:"« th » de l'anglais « think » : langue entre les dents, sans voix. Trois points au-dessus.",m:'ثَوْب',ex:['ثَقُلَتْ','أَثَرْنَ']},
+ {c:'ج',n:'Jîm',ar:'جِيم',s:'dj',p:"« dj » comme dans « djinn ».",m:'جَبَل',ex:['جَعَلَ','سِرَاجًا']},
+ {c:'ح',n:'Hâ (ḥ)',ar:'حَاء',s:'ḥ',p:"« h » soufflé et profond, gorge resserrée — comme pour embuer une vitre, en plus fort.",m:'حَمْد',ex:['حَبْلٌ','أَفْلَحَ']},
+ {c:'خ',n:'Khâ',ar:'خَاء',s:'kh',p:"« kh » raclé, comme la « jota » espagnole. Un point au-dessus.",m:'خُبْز',ex:['خَيْرٌ','نَخْلًا']},
+ {c:'د',n:'Dâl',ar:'دَال',s:'d',p:"« d » comme dans « dos ». Ne s'attache pas à la lettre suivante.",nc:1,m:'دِين',ex:['دَافِقٍ','وَالِدٍ']},
+ {c:'ذ',n:'Dhâl',ar:'ذَال',s:'dh',p:"« th » de l'anglais « this » : langue entre les dents, avec voix. Ne s'attache pas à la suivante.",nc:1,m:'ذَهَب',ex:['ذَكَرَ','أَخَذَ']},
+ {c:'ر',n:'Râ',ar:'رَاء',s:'r',p:"« r » roulé, comme en espagnol. Ne s'attache pas à la suivante.",nc:1,m:'رَبّ',ex:['رَسُولٍ','عَشْرٍ']},
+ {c:'ز',n:'Zây',ar:'زَاي',s:'z',p:"« z » comme dans « zèbre ». Ne s'attache pas à la suivante.",nc:1,m:'زَيْت',ex:['زَجْرَةٌ','أَزْوَاجًا']},
+ {c:'س',n:'Sîn',ar:'سِين',s:'s',p:"« s » comme dans « soleil ».",m:'سَلَام',ex:['سَلَامٌ','نَفْسٍ']},
+ {c:'ش',n:'Chîn',ar:'شِين',s:'ch',p:"« ch » comme dans « chat ». Trois points au-dessus.",m:'شَمْس',ex:['شَرَابًا','قُرَيْشٍ']},
+ {c:'ص',n:'Sâd',ar:'صَاد',s:'ṣ',p:"« s » emphatique : son grave, langue reculée, bouche arrondie.",m:'صَبْر',ex:['صُبْحًا','بَصِيرًا']},
+ {c:'ض',n:'Dâd',ar:'ضَاد',s:'ḍ',p:"« d » emphatique : les côtés de la langue s'appuient contre les molaires. Lettre propre à l'arabe.",m:'ضَوْء',ex:['ضَبْحًا','قَضْبًا']},
+ {c:'ط',n:'Tâ (ṭ)',ar:'طَاء',s:'ṭ',p:"« t » emphatique : son grave et appuyé.",m:'طَيْر',ex:['طَيْرًا','مُحِيطٌ']},
+ {c:'ظ',n:'Dhâ (ẓ)',ar:'ظَاء',s:'ẓ',p:"« dh » emphatique : comme le Dhâl, mais grave et appuyé.",m:'ظِلّ',ex:['عَظِيمٍ','حَافِظٌ']},
+ {c:'ع',n:'ʿAyn',ar:'عَيْن',s:'ʿ',p:"Son guttural venu du milieu de la gorge, sans équivalent en français. Écoute et imite.",m:'عِلْم',ex:['عَيْنٌ','رَفَعَ']},
+ {c:'غ',n:'Ghayn',ar:'غَيْن',s:'gh',p:"« r » grasseyé, comme le « r » parisien.",m:'غَيْب',ex:['غَاسِقٍ','لَغْوًا']},
+ {c:'ف',n:'Fâ',ar:'فَاء',s:'f',p:"« f » comme dans « fleur ». Un point au-dessus.",m:'فَجْر',ex:['فَعَلَ','كَيْفَ']},
+ {c:'ق',n:'Qâf',ar:'قَاف',s:'q',p:"« k » très profond, prononcé au fond de la gorge. Deux points au-dessus.",m:'قَلْب',ex:['قُرْآنٌ','خَلَقَ']},
+ {c:'ك',n:'Kâf',ar:'كَاف',s:'k',p:"« k » comme dans « kilo ».",m:'كِتَاب',ex:['كِتَابًا','مَلِكِ']},
+ {c:'ل',n:'Lâm',ar:'لَام',s:'l',p:"« l » comme dans « lune ».",m:'لَيْل',ex:['لِسَانًا','حَبْلٌ']},
+ {c:'م',n:'Mîm',ar:'مِيم',s:'m',p:"« m » comme dans « maman ».",m:'مَاء',ex:['مَلِكِ','كَرِيمٍ']},
+ {c:'ن',n:'Noûn',ar:'نُون',s:'n',p:"« n » comme dans « nuit ». Un point au-dessus.",m:'نُور',ex:['نَبَاتًا','عَيْنٌ']},
+ {c:'ه',n:'Hâ',ar:'هَاء',s:'h',p:"« h » léger et expiré, comme dans l'anglais « hello ».",m:'هُدًى',ex:['هُدًى','فِيهِ']},
+ {c:'و',n:'Wâw',ar:'وَاو',s:'w / oû',p:"Consonne « w » (comme « oui »), ou voyelle longue « ou ». Ne s'attache pas à la suivante.",nc:1,m:'وَرْد',ex:['وَجَدَ','رَسُولٍ']},
+ {c:'ي',n:'Yâ',ar:'يَاء',s:'y / î',p:"Consonne « y » (comme « yoyo »), ou voyelle longue « i ». Deux points en dessous.",m:'يَد',ex:['يَوْمٍ','كَرِيمٍ']}
 ];
 
 const HARAKAT = [
@@ -863,26 +865,33 @@ function playLetter(c,fallback){
   try{if(a===LPLAYER)a.src=LURL(n);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='AbortError')return;speakInstead(fallback||c);});}catch(e){speakInstead(fallback||c);}
 }
 
-/* Voix des syllabes : Mufti Mohammed Ghiyas Mohiuddin, « Al Qaida Al Nooraniya » (Qamar Apps, CC BY-SA 4.0), voir syllabes/LICENCE.md.
-   Un seul fichier : les syllabes l'une après l'autre. Son en-tête donne leurs longueurs, 11 par lettre (rangs de HARAKAT), lettres dans l'ordre de CONS ; 000 : pas d'enregistrement. */
-let SYLF=null;
-const syllabes=()=>SYLF=SYLF||fetch('syllabes/v1.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>{
-  const u=new Uint8Array(b),n=10+(u[6]<<21|u[7]<<14|u[8]<<7|u[9]),t=/SYL1:(\w+)/.exec(new TextDecoder('latin1').decode(u.subarray(0,n)))[1],T={};let p=n;
-  Object.keys(CONS).forEach((c,i)=>{for(let k=0;k<11;k++){const l=parseInt(t.substr((i*11+k)*3,3),36);if(l)T[c+k]=b.slice(p,p+=l);}});
-  if(p!==b.byteLength)throw 0;return T;
-}).catch(e=>{SYLF=null;throw e;});
+/* Voix des syllabes et des mots d'exemple : Mufti Mohammed Ghiyas Mohiuddin, « Al Qaida Al Nooraniya » (Qamar Apps, CC BY-SA 4.0), voir syllabes/LICENCE.md.
+   Un seul fichier par lot : les sons l'un après l'autre, leurs longueurs dans l'en-tête, en base 36. */
+const PAQUETS={};
+const paquet=(nom,lire)=>PAQUETS[nom]=PAQUETS[nom]||fetch(`syllabes/${nom}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>{
+  const u=new Uint8Array(b),n=10+(u[6]<<21|u[7]<<14|u[8]<<7|u[9]),T={};let p=n;
+  lire(new TextDecoder('latin1').decode(u.subarray(0,n))).forEach(([k,l])=>{if(l=parseInt(l,36))T[k]=b.slice(p,p+=l);});
+  if(p===n||p!==b.byteLength)throw 0;return T;
+}).catch(e=>{delete PAQUETS[nom];throw e;});
+/* syllabes : 11 longueurs par lettre (rangs de HARAKAT), lettres dans l'ordre de CONS ; 000 : pas d'enregistrement */
+const syllabes=()=>paquet('v1',t=>{t=/SYL1:(\w+)/.exec(t)[1];return Object.keys(CONS).flatMap((c,i)=>[...Array(11).keys()].map(k=>[c+k,t.substr((i*11+k)*3,3)]));});
+/* mots d'exemple des lettres : leur numéro dans l'enregistrement d'origine */
+const MOTV={'أَحَدٌ':'06004','قَالَ':'09027','بَصِيرًا':'09085','كُتُبٌ':'06041','تُرَابًا':'09054','لَسْتَ':'11009','ثَقُلَتْ':'11078','أَثَرْنَ':'11084','جَعَلَ':'06011','سِرَاجًا':'09057','حَبْلٌ':'11013','أَفْلَحَ':'11058','خَيْرٌ':'09013','نَخْلًا':'11034','دَافِقٍ':'09042','وَالِدٍ':'09048','ذَكَرَ':'06018','أَخَذَ':'06005','رَسُولٍ':'09079','عَشْرٍ':'11023','زَجْرَةٌ':'11105','أَزْوَاجًا':'11124','سَلَامٌ':'09058','نَفْسٍ':'11036','شَرَابًا':'09060','قُرَيْشٍ':'09098','صُبْحًا':'11019','ضَبْحًا':'11020','قَضْبًا':'11029','طَيْرًا':'09022','مُحِيطٌ':'09093','عَظِيمٍ':'09089','حَافِظٌ':'09041','عَيْنٌ':'09025','رَفَعَ':'06019','غَاسِقٍ':'09046','لَغْوًا':'11032','فَعَلَ':'06034','كَيْفَ':'09031','قُرْآنٌ':'11130','خَلَقَ':'06016','كِتَابًا':'09066','مَلِكِ':'09018','لِسَانًا':'09069','كَرِيمٍ':'09091','نَبَاتًا':'09076','هُدًى':'06056','فِيهِ':'09026','وَجَدَ':'06050','يَوْمٍ':'09038'};
+const motsVoix=()=>paquet('mots1',t=>[...t.matchAll(/(\d{5})=(\w+)/g)].map(m=>[m[1],m[2]]));
 /* un soukoun et une chadda ne se disent pas seuls : « ab », « ab-ba » (le qâf est enregistré dans « taq ») */
 const sylDeux=(c,k)=>k===3||k===4?(c==='ق'&&k===3?'ت':'أ')+c:c,sylAr=(c,k)=>vEcrit(k,sylDeux(c,k)),sylLit=(c,k)=>vLit(k,sylDeux(c,k));
-/* c : lettre, k : rang du signe. auto : son lancé sans que l'élève le demande ; sans enregistrement, rien ne le remplace */
-function playSyl(c,k,auto,fin){
+/* auto : son lancé sans que l'élève le demande ; sans enregistrement, rien ne le remplace */
+function joueSon(sons,k,texte,auto,fin){
   tais();moteur();unlockAudio(); // dans le toucher lui-même, l'iPhone l'exige
   const n=playSyl.t,t0=performance.now(),att=auto?0:setTimeout(()=>{if(n===playSyl.t)toast('Chargement de la voix…');},700);
-  syllabes().then(T=>{if(!T[c+k])throw 0;return decodeBuf(T[c+k].slice(0));}).then(b=>{
+  sons().then(T=>{if(!T[k])throw 0;return decodeBuf(T[k].slice(0));}).then(b=>{
     clearTimeout(att);if(n!==playSyl.t||performance.now()-t0>(auto?1500:8000))return;
     joueBuf(b).onended=()=>{if(fin&&n===playSyl.t)fin();};
-  }).catch(()=>{clearTimeout(att);if(n===playSyl.t&&!auto)speakInstead(sylAr(c,k),fin);});
+  }).catch(()=>{clearTimeout(att);if(n===playSyl.t&&!auto)speakInstead(texte,fin);});
 }
-const VOIXSYL='<p class="foot">Voix des syllabes : Mufti Mohammed Ghiyas Mohiuddin, extraits découpés de « Al Qaida Al Nooraniya » (Qamar Apps, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>).</p>';
+/* c : lettre, k : rang du signe */
+function playSyl(c,k,auto,fin){joueSon(syllabes,c+k,sylAr(c,k),auto,fin);}
+const VOIXSYL='<p class="foot">Voix des syllabes et des mots d\'exemple : Mufti Mohammed Ghiyas Mohiuddin, extraits découpés de « Al Qaida Al Nooraniya » (Qamar Apps, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>).</p>';
 
 /* ---------- MODE SIMPLE (personnes âgées / débutants) ----------
    Une liste de grosses cases : on touche une sourate, la récitation démarre
@@ -1306,7 +1315,7 @@ function Alphabet(){
     body.innerHTML=`<section class="card cont" id="pas" aria-label="Apprendre pas à pas"></section><h3>Les 28 lettres</h3>
     <div class="grid">${LETTERS.map((L,i)=>`<button class="tile" data-i="${i}"><span class="g">${L.c}</span><span class="nm">${L.n}</span></button>`).join('')}</div>
     <div class="tip">Elles se lisent de droite à gauche. Touche une lettre pour voir ses formes, sa prononciation et des exemples. Marque-la comme « connue » quand tu la maîtrises.</div>
-    <p class="foot">Voix des lettres : Rafik, enregistrements du logiciel libre KLettres (KDE, licence GPL).<br>Minutage des mots : quran-align, Colin Fair (CC BY 4.0), adapté.</p>`;
+    <p class="foot">Voix des lettres : Rafik, enregistrements du logiciel libre KLettres (KDE, licence GPL).<br>Minutage des mots : quran-align, Colin Fair (CC BY 4.0), adapté.</p>${VOIXSYL}`;
     body.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const i=+t.dataset.i;playLetter(LETTERS[i].c,LETTERS[i].ar);openLetter(i);});
     GSEL=undefined;refreshTiles();
   }else if(alphaTab==='formes'){
@@ -1336,8 +1345,8 @@ function openLetter(i){
     <div><span class="g">${f.fin}</span><small>fin</small></div>
   </div>
   <div class="tip">${L.p}</div>
-  <div style="font-size:13px;color:var(--muted);text-align:center">Exemples (touche pour écouter, voix de synthèse)</div>
-  <div class="examples">${L.ex.map(e=>`<span data-say="${e}">${e}</span>`).join('')}</div>
+  <div style="font-size:13px;color:var(--muted);text-align:center">Exemples du Coran (touche pour écouter)</div>
+  <div class="examples">${L.ex.map(e=>`<button lang="ar" data-mot="${e}">${e}</button>`).join('')}</div>
   <div class="row" style="margin-top:18px">
     <button class="btn soft grow" id="sayL">🔊 Écouter</button>
     <button class="btn ${S.known[i]?'gold':''} grow" id="knowL">${S.known[i]?'✓ Connue':'Je la connais'}</button>
@@ -1348,8 +1357,9 @@ function openLetter(i){
   </div>`;
   $('#sheetBg').classList.add('open');
   $('#sheet .close-x').onclick=closeSheet;
-  $('#sayL').onclick=()=>playLetter(L.c,L.ar);$('#bigL').onclick=()=>playLetter(L.c,L.ar);
-  $('#sheet').querySelectorAll('[data-say]').forEach(s=>s.onclick=()=>speak(s.dataset.say));
+  const E=[...$('#sheet').querySelectorAll('[data-mot]')];motsVoix().catch(()=>{});
+  $('#sayL').onclick=$('#bigL').onclick=()=>{E.forEach(x=>x.classList.remove('on'));playLetter(L.c,L.ar);};
+  E.forEach(b=>b.onclick=()=>{E.forEach(x=>x.classList.toggle('on',x===b));joueSon(motsVoix,MOTV[b.dataset.mot],b.dataset.mot,0,()=>b.classList.remove('on'));});
   $('#knowL').onclick=()=>{if(S.known[i])delete S.known[i];else S.known[i]=1;save();openLetter(i);if(alphaTab!=='harakat')refreshTiles();};
   $('#prevL').onclick=()=>{if(i>0){playLetter(LETTERS[i-1].c,LETTERS[i-1].ar);openLetter(i-1);}};
   $('#nextL').onclick=()=>{if(i<27){playLetter(LETTERS[i+1].c,LETTERS[i+1].ar);openLetter(i+1);}};
@@ -1460,7 +1470,7 @@ const PAS={
       <p>${X.p.replace(/ (Un|Deux|Trois) points? (au-dessus|en dessous)\./,'')}</p>
       ${cases([[f.iso,'isolée'],[f.ini,'début'],[f.med,'milieu'],[f.fin,'fin']])}${proche(TRAITS[l][1],TRAITS[l][2])}`;},
   questions:(G,L,plus)=>{
-    const d=Math.random()<.5?1:0,mot=x=>LETTERS[x].ex.find(e=>e[0]===LETTERS[x].c),ch=x=>shuffle([x,...pick(G,3,[x])]);
+    const d=Math.random()<.5?1:0,mot=x=>LETTERS[x].m,ch=x=>shuffle([x,...pick(G,3,[x])]);
     return [...shuffle([...L,...plus]).map(x=>({l:x,b:x,t:'son',ch:ch(x)})),...shuffle(L).map((x,j)=>({l:x,b:x,t:(j+d)%2&&mot(x)?'mot':'nom',mot:mot(x),ch:ch(x)}))];},
   titre:Q=>Q.t==='son'?'Écoute, puis trouve la lettre':Q.t==='nom'?`Où est ${nomL(Q.l)} ?`:'Quelle lettre commence ce mot ?',
   montre:Q=>Q.t==='son'?`<button class="son" id="lnSon" aria-label="Réécouter la lettre">${HP}</button>`:Q.t==='mot'?`<small>L'arabe se lit de droite à gauche.</small><span class="ar mot">${Q.mot}</span>`:'',
