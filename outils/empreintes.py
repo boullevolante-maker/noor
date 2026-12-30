@@ -11,7 +11,7 @@ import re
 import sys
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MOTIFS = ['index.html', 'data/*.js', 'fonts/*.woff*', 'letters/*.mp3', 'manifest.webmanifest', 'icon*']
+MOTIFS = ['index.html', 'data/*.js', 'fonts/*.woff*', 'letters/*.mp3', 'syllabes/*.mp3', 'manifest.webmanifest', 'icon*']
 
 
 def empreinte(octets):
