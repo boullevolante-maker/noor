@@ -8,12 +8,13 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 - Voyelles et signes pas à pas : 4 petits groupes (voyelles courtes, voyelles longues, soukoun et chadda, tanwîn), avec des exercices ; puis des mots à lire
 - Les 114 sourates : texte arabe, phonétique, traduction française
 - Chaque mot en trois temps : écouter, comprendre (syllabes, lettres, règles), puis lire sans aide
+- Mots difficiles : un mot marqué « Pas encore » revient le lendemain, puis de moins en moins souvent, et sort de la liste après un mois sans faute
 - Boucles de mémorisation, mode « récite après lui », tajwîd en couleurs
 - Découper un verset en 2, 3 ou 4 parties : là où le récitateur s'arrête, en évitant de séparer deux mots qui vont ensemble
 - Conseil du jour : quand deux lettres ou deux signes sont confondus plusieurs fois, l'accueil propose de les comparer ; sinon, le parcours continue
 - Comparer deux lettres : côte à côte, puis six questions ; les sons proches se travaillent à l'oreille
 - Révision du jour : jusqu'à six questions sur ce qui est déjà appris (ce qui est raté revient le lendemain, ce qui est su s'espace), puis une sourate mémorisée à réciter ; une longue sourate se révise passage par passage
-- Quiz sur les lettres, la lecture et le Coran : choisir, composer un mot, remettre des versets dans l'ordre ; chaque erreur est expliquée et se revoit
+- Quiz sur les lettres, la lecture et le Coran : choisir, composer un mot, remettre des versets dans l'ordre ; chaque erreur est expliquée et se revoit, et la fin propose une seule chose à faire ensuite
 - Série de jours, sauvegarde de la progression
 - Mode simple pour les personnes âgées
 - Installable sur téléphone (« Ajouter à l'écran d'accueil »), hors ligne
