@@ -12,7 +12,7 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 - Découper un verset en 2, 3 ou 4 parties : là où le récitateur s'arrête, en évitant de séparer deux mots qui vont ensemble
 - Conseil du jour : quand deux lettres ou deux signes sont confondus plusieurs fois, l'accueil propose de les comparer ; sinon, le parcours continue
 - Comparer deux lettres : côte à côte, puis six questions ; les sons proches se travaillent à l'oreille
-- Révision du jour : une sourate mémorisée à réciter, au bon moment
+- Révision du jour : jusqu'à six questions sur ce qui est déjà appris (ce qui est raté revient le lendemain, ce qui est su s'espace), puis une sourate mémorisée à réciter ; une longue sourate se révise passage par passage
 - Quiz sur les lettres, la lecture et le Coran : choisir, composer un mot, remettre des versets dans l'ordre ; chaque erreur est expliquée et se revoit
 - Série de jours, sauvegarde de la progression
 - Mode simple pour les personnes âgées
@@ -53,6 +53,7 @@ Un appui long sur le « ن », en haut de l'accueil, affiche la durée des derni
 - Récitation : Mishary Rashid Al-Afasy — versets via everyayah.com,
   sourates complètes via quranicaudio.com (minutage quran.com)
 - Minutage des mots : quran-align, Colin Fair (github.com/cpfair/quran-align, CC BY 4.0), adapté
+- Passages des longues sourates : leurs divisions traditionnelles (rukûʿ), liste de Tanzil
 - Sons des lettres : projet libre KLettres (KDE, GPL), silences retirés et volume égalisé
 - Voix des syllabes et des mots d'exemple : Mufti Mohammed Ghiyas Mohiuddin, *Al Qaida Al Nooraniya* (Qamar Apps, CC BY-SA 4.0), extraits découpés et volume égalisé (`syllabes/LICENCE.md`)
 
