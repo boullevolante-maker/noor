@@ -4,9 +4,9 @@
    - Les empreintes sont écrites par outils/empreintes.py, à relancer après toute modification du site.
    - Récitations (everyayah, quranicaudio) : non interceptées, l'app les garde elle-même. */
 /* empreintes */
-const VERSION = '7382300f';
+const VERSION = '1a4c2be8';
 const FICHIERS = {
-  "index.html": "915d288e6ff80abb",
+  "index.html": "2405d8633e32101d",
   "data/mots.js": "af2243ffeef6c0a3",
   "data/quran.js": "a7d9ac3f2d9ace38",
   "data/sens.txt": "5a1dca00a4cea021",
