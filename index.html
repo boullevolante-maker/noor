@@ -251,6 +251,12 @@ body.hasmini :is(.exo .btn,.dit){scroll-margin-bottom:calc(158px + env(safe-area
 .durs>div{display:flex;flex-wrap:wrap;gap:8px;direction:rtl}
 .durs>div button{min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-family:Amiri,serif;font-size:26px;line-height:2.4}
 .btn .ar{font-size:21px;font-weight:400;line-height:1.5}
+.sens{display:grid;gap:2px;justify-items:center;text-align:center}.sens small{font-size:13px;color:var(--muted)}.sens b{font-size:20px;line-height:1.35;color:var(--green)}
+.vocb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;border:1.5px solid var(--green)}.vocb b{display:block}.vocb .grow span{font-size:13px;color:var(--muted)}.vocb .ar{font-size:30px;line-height:1.9;color:var(--green)}
+.vfic{display:grid;gap:12px;justify-items:center;text-align:center;padding:14px 14px 18px}
+.vfic>.ar{font-size:60px;line-height:2}.vfic .ec{display:flex;align-items:center;gap:8px;min-height:44px}.vfic .sens b{font-size:24px}
+.vfic .verse{width:100%;border-top:1px solid var(--line);padding-top:8px;font-family:Amiri,serif;font-size:26px;line-height:2.2;direction:rtl;color:var(--muted)}.vfic .verse b{font-weight:400;color:var(--green)}
+.vfic p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
 .pose{display:grid;place-items:center;width:100%;min-height:112px;padding:0 12px;border:1.5px dashed var(--muted);border-radius:16px;background:none;font-size:52px;line-height:2.05}
 .pose small{margin:0;font-family:Inter,system-ui,sans-serif;line-height:1.4;direction:ltr}
 .pose.ok{border:2px solid var(--green);background:var(--green-soft)}
@@ -258,7 +264,7 @@ body.hasmini :is(.exo .btn,.dit){scroll-margin-bottom:calc(158px + env(safe-area
 .expl{display:grid;gap:8px;width:100%;text-align:left}
 .expl>div{display:flex;align-items:center;gap:14px;padding:8px 14px;border-radius:12px;background:var(--gold-soft)}
 .expl>.ok{background:var(--green-soft)}.expl>.ko{background:var(--red-soft)}
-.expl .ar{flex:none;min-width:40px;font-size:34px;line-height:1.95;text-align:center}
+.expl .ar{flex:none;min-width:40px;font-size:34px;line-height:2.1;text-align:center}
 .expl p{margin:0;font-size:15px;min-width:0}
 .expl small{display:block;margin:0;font-size:12px;font-weight:700;color:inherit}
 .expl .ok small{color:var(--green)}.expl .ko small{color:var(--red)}
@@ -402,6 +408,12 @@ details.own summary{font-weight:600;font-size:14px;cursor:pointer;padding:4px 0}
 .fmot .txt{min-height:40px;border:0;background:none;font-size:14px;color:var(--muted);text-decoration:underline}
 .m2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .mpied{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+/* boutons du bas toujours visibles, le contenu défile dessous. La marge du bas passe de la feuille aux boutons : Safari les arrêterait au-dessus d'elle */
+@supports selector(:has(*)){
+.sheet:has(.fmot){--pied:calc(16px + max(12px,env(safe-area-inset-bottom)));padding-bottom:0}
+.fmot{min-height:calc(min(640px,90vh - 48px) + var(--pied));min-height:calc(min(640px,90dvh - 48px) + var(--pied))}
+.mpied{position:sticky;bottom:0;padding-bottom:var(--pied);background:var(--card)}
+}
 .fmot details{border:1px solid var(--line);border-radius:12px;text-align:left}
 .fmot summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:4px 16px;font-weight:600;cursor:pointer;list-style:none}
 .fmot summary::-webkit-details-marker{display:none}
@@ -573,7 +585,7 @@ body.hasmini .toast{bottom:150px}
 @media(max-width:374px){.streak{column-gap:6px}.streak .sn{font-size:15px}.streak .fire{font-size:18px}}
 .recap{text-align:left;margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .recap .ri{border:1px solid var(--line);border-radius:12px;padding:4px 12px;min-height:56px;display:flex;gap:12px;align-items:center}
-.recap .rq{font-family:Amiri,serif;font-size:26px;line-height:2.2;direction:rtl;flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recap .rq{font-family:Amiri,serif;font-size:26px;line-height:2.2;direction:rtl;flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 0;margin:-5px 0} /* marge pour les signes les plus hauts, que overflow couperait */
 .recap .ra{font-size:14px;color:var(--green);font-weight:600;min-width:0}
 .recap .ra.ar{font-size:24px;font-weight:400;line-height:2.1}
 .recap .rq:not(.ar){font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;direction:ltr}
@@ -1021,10 +1033,10 @@ function route(){
   document.body.classList.toggle('plein',h==='apprendre'&&!S.simple);
   if(S.simple||h==='simple'){if(!S.simple){S.simple=true;save();}closeSheet();Simple();return;}
   document.body.classList.remove('simple');
-  const tab=h==='apprendre'?'alphabet':['alphabet','lecture','sourates','quiz'].includes(h)?h:'accueil';
+  const tab=h==='apprendre'?'alphabet':h==='vocabulaire'?'lecture':['alphabet','lecture','sourates','quiz'].includes(h)?h:'accueil';
   document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
   closeSheet(); /* la boucle continue pendant qu'on navigue (mini-lecteur en bas) */
-  ({accueil:h==='revision'?Revision:h==='parcours'?Parcours:Home,alphabet:h==='apprendre'?Apprendre:Alphabet,lecture:Lecture,sourates:Surahs,quiz:Quiz})[tab]();
+  ({accueil:h==='revision'?Revision:h==='parcours'?Parcours:Home,alphabet:h==='apprendre'?Apprendre:Alphabet,lecture:h==='vocabulaire'?Vocabulaire:Lecture,sourates:Surahs,quiz:Quiz})[tab]();
   window.scrollTo(0,0);
   if(tab!=='accueil'&&tab!=='sourates')preloadLetters();
   if(typeof updMini==='function')updMini();
@@ -1348,7 +1360,7 @@ function aRevoir(){
     const [l,g]=N[c]||[0,0],e=rateN(c),z=t-l-g;
     return l===t?-99:e?20+e+(g===1?10:0):!l?10:z>=0?g===1?15:1+Math.min(8,z/g):z/60;}; // négatif : pas encore l'heure
   const enCours=c=>{const g=genreC(c);return g==='l'?etudie('l',c):g==='v'?etudie('v',+c.slice(2)):g==='a';}; // raté en l'apprenant
-  const K=new Set([...LETTRES28,...HARAKAT.map((_,i)=>'v:'+i),...motsLecons().map(x=>readKey(x.w))].filter(c=>S.known[c]).concat(ratees().filter(enCours),Object.keys(S.dur||{}).filter(motCoran).map(w=>'m:'+w)));
+  const K=new Set([...LETTRES28,...HARAKAT.map((_,i)=>'v:'+i),...motsLecons().map(x=>readKey(x.w))].filter(c=>S.known[c]).concat(ratees().filter(enCours),Object.keys(S.dur||{}).filter(motCoran).map(w=>'m:'+w),Object.keys(S.voc||{}).map(w=>'s:'+w)));
   const T=shuffle([...K]).map(c=>[c,note(c)]).filter(x=>x[1]>-99).sort((x,y)=>y[1]-x[1]),D=T.filter(x=>x[1]>0),n={},A=[],B=[];
   if(D.length<3){if(!D.some(x=>x[1]>=2&&x[1]!==10))return [];return shuffle(T.slice(0,3).map(x=>x[0]));}
   D.forEach(([c,x])=>{const g=genreC(c);(x>20||(n[g]=(n[g]||0)+1)<4?A:B).push(c);});
@@ -1381,7 +1393,9 @@ function revisionHTML(){
 }
 /* les questions du jour ; ce qui est raté revient demain */
 function revQuestions(){
-  const R=RVS,fin=()=>{RVS=null;location.hash='#accueil';},reciter=()=>{R.q=[];Revision();scrollTo(0,0);};
+  const R=RVS;
+  if(!SENS&&R.q.some(c=>genreC(c)==='s')){sensPret().catch(()=>{R.q=R.q.filter(c=>genreC(c)!=='s');}).then(()=>{if(RVS===R&&location.hash==='#revision')Revision();});return;}
+  const fin=()=>{RVS=null;location.hash='#accueil';},reciter=()=>{R.q=[];Revision();scrollTo(0,0);};
   if(R.q.some(c=>genreC(c)==='r'))setTimeout(prefetchWords,300);
   serie({t:'Révision du jour',ou:'Accueil',sortie:fin,n:R.q.length,q:i=>qRevoir(R.q[i]),autres:['Revenir à l\'accueil',fin],passer:R.u&&['Passer à la sourate',reciter], // passées, les questions restent à faire
     msg:['Rien d\'oublié, continue comme ça !','Bien ! Ce qui est raté reviendra demain.','Ce qui est raté reviendra demain.'],
@@ -3316,11 +3330,13 @@ function Lecture(){
   view.innerHTML=`<h2>Apprendre à lire</h2><p class="sub">Des syllabes jusqu'aux mots de tes sourates, pas à pas.</p>
   ${M.length?`<section class="card durs" aria-label="Tes mots difficiles"><b>Tes mots difficiles</b><p>Touche un mot pour le revoir.</p>
     <div lang="ar">${M.slice(0,8).map((c,i)=>`<button data-m="${i}">${c.slice(2)}</button>`).join('')}</div><button class="btn soft" id="dursGo">M'entraîner</button></section>`:''}
+  <button class="card vocb" id="vocGo"><div class="grow"><b>Vocabulaire du Coran</b><span>${Object.keys(S.voc||{}).length?motsAppris(Object.keys(S.voc).length)+', continue':'Le sens des mots que tu récites'}</span></div><span class="ar" lang="ar">مَعْنًى</span></button>
   <div class="qmenu">${LESSONS.map((L,i)=>{const n=L.words?L.words.length:0,d=lessonDone(L);
     return `<button class="card" data-l="${i}"><div class="ic">${i+1}</div><div class="grow"><b>${L.t}</b><span>${L.d}</span>
     ${n?`<div class="bar" style="margin-top:6px"><i style="width:${d/n*100}%"></i></div>`:''}</div>${n?`<span class="badge">${d}/${n}</span>`:''}</button>`;}).join('')}</div>`;
   view.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const L=LESSONS[+b.dataset.l];L.syl?Syllables():openLesson(+b.dataset.l,0);});
   view.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>ouvreMot(M[+b.dataset.m]));
+  $('#vocGo').onclick=()=>{location.hash='#vocabulaire';};
   if(M.length)$('#dursGo').onclick=function va(){const T=motsDurs();if(!T.length)return Lecture();
     serie({t:'Mots difficiles',ou:'Leçons',n:Math.min(10,T.length*2),q:()=>qRevoir(tire(T)),sortie:Lecture,autres:['Leçons',Lecture],again:va});};
 }
@@ -3458,6 +3474,8 @@ function openWord(s,k,j,t){
 }
 const FLECHE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
 function motRendu(s,k,j){
+  const sens=MOT.t===2&&sensDe(s,k,j),ici0=MOT.ici=[s,k,j].join();
+  if(MOT.t===2&&!SENS)sensPret().then(()=>{if(MOT.ici===ici0&&MOT.t===2&&$('#sheetBg').classList.contains('open'))motRendu(s,k,j);}).catch(()=>{});
   const I=motInfos(s,k,j),T=MOT.t,af=motAfasy(s),lus=S.mots||{},su=!!lus[I.w],W=s.a[k][0].split(' ');
   const mots=T===2?I.tj.map(x=>x.cls?`<span class="tj-${x.cls}">${x.ar}</span>`:x.ar).join(''):I.w;
   const syl=nu=>`<div class="chunks">${nu?chunksHTML(I.sy).replace(/<small>.*?<\/small>/g,'').replace(/class="chunk"/g,'class="chunk nu"'):chunksHTML(I.sy)}</div>`;
@@ -3470,10 +3488,10 @@ function motRendu(s,k,j){
     <button class="btn grand" id="${af?'wRec':'wTts'}">${JOUER}${af?'Écouter Al-Afasy':'Écouter (voix de synthèse)'}</button>
     <button class="btn soft" id="mRep">Répéter 3 fois</button>
     ${af?'<button class="txt" id="wTts">Voix de synthèse du téléphone</button><p class="hint">Mot extrait de la récitation : il reste lié aux mots voisins.</p>':SYNTH}`
-  :T===2?`${syl()}${I.dit?`<p class="note">${I.dit}</p>`:''}
+  :T===2?`${sens?`<div class="sens"><small>${sens.z-sens.a>1?`Sens de « <span class="ar" lang="ar">${W.slice(sens.a,sens.z).join(' ')}</span> »`:'Sens dans ce verset'}</small>${sens.g?`<b>${sens.g}</b>`:'<span>Ne se traduit pas ici.</span>'}</div>`:''}${syl()}${I.dit?`<p class="note">${I.dit}</p>`:''}
     ${pli('l',`Les ${I.lettres.length} lettres${I.iso?'':' et leurs signes'}`.replace('Les 1 lettres','La lettre'),`<div class="mlet">${I.lettres.map(([a,n,x])=>`<div><span class="ar" lang="ar">${a}</span><span><b>${n}</b><span>${x}</span></span></div>`).join('')}</div>`)}
     ${I.rules.length?pli('r',`${I.rules.length} règle${I.rules.length>1?'s':''} dans ce mot`,`<div class="tjrules">${I.rules.map(([d,c])=>`<div><span class="tj-${c} tjdot">●</span><b>${TJ[c].n}</b> — ${d}</div>`).join('')}</div>`):''}
-    <p class="hint">Découpage automatique, à vérifier avec un professeur en cas de doute.</p>`
+    <p class="hint">Découpage automatique, à vérifier avec un professeur en cas de doute.${sens?'<br>Sens mot à mot : Dr Usama Nonnenmacher.':''}</p>`
   :`${MOT.h?syl(1):`<p>${su?'✓ Déjà lu sans aide. Relis-le quand tu veux.':rateN('m:'+I.w)?'Ce mot est dans ta révision. Lis-le à voix haute, sans aide.':'Lis-le à voix haute, sans aide.'}</p>`}
     ${MOT.h>1?`<b class="lue">${I.sy.map(x=>x[1]).join('-')}</b>${I.dit?`<p class="note">${I.dit}</p>`:''}`:''}
     <div class="m2"><button class="btn gold" id="mAide">${['Un indice','Voir la lecture','Cacher'][MOT.h]}</button><button class="btn soft" id="mVer">${JOUER}Vérifier</button></div>
@@ -3513,12 +3531,111 @@ function openTajwidHelp(){
   $('#sheetBg').classList.add('open');$('#sheet .close-x').onclick=closeSheet;
 }
 
+/* ---------- LE SENS DES MOTS ----------
+   data/sens.txt : traduction mot à mot du Dr Usama Nonnenmacher, chargée au premier besoin ; une ligne par verset, un sens par mot, vide quand le mot
+   n'en fait qu'un avec le précédent (« yâ ayyuhâ »). Ses mots ne sont jamais modifiés ; autour d'un mot isolé, seuls la ponctuation de la phrase et ses « [] »
+   (une particule sans mot français) ne sont pas montrés.
+   S.voc[clé]=[sourate, verset, rang] : mot dont le sens est appris, et où. Il revient ensuite dans les questions sous « s:clé ». */
+let SENS=null;
+const sensPret=()=>sensPret.p=sensPret.p||fetch('data/sens.txt').then(r=>{if(!r.ok)throw 0;return r.text();}).then(t=>{
+  const L=t.split('\n').filter(l=>l[0]!=='#'),T={};let i=0;[...SURAHS].sort((a,b)=>a.n-b.n).forEach(s=>{T[s.n]=s.a.map(()=>L[i++].split('|'));});SENS=T;
+}).catch(e=>{sensPret.p=null;throw e;});
+/* {g:sens, a et z:les mots du verset qu'il couvre} */
+function sensDe(s,k,j){
+  const L=SENS&&SENS[s.n][k];if(!L)return null;let a=j,z=j+1;while(a&&!L[a])a--;while(z<L.length&&!L[z])z++;
+  return {g:L[a].replace(/\[\]\s*/g,'').replace(/^(?:[\s«]|[-–—]\s)+|(?:[\s».,;:!?]|\s[-–—])+$/g,''),a,z};
+}
+/* clé d'un mot : sans sa voyelle finale, qui change avec la phrase (rabbi, rabba, rabbou) */
+const cleVoc=w=>w.replace(/\u064b[اى]$/,'').replace(/[\u064b-\u0650\u0652](?=\u0651?$)/,'');
+/* les mots qui comptent dans un sens, sans les petits mots ni ce qui est entre parenthèses, réduits à leur début (adore, adorateurs) */
+const PETITS=new Set('de du des d à au aux en et ne n pas que qu qui quoi ce cet cette ces c le la les l un une il elle ils elles est sont soit a ont y se s son sa ses leur leurs ton ta tes votre vos notre nos mon ma mes'.split(' '));
+const coeur=g=>g.toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(/[^\p{L}]+/u).filter(x=>x&&!PETITS.has(x)).map(x=>x.slice(0,4));
+/* les mots d'une sourate à apprendre, chacun une fois ; « et les gens » est laissé de côté quand « les gens » y est */
+const VOCS={};
+function motsVoc(s){
+  if(VOCS[s.n]||!SENS)return VOCS[s.n]||[];
+  const T=[],vu=new Set();
+  s.a.forEach((v,k)=>v[0].split(' ').forEach((w,j)=>{const x=sensDe(s,k,j),c=cleVoc(w);if(x.z-x.a>1||vu.has(c)||ISOLEES.includes(w)||!coeur(x.g).length)return;vu.add(c);T.push({c,w,s,k,j,g:x.g});}));
+  return VOCS[s.n]=T.filter(x=>!(/^[وف]َ/.test(x.c)&&vu.has(x.c.slice(2))));
+}
+const vocSu=x=>{const V=S.voc||{};return !!V[x.c]||/^[وف]َ/.test(x.c)&&!!V[x.c.slice(2)];};
+/* un mot appris, là où il l'a été */
+function motVoc(c){const [n,k,j]=(S.voc||{})[c]||[],s=SURAHS.find(x=>x.n===n),w=s&&s.a[k]&&s.a[k][0].split(' ')[j];return SENS&&w&&cleVoc(w)===c?{c,w,s,k,j,g:sensDe(s,k,j).g}:null;}
+const motsAppris=n=>n>1?n+' mots appris':'1 mot appris';
+const mesMotsVoc=()=>Object.keys(S.voc||{}).map(motVoc).filter(Boolean);
+/* tes sourates d'abord ; Al-Fâtiha, puis de la plus courte à la plus longue */
+const ordreVoc=()=>[1,...[...Array(113).keys()].map(i=>114-i)].map(n=>SURAHS.find(s=>s.n===n)).filter(s=>s&&(s.n===1||s.n>=78||S.mem[s.n])).sort((a,b)=>!!S.mem[b.n]-!!S.mem[a.n]);
+/* le prochain petit groupe : cinq mots, ou six pour ne pas en laisser un seul */
+function groupeVoc(s){
+  const O=ordreVoc(),x=[...(s?[s]:[]),...O].find(y=>motsVoc(y).some(m=>!vocSu(m)));if(!x)return null;
+  const R=motsVoc(x).filter(m=>!vocSu(m));return {s:x,L:R.slice(0,R.length===6?6:5)};
+}
+function Vocabulaire(){
+  document.body.classList.remove('plein');
+  const tete=`<button class="back" id="bk">← Leçons</button><h2>Vocabulaire du Coran</h2><p class="sub">Comprends les mots que tu récites, cinq par cinq.</p>`,fin='<p class="foot">Sens des mots : traduction mot à mot du Dr Usama Nonnenmacher. Le sens exact dépend du verset.</p>';
+  const bk=()=>{$('#bk').onclick=()=>{location.hash='#lecture';};};
+  if(!SENS){
+    view.innerHTML=tete+'<p class="hint">Chargement des mots…</p>';bk();
+    sensPret().then(()=>{if(location.hash==='#vocabulaire'&&$('#bk'))Vocabulaire();}).catch(()=>{const h=view.querySelector('.hint');if(h)h.textContent='Les mots ne sont pas encore sur ton téléphone : ouvre cette page une première fois avec internet.';});
+    return;
+  }
+  const G=groupeVoc(),n=mesMotsVoc().length;
+  view.innerHTML=tete+(G?`<section class="card cont" style="margin-bottom:14px" aria-label="Les prochains mots"><div class="rvt"><div><small>${n?motsAppris(n):'Tes premiers mots'}</small><b>${G.s.name}</b><span>${G.L.length} mots à découvrir</span></div><span class="ar">${G.s.ar}</span></div><button class="btn" id="vGo">Apprendre ${G.L.length} mots</button></section>`:'')
+  +`<div class="qmenu">${ordreVoc().map(s=>{const M=motsVoc(s),d=M.filter(vocSu).length;return `<button class="card" data-v="${s.n}"><div class="grow"><b>${s.name}</b><span>${d===M.length?'✓ '+motsAppris(d):`${d} sur ${s_(M.length,'mot')}`}${S.mem[s.n]?', sourate mémorisée':''}</span><div class="bar" style="margin-top:6px"><i style="width:${d/M.length*100}%"></i></div></div></button>`;}).join('')}</div>${fin}`;
+  bk();if(G)$('#vGo').onclick=()=>apprendreVoc(G.L);
+  view.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const s=SURAHS.find(x=>x.n===+b.dataset.v),g=groupeVoc(s);if(g&&g.s===s)apprendreVoc(g.L);else quizVoc(s);});
+}
+/* d'abord voir, écouter et comprendre ; ensuite les questions */
+function apprendreVoc(L,i=0){
+  const x=L[i],W=x.s.a[x.k][0].split(' '),d=Math.max(0,x.j-6),f=Math.min(W.length,x.j+7),court=x.s.a[x.k][2].length<=220;
+  document.body.classList.toggle('plein',!S.simple);
+  view.innerHTML=`<div class="ltop"><button class="back" id="bk">← Vocabulaire</button><span>Mot ${i+1} sur ${L.length}</span></div>
+  <div class="bar lbar"><i style="width:${i/L.length*100}%"></i></div>
+  <div class="card vfic"><span class="ar" lang="ar">${x.w}</span><button class="btn soft ec" id="say">${JOUER}Écouter</button>
+    <div class="sens"><small>Sens dans ce verset</small><b>${x.g}</b></div>
+    <div class="verse" lang="ar">${d?'… ':''}${W.slice(d,f).map((w,j)=>j+d===x.j?`<b>${w}</b>`:w).join(' ')}${f<W.length?' …':''}</div>
+    <p>${court?sensV(x.s,x.k)+'<br>':''}${refV(x.s,x.k)}</p></div>
+  <div class="lnav"><button class="btn ghost grow" id="vPrev" ${i?'':'disabled style="opacity:.4"'}>Précédent</button><button class="btn grow" id="vNext">${i<L.length-1?'Suivant':'Questions'}</button></div>`;
+  scrollTo(0,0);
+  const sors=()=>{document.body.classList.remove('plein');location.hash==='#vocabulaire'?Vocabulaire():location.hash='#vocabulaire';};
+  $('#bk').onclick=sors;$('#say').onclick=()=>{if(recite())$('#miniPlay').click();playWordSeg(x.s,x.k,x.j);};
+  $('#vPrev').onclick=()=>apprendreVoc(L,i-1);$('#vNext').onclick=()=>i<L.length-1?apprendreVoc(L,i+1):exosVoc(L);
+  if(!recite())playWordSeg(x.s,x.k,x.j,null,1);
+  if(L[i+1])versetSon(L[i+1].s,L[i+1].k).catch(()=>{});
+}
+/* chaque mot dans les deux sens ; il est appris quand les deux sont justes */
+function exosVoc(L){
+  const su={},ok=(x,g)=>()=>{su[x.c]=(su[x.c]||new Set()).add(g);if(su[x.c].size<2||(S.voc||{})[x.c])return;(S.voc=S.voc||{})[x.c]=[x.s.n,x.k,x.j];(S.nv=S.nv||{})['s:'+x.c]=[dayNo(),1];};
+  const Q=['sens','mot'].flatMap(g=>shuffle(L).map(x=>({...qSens(x,g),juste:ok(x,g)})));
+  serie({t:'Vocabulaire',ou:'Vocabulaire',sortie:Vocabulaire,autres:['Vocabulaire',Vocabulaire],n:Q.length,q:i=>Q[i],again:()=>exosVoc(L),
+    msg:['Parfait, tu connais ces mots !','Bien ! Refais tes erreurs pour finir d\'apprendre ces mots.','Relis les fiches tranquillement, puis réessaie.'],
+    suite:()=>{const G=groupeVoc(L[0].s);return G&&[`${G.L.length} mots, ${G.s.name}`,()=>apprendreVoc(G.L)];}});
+}
+/* questions sur les mots appris : d'une sourate, ou de toutes */
+function quizVoc(s){
+  const M=(s?motsVoc(s).filter(x=>(S.voc||{})[x.c]).map(x=>motVoc(x.c)):mesMotsVoc()).filter(Boolean);
+  if(!SENS){sensPret().then(()=>quizVoc(s),()=>toast('Pas de réseau : les mots ne sont pas encore sur ton téléphone'));return;}
+  if(M.length<4){ouvrir('#vocabulaire',()=>{});toast('Apprends d\'abord quelques mots');return;}
+  serie({t:s?s.name+' : le sens des mots':'Le sens des mots',ou:s?'Vocabulaire':'Quiz',sortie:s?Vocabulaire:Quiz,autres:s?['Vocabulaire',Vocabulaire]:['Autres quiz',Quiz],n:Math.min(10,M.length*2),id:s||M.length<5?null:'sen',q:()=>qSens(tire(M,x=>poids('s:'+x.c))),again:()=>quizVoc(s)});
+}
+/* mêmes précautions que pour les autres mots : jamais deux sens voisins, jamais un nom d'Allah comme mauvaise réponse */
+function qSens(x,genre=hasard(['sens','mot'])){
+  const K=new Map(),proche=(a,b)=>{const A=K.get(a)||K.set(a,coeur(a.g)).get(a);return a.c===b.c||coeur(b.g).some(m=>A.includes(m));},F=[x];
+  for(const y of [...shuffle(motsVoc(x.s)),...shuffle(mesMotsVoc()),...shuffle(motsVoc(SURAHS.find(s=>s.n===78))),...shuffle(motsVoc(SURAHS.find(s=>s.n===1)))]){if(F.length>3)break;if(sansNom(y.w)&&!/all[âa]h|miséricordieu|maître|dieu|suprême|possesseur|\bRoi\b/i.test(y.g)&&!F.some(z=>proche(z,y)))F.push(y);}
+  const sens=genre==='sens',O=shuffle(F);
+  return {id:'s'+x.c+genre,c:'s:'+x.c,titre:sens?'Que veut dire ce mot ?':`Quel mot veut dire ${lis(x.g)} ?`,vu:(sens?enGrand(x.w):'')+petit(refV(x.s,x.k)),forme:sens?'lat long pt':'mo c4',
+    opts:O.map(y=>({y,ok:y===x,h:sens?y.g:y.w})),voix:()=>playWordSeg(x.s,x.k,x.j,null,1),pret:()=>versetSon(x.s,x.k),
+    dit:o=>expl([[...BON,x.w,lis(x.g)],[...TOI,o.y.w,lis(o.y.g)]]),rq:x.w,ra:lis(x.g)};
+}
+/* une séance qui contient des mots de vocabulaire attend que leurs sens soient chargés */
+const avecSens=f=>SENS||!Object.keys(S.voc||{}).length?f():sensPret().catch(()=>{}).then(f);
+
 /* ---------- QUIZ ----------
    serie() joue une suite de questions : un thème, le quiz mélangé, les erreurs à revoir ou le mini-quiz d'une leçon.
    Une question : {id, titre, vu:ce qu'on montre, forme:classe des choix, opts:[{h,ok,…}], dit:choix=>explication,
      monte:autre façon de répondre que choisir (compose, ordonne), c:ce qui est mis à l'épreuve, duo:[lettres ou signes, choix=>son rang] pour confond(), rq→ra:ligne du bilan, son:après la réponse}
    c : 5 (lettre), « v:3 » (signe), « r:كَتَبَ » (mot d'une leçon), « m:قُلْ » (mot d'une sourate marqué « Pas encore », voir motCoran),
-     « a:113:2 » (verset d'une sourate mémorisée). Raté, il revient plus souvent
+     « s:قُل » (sens d'un mot appris, voir motVoc), « a:113:2 » (verset d'une sourate mémorisée). Raté, il revient plus souvent
    et passe dans « Réviser mes erreurs ». Un quiz ne marque rien comme appris ; seul le mini-quiz d'une leçon marque ses mots comme lus. */
 const QUIZZES=[
  {id:'l2n',ic:'ب',t:'Reconnaître les lettres'},
@@ -3527,25 +3644,26 @@ const QUIZZES=[
  {id:'voy',ic:'بِ',t:'Voyelles et signes'},
  {id:'mot',ic:'مِنْ',t:'Lire un mot'},
  {id:'cmp',ic:'مَـا',t:'Composer un mot'},
+ {id:'sen',ic:'مَعْنًى',t:'Le sens des mots'},
  {id:'nxt',ic:'۝',t:'Verset suivant'},
  {id:'whs',ic:'۞',t:'Quelle sourate ?'},
  {id:'gap',ic:'…',t:'Complète le verset'},
  {id:'ord',ic:'123',t:'Versets dans l\'ordre',n:5}
 ];
-const THEMES=[['Lettres',['l2n','n2l','frm']],['Lecture',['voy','mot','cmp']],['Coran',['nxt','whs','gap','ord']]];
+const THEMES=[['Lettres',['l2n','n2l','frm']],['Lecture',['voy','mot','cmp','sen']],['Coran',['nxt','whs','gap','ord']]];
 const hasard=a=>a[Math.floor(Math.random()*a.length)];
 const errLetters=()=>Object.keys(S.err||{}).filter(k=>S.err[k]>0).map(Number);
 const motsLecons=()=>LESSONS.flatMap(L=>L.words||[]),motLecon=w=>motsLecons().find(x=>x.w===w);
 /* tout ce qui est à revoir ; un verset n'y reste que si sa sourate est toujours mémorisée */
 const ratees=()=>[...errLetters(),...Object.keys(S.rat||{}).filter(c=>{const [g,x,k]=c.split(':');
-  return S.rat[c]>0&&(g==='v'?HARAKAT[x]:g==='r'?motLecon(x):g==='m'?motCoran(x):S.mem[x]&&SURAHS.some(s=>s.n===+x&&s.a[k]));})];
+  return S.rat[c]>0&&(g==='v'?HARAKAT[x]:g==='r'?motLecon(x):g==='m'?motCoran(x):g==='s'?(S.voc||{})[x]:S.mem[x]&&SURAHS.some(s=>s.n===+x&&s.a[k]));})];
 const poids=c=>1+(((typeof c==='number'?S.err:S.rat)||{})[c]||0)*3;
 function noter(c,ok){
   if(c==null)return;
   const E=typeof c==='number'?S.err=S.err||{}:S.rat=S.rat||{},e=E[c]||0;
   if(!ok)E[c]=Math.min(e+2,6);else if(e>1)E[c]=e-1;else delete E[c];
   const m=typeof c==='string'&&c[0]==='m'&&motCoran(c.slice(2));
-  if(S.known[c]||E[c]||m)revu(c,ok);else if(S.nv)delete S.nv[c]; // pas encore appris : suivi tant qu'il est raté
+  if(S.known[c]||E[c]||m||genreC(c)==='s'&&(S.voc||{})[c.slice(2)])revu(c,ok);else if(S.nv)delete S.nv[c]; // pas encore appris : suivi tant qu'il est raté
   if(m&&ok&&!E[c]&&S.nv[c][1]>=30){delete S.dur[c.slice(2)];delete S.nv[c];} // relu juste pendant près d'un mois : il n'est plus difficile
 }
 /* tirage : ce qui est souvent raté sort plus souvent */
@@ -3607,7 +3725,8 @@ function qCoran(w,genre=hasard(['lire','trouver'])){
 }
 /* revoir un mot : sa fiche pour un mot d'une sourate, sa page pour un mot d'une leçon */
 function ouvreMot(c){
-  const w=c.slice(2),m=c[0]==='m'&&motCoran(w);if(m){openWord(m.s,m.k,m.j,1);return;}
+  const w=c.slice(2),m=c[0]==='m'?motCoran(w):c[0]==='s'?motVoc(w):null;if(m){openWord(m.s,m.k,m.j,c[0]==='s'?2:1);return;}
+  if(c[0]==='s')return Vocabulaire();
   const i=LESSONS.findIndex(L=>(L.words||[]).some(x=>x.w===w));ouvrir('#lecture',()=>openLesson(i,LESSONS[i].words.findIndex(x=>x.w===w),1));
 }
 const motsDurs=()=>ratees().filter(c=>genreC(c)==='r').sort((a,b)=>rateN(b)-rateN(a)); // le plus raté d'abord
@@ -3674,13 +3793,14 @@ function familles(){
   if(L.length>3)F.push(['lettres',()=>qLettre(hasard(['l2n','n2l','frm']),tire(L))]);
   if(V.length)F.push(['voyelles',()=>qSigne(tire(V,i=>poids('v:'+i)))]);
   if(M.length)F.push(['mots',()=>{const g=hasard(['lire','ecoute',...(cm.length?['cmp']:[])]),x=tire(g==='cmp'?cm:M,y=>poids(readKey(y.w)));return g==='cmp'?qCompose(x):qMot(x,g);}]);
+  if(SENS&&mesMotsVoc().length>3)F.push(['sens des mots',()=>qSens(tire(mesMotsVoc(),x=>poids('s:'+x.c)))]);
   if(C.length)F.push(['versets',()=>{const g=hasard(['nxt','whs','gap','ord']);return g==='ord'?qOrdre(C):qVerset(g,C);}]);
   return F;
 }
 function qRevoir(c){
   if(typeof c==='number')return qLettre(hasard(['l2n','n2l','frm']),c);
   const [g,x,k]=c.split(':'),m=motLecon(x);
-  return g==='v'?qSigne(+x):g==='m'?qCoran(x):g==='r'?hasard([y=>qMot(y,'lire'),y=>qMot(y,'ecoute'),...(motsACompo().includes(m)?[qCompose]:[])])(m):
+  return g==='v'?qSigne(+x):g==='m'?qCoran(x):g==='s'?qSens(motVoc(x)):g==='r'?hasard([y=>qMot(y,'lire'),y=>qMot(y,'ecoute'),...(motsACompo().includes(m)?[qCompose]:[])])(m):
     qVerset(hasard(+k?['nxt','gap','whs']:['gap','whs']),null,[SURAHS.find(s=>s.n===+x),+k]);
 }
 /* un thème porte sur ce qui a déjà été vu, dès qu'il y en a assez ; sinon sur tout */
@@ -3693,11 +3813,11 @@ function makeQ(type,i=0){
   if(type==='cmp')return qCompose(mot(motsACompo()));
   return type==='ord'?qOrdre(zoneQuiz()):qVerset(type,zoneQuiz());
 }
-const genreC=c=>typeof c==='number'?'l':c[0]==='m'?'r':c[0]; // l, v, r ou a : lettre, signe, mot (d'une leçon ou d'une sourate), verset
+const genreC=c=>typeof c==='number'?'l':c[0]==='m'?'r':c[0]; // l, v, r, s ou a : lettre, signe, mot à lire (d'une leçon ou d'une sourate), sens d'un mot, verset
 function Quiz(){
   document.body.classList.remove('plein');
   const R=ratees(),F=familles(),n=g=>R.filter(c=>genreC(c)===g).length;
-  const quoi=liste([['l','lettre'],['v','signe'],['r','mot'],['a','verset']].filter(x=>n(x[0])).map(x=>s_(n(x[0]),x[1])));
+  const quoi=liste([[n('l'),'lettre'],[n('v'),'signe'],[n('r')+n('s'),'mot'],[n('a'),'verset']].filter(x=>x[0]).map(x=>s_(...x)));
   view.innerHTML=`<h2>Quiz</h2><p class="sub">Chaque erreur est expliquée, puis revient plus souvent.</p>
   ${F.length?`<section class="card cont" style="margin-bottom:10px"><div class="rvt"><div><small>Quiz mélangé</small><b>Un peu de tout</b><span class="gt">Sur ce que tu as appris : ${liste(F.map(f=>f[0]))}${S.best.mix!=null?` · record ${S.best.mix}/10`:''}</span></div></div><button class="btn" data-q="mix">Commencer</button></section>`:''}
   ${R.length?`<div class="qmenu"><button class="card revq" data-q="rev"><div class="ic">↺</div><div class="grow"><b>Réviser mes erreurs</b><span>${quoi} à revoir</span></div></button></div>`:''}
@@ -3708,7 +3828,9 @@ function Quiz(){
 function runQuiz(type){
   const o={ou:'Quiz',sortie:Quiz,autres:['Autres quiz',Quiz],again:()=>runQuiz(type)};
   if(/voy|mot|cmp|mix|rev/.test(type))setTimeout(prefetchWords,800);
-  if(type==='rev'){const R=ratees();if(!R.length)return Quiz();return serie({...o,t:'Mes erreurs',n:Math.min(10,R.length*2+1),q:()=>qRevoir(tire(R))});}
+  if(type==='sen')return quizVoc();
+  if(!SENS&&/mix|rev/.test(type)&&Object.keys(S.voc||{}).length&&!runQuiz.sans)return avecSens(()=>{runQuiz.sans=!SENS;runQuiz(type);runQuiz.sans=0;});
+  if(type==='rev'){const R=ratees().filter(c=>SENS||genreC(c)!=='s');if(!R.length)return Quiz();return serie({...o,t:'Mes erreurs',n:Math.min(10,R.length*2+1),q:()=>qRevoir(tire(R))});}
   if(type==='mix'){const F=shuffle(familles());if(!F.length)return Quiz();return serie({...o,t:'Quiz mélangé',n:10,id:'mix',q:i=>F[i%F.length][1]()});}
   const q=QUIZZES.find(x=>x.id===type);serie({...o,t:q.t,n:q.n||10,id:type,q:i=>makeQ(type,i)});
 }
@@ -3717,9 +3839,9 @@ function runQuiz(type){
 function apresSerie(R){
   const va=(d,a,z)=>Number.isInteger(z)&&etudie(d,z)&&(d==='l'||ressemble(d,a).includes(z)||ressemble(d,z).includes(a)); // sinon, on compare avec celui qui lui ressemble
   const D=R.map(Q=>Q.pris).filter(x=>x&&etudie(x[0],x[1])).map(([d,a,z])=>[d,a,va(d,a,z)?z:voisin(d,a)]);
-  const M=R.flatMap(Q=>Q.c).filter(c=>c!=null&&genreC(c)==='r'),V=R.filter(Q=>Q.lieu).map(Q=>Q.lieu),n=Math.max(D.length,M.length,V.length);
+  const M=R.flatMap(Q=>Q.c).filter(c=>c!=null&&/[rs]/.test(genreC(c))),V=R.filter(Q=>Q.lieu).map(Q=>Q.lieu),n=Math.max(D.length,M.length,V.length);
   if(n&&D.length===n){const [d,...p]=D.sort((x,y)=>((S.cf||{})[paire(...y)]||[0])[0]-((S.cf||{})[paire(...x)]||[0])[0])[0];return [`Conseil : comparer ${duoNom(d,...p.sort((a,b)=>a-b),'et')}`,()=>comparer(d,...p)];}
-  if(n&&M.length===n){const c=M.sort((x,y)=>rateN(y)-rateN(x))[0];return [`Conseil : relire <span class="ar" lang="ar">${c.slice(2)}</span>`,()=>ouvreMot(c)];}
+  if(n&&M.length===n){const c=M.sort((x,y)=>rateN(y)-rateN(x))[0];return [`Conseil : relire <span class="ar" lang="ar">${(c[0]==='s'&&motVoc(c.slice(2))||{w:c.slice(2)}).w}</span>`,()=>ouvreMot(c)];}
   if(n)return ['Conseil : réécouter '+V[0][0].name,()=>ouvreVerset(...V[0])];
   const a=apNow().find(x=>x&&x.id!=='resumeLoop');return a&&['Suite : '+a.t,a.go];
 }

@@ -7,7 +7,8 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 - Alphabet pas à pas : 7 petits groupes de lettres, avec des exercices ; les 28 lettres restent consultables librement
 - Voyelles et signes pas à pas : 4 petits groupes (voyelles courtes, voyelles longues, soukoun et chadda, tanwîn), avec des exercices ; puis des mots à lire
 - Les 114 sourates : texte arabe, phonétique, traduction française
-- Chaque mot en trois temps : écouter, comprendre (syllabes, lettres, règles), puis lire sans aide
+- Chaque mot en trois temps : écouter, comprendre (sens dans le verset, syllabes, lettres, règles), puis lire sans aide
+- Vocabulaire du Coran : le sens des mots, cinq par cinq, en commençant par tes sourates ; d'abord des fiches, puis des questions dans les deux sens ; les mots appris reviennent dans la révision du jour
 - Mots difficiles : un mot marqué « Pas encore » revient le lendemain, puis de moins en moins souvent, et sort de la liste après un mois sans faute
 - Boucles de mémorisation, mode « récite après lui », tajwîd en couleurs
 - Découper un verset en 2, 3 ou 4 parties : là où le récitateur s'arrête, en évitant de séparer deux mots qui vont ensemble
@@ -26,6 +27,7 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 | `index.html` | L'application (écrans, styles, logique) |
 | `data/quran.js` | Texte, phonétique, traduction et minutage des sourates |
 | `data/mots.js` | Minutage réel de chaque mot dans la récitation |
+| `data/sens.txt` | Sens de chaque mot en français, chargé au premier besoin |
 | `letters/` | Prononciation des 28 lettres |
 | `sw.js`, `manifest.webmanifest`, `icon*` | Installation, ouverture immédiate et fonctionnement hors ligne |
 | `outils/empreintes.py` | À lancer avant de publier (voir ci-dessous) |
@@ -49,6 +51,7 @@ Un appui long sur le « ن », en haut de l'accueil, affiche la durée des derni
 
 - Texte arabe : Tanzil (lecture de Hafs)
 - Traduction française : Rachid Maach (QuranEnc)
+- Sens des mots : traduction mot à mot du Dr Usama Nonnenmacher (github.com/DrUsamaN/CoranMot), qu'il autorise dans tout projet islamique, sans la modifier et en citant la source
 - Phonétique : equran.id, relue lettre par lettre d'après le texte arabe (335 versets corrigés), puis passée en écriture française (ch, dj, dh, th, gh, ou)
 - Couleurs du tajwîd : règles de Noor, comparées lettre par lettre à quran-ws/quran-tajweed
 - Récitation : Mishary Rashid Al-Afasy — versets via everyayah.com,
