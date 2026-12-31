@@ -10,10 +10,10 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 - Chaque mot en trois temps : écouter, comprendre (sens dans le verset, syllabes, lettres, règles), puis lire sans aide
 - Lire un verset sans aide : après les mots des leçons, un verset en arabe seul ; l'élève touche les mots qui le bloquent, puis vérifie avec la récitation et la phonétique. Trois paliers : versets courts, plus longs, puis plusieurs de suite. C'est l'élève qui juge
 - Vocabulaire du Coran : le sens des mots, cinq par cinq, en commençant par tes sourates ; d'abord des fiches, puis des questions dans les deux sens ; les mots appris reviennent dans la révision du jour
-- Mots difficiles : un mot marqué « Pas encore » revient le lendemain, puis de moins en moins souvent, et sort de la liste après un mois sans faute
+- Mots difficiles : un mot marqué « Pas encore » revient le lendemain, puis de moins en moins souvent, et sort de la liste après un mois sans faute ; un mot déclaré lu est vérifié une fois, un autre jour
 - Boucles de mémorisation, mode « récite après lui », tajwîd en couleurs
 - Découper un verset en 2, 3 ou 4 parties : là où le récitateur s'arrête, en évitant de séparer deux mots qui vont ensemble
-- Conseil du jour : quand deux lettres ou deux signes sont confondus plusieurs fois, l'accueil propose de les comparer ; sinon, le parcours continue
+- Conseil du jour : quand deux lettres ou deux signes sont confondus plusieurs fois, même à l'intérieur d'un mot, l'accueil propose de les comparer ; sinon, le parcours continue
 - Comparer deux lettres : côte à côte, puis six questions ; les sons proches se travaillent à l'oreille
 - Réciter de mémoire : une sourate n'est marquée mémorisée qu'après avoir été récitée versets cachés, un par un ; c'est l'élève qui juge, Noor n'écoute pas. Les versets où il hésite reviennent dans la révision du jour. Une longue sourate se récite passage par passage
 - Révision du jour : jusqu'à six questions sur ce qui est déjà appris (ce qui est raté revient le lendemain, ce qui est su s'espace), puis une sourate mémorisée à réciter ; une longue sourate se révise passage par passage
