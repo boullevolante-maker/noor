@@ -2097,23 +2097,28 @@ let DISPOPEN=false;          // panneau « Affichage » ouvert
 let SEL={si:-1,n:0,a:-1};   // versets touchés : n=1 un verset (menu ouvert), n=2 une plage
 let CUT={si:-1,k:-1,n:2};   // verset dont le découpage est ouvert
 let PL=null;                 // partie en boucle {s,k,n,p, j0,j1:mots, t0:début dans le verset, dur, url:son prêt, rep, der:dernière position}
-/* où couper : là où le récitateur s'arrête vraiment, sinon à un signe d'arrêt ou là où sa voix retombe ; jamais entre deux mots qui vont
-   ensemble quand on peut l'éviter (« dans … », « seigneur des mondes », « il n'y a de dieu / que Lui »), et en parts à peu près égales */
+/* où couper : là où le récitateur s'arrête vraiment, sinon à un signe d'arrêt ou là où sa voix retombe, et en parts à peu près égales.
+   Deux mots qui vont ensemble restent ensemble (« dans … », « seigneur des mondes », « il n'y a de dieu / que Lui ») : 3 et 4 parties ne
+   sont proposées que si c'est possible, voir cutChoix */
 const CUTLINK=new Set(('في من إلى على عن ما لا لم لن إن أن إنه يا ويا ها أبي ذات ذو ذي ذا كل بين عند قد هل ثم أو إلا غير يوم الذي الذين التي مع حتى إذا لما وما ولا ومن وفي وعلى وإن وأن فلا فما هو هم '
  +'إياك كيف ألم أولم أفلم مما عما كما بما بئس بئسما نعم لئن حين بعد قبل تحت فوق دون مثل أي أيها أيتها لقد لعل كأن كأنما إنما أنما لولا لو سوف لكن ليس كان كانوا اللذين اللاتي هذا هذه ذلك تلك أولئك هي نحن أنا أنت أنتم إني إنا إنهم إنك إنكم أنهم بل أم متى أين').split(' '));
-const CUTS={};
+const CUTS={},nuArabe=x=>x.replace(/[ً-ٰٟۖ-ۭـ]/g,'');
+/* le mot b tient-il à celui d'avant ? une vraie pause ou un signe d'arrêt l'emporte */
+function tient(s,k,b){
+  const w=wordTimes(s,k);if(w&&/[!.]/.test(w.f[b]))return false;
+  const ws=s.a[k][0].split(' '),avant=ws[b-1],p=nuArabe(avant),x=ws[b];
+  return CUTLINK.has(p)||CUTLINK.has(p.replace(/^[وف]/,''))||nuArabe(x)==='إلا'
+    ||(!/^[وفب]?ال/.test(p)&&!/[ًٌٍ]/.test(avant)&&!/^(وَ|فَ)?(بِ|لِ|كَ|وَ|فَ)/.test(x)&&(/[ٍِ]$/.test(x)||/ِين[َ]$/.test(x)));
+}
 function cutWords(s,k,n){
   const key=s.n+':'+k+':'+n;if(CUTS[key])return CUTS[key];
   const ws=s.a[k][0].split(' '),W=ws.length,N=Math.min(n,W),w=wordTimes(s,k);
   const st=w?w.t.concat(w.end+.35):wordFracs(s,k).concat(1).map(x=>x*VDUR[s.n][k]),T=st[W]-st[0],part=T/N;
-  const bare=x=>x.replace(/[ً-ٰٟۖ-ۭـ]/g,'');
   const cost=b=>{ /* couper juste avant le mot b */
-    const p=bare(ws[b-1]),x=ws[b],y=bare(x),f=w?w.f[b]:'';let c=0;
+    const x=ws[b],y=nuArabe(x),f=w?w.f[b]:'';let c=0;
     if(f.includes('!'))c-=.7;
     else{
-      if(CUTLINK.has(p)||CUTLINK.has(p.replace(/^[وف]/,'')))c+=.8;
-      else if(!/^[وفب]?ال/.test(p)&&!/[ًٌٍ]/.test(ws[b-1])&&!/^(وَ|فَ)?(بِ|لِ|كَ|وَ|فَ)/.test(x)&&(/[ٍِ]$/.test(x)||/ِين[َ]$/.test(x)))c+=.8;
-      if(y==='إلا')c+=1;
+      if(tient(s,k,b))c+=y==='إلا'?3:1.3;
       if(/^(علي|إلي|في|من|عن|ل|ب|لدي)(ه|ها|هم|هما|هن|ك|كم|نا|ي)$/.test(y))c+=.5;
     }
     if(/^[وف]َ/.test(x))c-=.15;
@@ -2134,10 +2139,10 @@ function cutWords(s,k,n){
   const c=[0].concat(best[1],W);
   return CUTS[key]=c.slice(0,-1).map((x,i)=>[x,c[i+1]]);
 }
-/* découpages proposés : jamais un morceau minuscule (« mâ » tout seul) */
+/* découpages proposés : en 2 toujours ; en 3 ou 4 sans morceau minuscule (« mâ » tout seul) et sans séparer deux mots qui vont ensemble */
 function cutChoix(s,k){
   const W=s.a[k][0].split(' ').length,w=wordTimes(s,k),court=([a,b])=>w&&(b<W?w.t[b]:w.end+.35)-w.t[a]<.6;
-  return [2,3,4].filter(n=>n<=W&&(n===2||!cutWords(s,k,n).some(court)));
+  return [2,3,4].filter(n=>n<=W&&(n===2||!cutWords(s,k,n).some(P=>court(P)||P[0]&&tient(s,k,P[0]))));
 }
 /* le verset décodé sur le téléphone (on garde le dernier) : {key, x:son, sr:valeurs par seconde} */
 let VERSET=null;
