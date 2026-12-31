@@ -1383,12 +1383,14 @@ function appris(c){if(S.known[c])return;S.known[c]=1;(S.nv=S.nv||{})[c]=[dayNo()
    appris, ce qui n'a jamais été vérifié, puis le plus en retard. À part les erreurs, trois du même genre au plus tant qu'il y a autre chose.
    Ce qui a déjà été vu aujourd'hui attend demain. Moins de trois questions attendent d'être plus nombreuses, sauf une erreur, une nouveauté
    ou un retard aussi long que le délai : on complète alors à trois avec ce qui reviendra le plus tôt. */
+/* deux mots déclarés lus au plus, les plus anciens d'abord */
+const aConfirmer=()=>Object.entries(S.vu||{}).filter(([w,x])=>x[3]<dayNo()&&motCoran(w)).sort((a,b)=>a[1][3]-b[1][3]).slice(0,2).map(x=>'m:'+x[0]);
 function aRevoir(){
   const t=dayNo(),N=S.nv||{},note=c=>{
     const [l,g]=N[c]||[0,0],e=rateN(c),z=t-l-g;
     return l===t?-99:e?20+e+(g===1?10:0):!l?10:z>=0?g===1?15:1+Math.min(8,z/g):z/60;}; // négatif : pas encore l'heure
   const enCours=c=>{const g=genreC(c);return g==='l'?etudie('l',c):g==='v'?etudie('v',+c.slice(2)):g==='a';}; // raté en l'apprenant
-  const K=new Set([...LETTRES28,...HARAKAT.map((_,i)=>'v:'+i),...motsLecons().map(x=>readKey(x.w))].filter(c=>S.known[c]).concat(ratees().filter(enCours),Object.keys(S.dur||{}).filter(motCoran).map(w=>'m:'+w),Object.keys(S.voc||{}).map(w=>'s:'+w)));
+  const K=new Set([...LETTRES28,...HARAKAT.map((_,i)=>'v:'+i),...motsLecons().map(x=>readKey(x.w))].filter(c=>S.known[c]).concat(ratees().filter(enCours),Object.keys(S.dur||{}).filter(motCoran).map(w=>'m:'+w),aConfirmer(),Object.keys(S.voc||{}).map(w=>'s:'+w)));
   const T=shuffle([...K]).map(c=>[c,note(c)]).filter(x=>x[1]>-99).sort((x,y)=>y[1]-x[1]),D=T.filter(x=>x[1]>0),n={},A=[],B=[];
   if(D.length<3){if(!D.some(x=>x[1]>=2&&x[1]!==10))return [];return shuffle(T.slice(0,3).map(x=>x[0]));}
   D.forEach(([c,x])=>{const g=genreC(c);(x>20||(n[g]=(n[g]||0)+1)<4?A:B).push(c);});
@@ -1707,6 +1709,9 @@ function confond(d,b,p,T){
   if(p===b)T.forEach(x=>{const k=paire(d,b,x);if(x!==b&&C[k]&&--C[k][0]<1)delete C[k];});
   else if(Number.isInteger(b)&&Number.isInteger(p)){const k=paire(d,b,p);C[k]=[Math.min((C[k]||[0])[0]+2,6),dayNo()];}
 }
+/* une lettre ratée à une place précise : S.fo['17med']=2, qui baisse à chaque bonne réponse à cette place. On la repose là où elle a été ratée */
+function noterForme(i,pos,ok){const F=S.fo=S.fo||{},c=i+pos;if(!ok)F[c]=2;else if(F[c]&&--F[c]<1)delete F[c];}
+const formesDures=i=>Object.keys(PLACES).filter(p=>(S.fo||{})[i+p]);
 const HP='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 let LN=null;
 const liste=a=>a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0];
@@ -1767,7 +1772,7 @@ const PAS={
     /* à l'oreille, une lettre déjà connue dont le son est proche prend la place d'une voisine */
     const oreille=x=>{const y=jumelle(x);return S.known[y]&&!G.includes(y)?shuffle([x,y,...pick(G,2,[x])]):ch(x);};
     /* puis chacune attachée, au milieu ou à la fin d'un mot, et une au début d'un vrai mot */
-    const place=(x,j)=>({l:x,b:x,t:'place',pos:(j+d)%2&&!DENTS.includes(x)?'fin':'med',ch:ch(x)}),debut=shuffle(L).filter(mot).slice(0,1).map(x=>({l:x,b:x,t:'mot',mot:mot(x),ch:ch(x)}));
+    const place=(x,j)=>({l:x,b:x,t:'place',pos:formesDures(x).find(p=>p==='med'||p==='fin'&&!DENTS.includes(x))||((j+d)%2&&!DENTS.includes(x)?'fin':'med'),ch:ch(x)}),debut=shuffle(L).filter(mot).slice(0,1).map(x=>({l:x,b:x,t:'mot',mot:mot(x),ch:ch(x)}));
     return [...shuffle([...L,...plus]).map(x=>({l:x,b:x,t:'son',ch:oreille(x)})),...shuffle(shuffle(L).map(place).concat(debut))];},
   titre:Q=>Q.t==='son'?`Écoute, puis trouve la ${Q.syl?'syllabe':'lettre'}`:Q.t==='mot'?'Quelle lettre commence ce mot ?':`Où est ${nomL(Q.l)} ?`,
   montre:Q=>Q.t==='son'?reson(Q.syl?'syllabe':'lettre'):Q.t==='mot'?`<small>L'arabe se lit de droite à gauche.</small><span class="ar mot">${Q.mot}</span>`:Q.t==='place'?`<small>${PLACES[Q.pos]}</small>`:'',
@@ -1779,9 +1784,9 @@ const PAS={
     semblables(a,b)?`${a===19?'Formes proches':'Même forme'} : regarde bien les points.`:'Regarde ce qui les distingue, puis écoute-les.',
   /* deux sons proches : tout à l'oreille, le nom de la lettre puis des syllabes. Sinon : à l'oreille, à sa place dans un mot, au début d'un vrai mot */
   duo:(a,b)=>{
-    const q=(l,t,x)=>({l,b:l,t,ch:shuffle([a,b]),...x}),P=shuffle(Object.keys(PLACES).filter(x=>x!=='fin'||!dents(a,b)));
+    const q=(l,t,x)=>({l,b:l,t,ch:shuffle([a,b]),...x}),P=shuffle(Object.keys(PLACES).filter(x=>x!=='fin'||!dents(a,b))),D=(l,j)=>formesDures(l).find(x=>P.includes(x))||P[j];
     return [a,b].flatMap((l,j)=>{const {c,m}=LETTERS[l];
-      return aLOreille(a,b)?[q(l,'son'),...shuffle([0,1,2]).slice(0,2).map(k=>q(l,'son',{syl:[c,k]}))]:[q(l,'son'),q(l,'place',{pos:P[j]}),q(l,m?'mot':'nom',{mot:m})];});},
+      return aLOreille(a,b)?[q(l,'son'),...shuffle([0,1,2]).slice(0,2).map(k=>q(l,'son',{syl:[c,k]}))]:[q(l,'son'),q(l,'place',{pos:D(l,j)}),q(l,m?'mot':'nom',{mot:m})];});},
   apres:g=>{const x=suivG(g+1);return x===undefined?null:[`${reste(x).map(nomL).join(', ')}`,'Groupe suivant',()=>lnNew(x,reste(x))];}},
  v:{G:VG,cle:i=>'v:'+i,nom:i=>bas(HARAKAT[i].n),ar:i=>HARAKAT[i].g,groupe:g=>VGN[g],onglet:'harakat',retour:'Voyelles',un:'Signe',tout:'Tu connais les 11 signes',puis:'Lire des mots',suite:()=>ouvrePas(SUITE.find(x=>x.id&&!pasFini(x))||SUITE[10]),
   entendre:(i,auto)=>playSyl('ب',i,auto),
@@ -1874,14 +1879,14 @@ function Apprendre(){
       LN.Q.forEach((x,j)=>{if(j>=LN.q&&x.t==='son'){x.t=LN.d==='v'?'voir':'nom';if(!LN.duo)x.ch=x.ch.filter(y=>D.G[LN.g].includes(y));}});Apprendre();}; // par écrit, deux lettres du même nom ne se distinguent pas
     view.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{
       if(LN.p===Q.b)return; // déjà trouvé
-      const k=b.dataset.c;LN.p=isNaN(k)?k:+k;const ok=LN.p===Q.b;if(!LN.dite)confond(LN.d,Q.b,LN.p,C.map(x=>x[0]));D.touche(Q,LN.p,ok);lnNote(l,ok);montre();
+      const k=b.dataset.c;LN.p=isNaN(k)?k:+k;const ok=LN.p===Q.b;if(!LN.dite)confond(LN.d,Q.b,LN.p,C.map(x=>x[0]));D.touche(Q,LN.p,ok);if(Q.t==='place'&&!LN.dite)noterForme(Q.l,Q.pos,ok);lnNote(l,ok);montre();
     });
   }
   $('#lnBk').onclick=lnRetour;
 }
 /* une erreur compte une fois ; elle revient aussi dans « Réviser mes erreurs » du quiz */
 function lnNote(l,ok){
-  const c=PAS[LN.d].cle(l);if(!LN.dite)noter(c,ok);
+  const c=PAS[LN.d].cle(l);if(!LN.dite&&!(ok&&LN.rate.has(l)&&rateN(c)<2))noter(c,ok); // ratée dans cette séance : elle reste à revoir demain
   if(!ok){if(!LN.dite)LN.faux=(LN.faux||0)+1;LN.dite=1;LN.rate.add(l);}
   else{
     LN.dite=0;
@@ -3652,16 +3657,24 @@ function motRendu(s,k,j){
     pasEncore(s,k,j);save();MOT.t=1;MOT.h=0;toast('Ce mot reviendra demain dans ta révision');}));
   on('mOui',()=>{
     const fini=()=>W.every(x=>(S.mots||{})[x]),avant=fini();
-    S.mots=S.mots||{};S.mots[I.w]=1;if(motCoran(I.w))noter('m:'+I.w,true);save();
+    declareLu(s,k,j);save();
     if(!avant&&fini())toast(`Verset ${k+1} lu en entier, bravo !`);
     suiv();
   });
   on('wPrev',()=>{if(j>0)openWord(s,k,j-1);else if(k>0)openWord(s,k-1,s.a[k-1][0].split(' ').length-1);});
   on('wNext',suiv);
 }
+/* « J'ai su le lire » : S.mots[mot]=1. Une question le confirmera un autre jour (S.vu[mot]=[sourate, verset, rang, jour], voir aRevoir) ; ensuite
+   S.mots[mot]=2 et il n'est plus demandé. Vingt mots en attente au plus ; ni les mots d'une syllabe, ni les noms d'Allah, ni les mots des leçons */
+function declareLu(s,k,j){
+  const w=s.a[k][0].split(' ')[j],M=S.mots=S.mots||{},V=S.vu=S.vu||{};
+  if((S.dur||{})[w])noter('m:'+w,true);
+  else if(M[w]!==2&&!V[w]&&Object.keys(V).length<20&&!ISOLEES.includes(w)&&sansNom(w)&&!motLecon(w)&&arSyllables(w).length>1)V[w]=[s.n,k,j,dayNo()];
+  M[w]=M[w]||1;
+}
 /* un mot qui bloque : il revient demain dans la révision */
 function pasEncore(s,k,j){
-  const w=s.a[k][0].split(' ')[j],c='m:'+w,x=(S.nv||{})[c];if(S.mots)delete S.mots[w];(S.dur=S.dur||{})[w]=[s.n,k,j];
+  const w=s.a[k][0].split(' ')[j],c='m:'+w,x=(S.nv||{})[c];if(S.mots)delete S.mots[w];if(S.vu)delete S.vu[w];(S.dur=S.dur||{})[w]=[s.n,k,j];
   if(!x||x[0]!==dayNo()||x[1]>1)noter(c,false); // une fois par jour, même s'il s'entraîne longtemps
 }
 
@@ -3722,7 +3735,7 @@ function Lire(){
   const fini=ok=>()=>{
     if(Date.now()-LI.t<350)return; // deux touchers trop rapprochés
     (S.lv=S.lv||{})[x.id]=[dayNo(),ok?1:0];
-    if(ok){S.mots=S.mots||{};new Set(x.K.flatMap(k=>s.a[k][0].split(' '))).forEach(w=>{S.mots[w]=1;if(motCoran(w))noter('m:'+w,true);});}
+    if(ok)x.K.forEach(k=>s.a[k][0].split(' ').forEach((w,j,W)=>{if(W.indexOf(w)===j)declareLu(s,k,j);}));
     else B.forEach(y=>pasEncore(s,...y.split(':').map(Number)));
     LI.F.push([x,ok]);S.ap=Object.assign({},S.ap,{at:Date.now()});save();va();};
   view.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const y=b.dataset.b;if(!B.delete(y))B.add(y);maj();});
@@ -3875,6 +3888,11 @@ const ratees=()=>[...errLetters(),...Object.keys(S.rat||{}).filter(c=>{const [g,
 const poids=c=>1+(((typeof c==='number'?S.err:S.rat)||{})[c]||0)*3;
 function noter(c,ok){
   if(c==null)return;
+  const w=typeof c==='string'&&c[0]==='m'?c.slice(2):'',v=w&&!(S.dur||{})[w]&&(S.vu||{})[w];
+  if(v){ // un mot déclaré lu : confirmé, ou bien il rejoint les mots difficiles
+    delete S.vu[w];if(ok){(S.mots=S.mots||{})[w]=2;return;}
+    if(S.mots)delete S.mots[w];(S.dur=S.dur||{})[w]=v.slice(0,3);
+  }
   const E=typeof c==='number'?S.err=S.err||{}:S.rat=S.rat||{},e=E[c]||0;
   if(!ok)E[c]=Math.min(e+2,6);else if(e>1)E[c]=e-1;else delete E[c];
   const m=typeof c==='string'&&c[0]==='m'&&motCoran(c.slice(2));
@@ -3891,10 +3909,10 @@ const enGrand=(t,c='')=>`<span class="ar mot ${c}" lang="ar">${t}</span>`,petit=
 /* --- lettres : deux choix ressemblent à la bonne réponse --- */
 const LETTRES28=[...Array(28).keys()];
 function qLettre(type,i){
-  const X=LETTERS[i],[pos,ou]=hasard(Object.entries(PLACES));
+  const X=LETTERS[i],D=type==='frm'?formesDures(i):[],pos=hasard(D.length?D:Object.keys(PLACES)),ou=PLACES[pos];
   const O=[...new Set([i,...pick(GROUPES.find(G=>G.includes(i)),2,[i]),...pick(LETTRES28,3,[i])])].slice(0,4);
   const ar=x=>type==='frm'?forms(LETTERS[x])[pos]:LETTERS[x].c,dit=x=>`${LETTERS[x].n} : ${type==='frm'?traitA(x,pos):TRAITS[x][0]}.`,ec=`<button class="btn soft ec" id="say">${JOUER}Écouter</button>`;
-  return {id:type+i,c:i,lettre:X,duo:['l',o=>o.x],titre:type==='l2n'?'Comment s\'appelle cette lettre ?':type==='n2l'?`Où est ${X.n} ?`:'Quelle lettre est-ce ?',
+  return {id:type+i,c:i,lettre:X,...(type==='frm'?{pos}:{}),duo:['l',o=>o.x],titre:type==='l2n'?'Comment s\'appelle cette lettre ?':type==='n2l'?`Où est ${X.n} ?`:'Quelle lettre est-ce ?',
     vu:type==='n2l'?ec:type==='l2n'?enGrand(X.c)+ec:petit(ou)+enGrand(ar(i)),say:()=>playLetter(X.c,X.ar),
     forme:type==='n2l'?'c4':'lat c4',opts:shuffle(O).map(x=>({x,ok:x===i,h:type==='n2l'?LETTERS[x].c:LETTERS[x].n})),
     dit:o=>expl([[...BON,ar(i),dit(i)],[...TOI,ar(o.x),dit(o.x)]]),rq:type==='n2l'?X.n:ar(i),ra:type==='n2l'?X.c:X.n};
@@ -3925,8 +3943,8 @@ function pieges(x){
   S0.forEach((y,j)=>{
     const m=SYLR.exec(y);if(!m||x.sy.length!==S0.length||(!j&&x.w[0]==='ا'))return;
     const [,a,v,z]=m,V=VLONG.includes(v)?VLONG:VCOURT,i=V.indexOf(v),der=j===S0.length-1,tan=der&&z==='n'&&/[ًٌٍ]/.test(x.sy[j][0]),double=!der&&z&&S0[j+1].startsWith(z)&&/ّ/.test(x.sy[j+1][0]);
-    if(!/^[yw]/.test(z)){V.forEach((w,k)=>{if(k!==i)T.push({j,g:'v',f:()=>[a+w+z],s:tan?5+i:i+(V===VLONG?8:0)});});
-      if(des('madd')&&!z)T.push({j,g:'l',f:()=>[a+(V===VLONG?VCOURT:VLONG)[i]],s:V===VLONG?8+i:i});}
+    if(!/^[yw]/.test(z)){V.forEach((w,k)=>{if(k!==i)T.push({j,g:'v',f:()=>[a+w+z],s:tan?5+i:i+(V===VLONG?8:0),pr:tan?5+k:k+(V===VLONG?8:0)});});
+      if(des('madd')&&!z)T.push({j,g:'l',f:()=>[a+(V===VLONG?VCOURT:VLONG)[i]],s:V===VLONG?8+i:i,pr:V===VLONG?i:8+i});}
     if(double)T.push({j,g:'d',f:()=>[a+v],s:4,sy:j+1});
     else if(des('soukoun')&&z&&!tan)T.push({j,g:'s',f:()=>[a+v,z+'a'],s:3});
   });
@@ -3957,12 +3975,14 @@ function qMot(x,genre){
 }
 /* un mot d'une sourate marqué « Pas encore » : S.dur[mot]=[sourate, verset, rang], là où il a été touché. Il revient le lendemain, puis de
    moins en moins souvent, et sort de la liste quand il est lu juste pendant près d'un mois (voir noter) */
-function motCoran(w){const [n,k,j]=(S.dur||{})[w]||[],s=SURAHS.find(x=>x.n===n);return s&&s.a[k]&&s.a[k][0].split(' ')[j]===w?{s,k,j}:null;}
+function motCoran(w){const [n,k,j]=(S.dur||{})[w]||(S.vu||{})[w]||[],s=SURAHS.find(x=>x.n===n);return s&&s.a[k]&&s.a[k][0].split(' ')[j]===w?{s,k,j}:null;}
 const lueEn=(s,k,j)=>{const I=motInfos(s,k,j);return {w:I.w,sy:I.sy,r:I.sy.map(x=>x[1]).join('-'),dit:I.dit};};
 /* le lire, ou le retrouver ; les mauvaises réponses sont des mots de la même sourate qui lui ressemblent */
 function qCoran(w,genre=hasard(['lire','trouver'])){
   const {s,k,j}=motCoran(w),x=lueEn(s,k,j),a=baseLetters(w),vu=new Set([w,...ISOLEES]),P=[],F=[x];
   s.a.forEach((v,y)=>v[0].split(' ').forEach((m,z)=>{if(vu.has(m)||!sansNom(m))return;vu.add(m);const b=baseLetters(m);P.push([y,z,b.filter((c,i)=>c===a[i]).length*2-Math.abs(b.length-a.length)+Math.random()]);}));
+  /* d'abord de vrais mots d'autres sourates avec les mêmes lettres : il faut alors lire les signes */
+  const l=a.join('');for(const y of shuffle(zoneQuiz()))for(const v of y.a)for(const m of v[0].split(' '))if(F.length<3&&!vu.has(m)&&baseLetters(m).join('')===l&&sansNom(m)){const z={w:m,r:arSyllables(m).map(z=>z[1]).join('-')};if(!F.some(f=>f.r===z.r)){vu.add(m);F.push(z);}}
   for(const y of [...P.sort((p,q)=>q[2]-p[2]).slice(0,12).map(p=>lueEn(s,p[0],p[1])),...voisins(x,'r')])if(F.length<4&&!F.some(z=>z.r===y.r||z.w===y.w))F.push(y);
   const lire=genre==='lire',O=shuffle(F),long=O.some(y=>y.r.length>13);
   return {id:w+genre,c:'m:'+w,titre:lire?'Comment se lit ce mot ?':`Où est ${lis(x.r)} ?`,vu:(lire?enGrand(w):'')+petit(refV(s,k)),forme:lire?'lat '+(long?'long':'c4'):'mo c4',
@@ -4044,7 +4064,7 @@ function familles(){
   return F;
 }
 function qRevoir(c){
-  if(typeof c==='number')return qLettre(hasard(['l2n','n2l','frm']),c);
+  if(typeof c==='number')return qLettre(formesDures(c).length?'frm':hasard(['l2n','n2l','frm']),c); // ratée attachée : on la redemande attachée
   const [g,x,k]=c.split(':'),m=motLecon(x);
   return g==='v'?qSigne(+x):g==='m'?qCoran(x):g==='s'?qSens(motVoc(x)):g==='r'?hasard([y=>qMot(y,'lire'),y=>qMot(y,'ecoute'),...(motsACompo().includes(m)?[qCompose]:[])])(m):
     qVerset(hasard(+k?['nxt','gap','whs']:['gap','whs']),null,[SURAHS.find(s=>s.n===+x),+k]);
@@ -4147,7 +4167,14 @@ function choisis(Q,z,rep){
   z.innerHTML=`<div class="ch ${Q.forme}" ${/lat/.test(Q.forme)?'':'lang="ar"'}>${Q.opts.map((x,j)=>`<button class="opt" data-j="${j}">${x.h}</button>`).join('')}</div>`;
   const B=[...z.querySelectorAll('.opt')];let fait=false;
   B.forEach((b,j)=>b.onclick=()=>{if(fait)return;fait=true;const o=Q.opts[j];b.classList.add(o.ok?'ok':'ko');if(!o.ok)B[Q.opts.findIndex(x=>x.ok)].classList.add('ok');
-    if(Q.duo){const [d,cle]=Q.duo;Q.pris=[d,cle(Q.opts.find(x=>x.ok)),cle(o)];confond(...Q.pris,Q.opts.map(cle));}rep(!!o.ok,o.ok?'':Q.dit(o));});
+    if(Q.duo){const [d,cle]=Q.duo;Q.pris=[d,cle(Q.opts.find(x=>x.ok)),cle(o)];confond(...Q.pris,Q.opts.map(cle));}signeDuMot(Q,o);if(Q.pos)noterForme(Q.c,Q.pos,!!o.ok);rep(!!o.ok,o.ok?'':Q.dit(o));});
+}
+/* un mot lu avec un seul signe faux : l'erreur compte aussi pour ce signe (et la paire confondue), s'il est déjà étudié */
+function signeDuMot(Q,o){
+  const seul=x=>x.y&&x.y.P&&x.y.P.length===1&&x.y.P[0];
+  if(o.ok){new Map(Q.opts.map(seul).filter(q=>q&&q.pr!==undefined).map(q=>[paire('v',q.s,q.pr),q])).forEach(q=>confond('v',q.s,q.s,[q.pr]));return;}
+  const q=seul(o);if(!q||!etudie('v',q.s))return;
+  noter('v:'+q.s,false);if(q.pr!==undefined&&etudie('v',q.pr)){confond('v',q.s,q.pr);Q.pris=['v',q.s,q.pr];}
 }
 /* répondre en assemblant : on touche les syllabes l'une après l'autre ; toucher le mot enlève la dernière */
 function compose(Q,z,rep){
