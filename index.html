@@ -1358,7 +1358,7 @@ function Alphabet(){
     body.innerHTML=`<section class="card cont" id="pas" aria-label="Apprendre pas à pas"></section><h3>Les 28 lettres</h3>
     <div class="grid">${LETTERS.map((L,i)=>`<button class="tile" data-i="${i}"><span class="g">${L.c}</span><span class="nm">${L.n}</span></button>`).join('')}</div>
     <div class="tip">Elles se lisent de droite à gauche. Touche une lettre pour voir ses formes, sa prononciation et des exemples. Marque-la comme « connue » quand tu la maîtrises.</div>
-    <p class="foot">Voix des lettres : Rafik, enregistrements du logiciel libre KLettres (KDE, licence GPL).<br>Minutage des mots : quran-align, Colin Fair (CC BY 4.0), adapté.</p>${VOIXSYL}`;
+    <p class="foot">Voix des lettres : Rafik, enregistrements du logiciel libre KLettres (KDE, licence GPL).<br>Minutage des mots : quran-align, Colin Fair, et Quran Word Timings (CC BY 4.0), adaptés. Signes d'arrêt : Tanzil.</p>${VOIXSYL}`;
     body.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const i=+t.dataset.i;playLetter(LETTERS[i].c,LETTERS[i].ar);openLetter(i);});
     GSEL=undefined;refreshTiles();
   }else if(alphaTab==='formes'){
@@ -1741,7 +1741,7 @@ function Surahs(){
 let R={tr:true,fr:true,memo:0};
 /* ---- audio storage (IndexedDB, best effort) ---- */
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('noor',1);r.onupgradeneeded=()=>r.result.createObjectStore('audio');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
-async function aGet(n){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('audio').objectStore('audio').get(n);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);});}catch(e){return MEMREC[n]||null;}}
+async function aGet(n){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('audio').objectStore('audio').get(n);q.onsuccess=()=>res(q.result||MEMREC[n]||null);q.onerror=()=>res(MEMREC[n]||null);});}catch(e){return MEMREC[n]||null;}}
 async function aPut(n,v){MEMREC[n]=v;try{const d=await idb();await new Promise(res=>{const t=d.transaction('audio','readwrite');t.objectStore('audio').put(v,n);t.oncomplete=res;t.onerror=res;});}catch(e){}}
 async function aDel(n){delete MEMREC[n];try{const d=await idb();d.transaction('audio','readwrite').objectStore('audio').delete(n);}catch(e){}}
 const MEMREC={};
@@ -1786,7 +1786,7 @@ async function vbuf(n,k){
   if(VLOAD[key])return VLOAD[key];
   return VLOAD[key]=(async()=>{
     let r=null;
-    for(let t=0;t<3;t++){try{r=await fetch(EA+pad3(n)+pad3(k)+'.mp3');if(r.ok)break;}catch(e){}await new Promise(z=>setTimeout(z,700*(t+1)));}
+    for(let t=0;t<3;t++){try{r=await fetch(EA+pad3(n)+pad3(k)+'.mp3');if(r.ok)break;}catch(e){}if(navigator.onLine===false)break;await new Promise(z=>setTimeout(z,700*(t+1)));}
     if(!r||!r.ok)throw new Error('verset');
     const b=new Blob(cleanMp3(await r.arrayBuffer()),{type:'audio/mpeg'});
     if(!b.size)throw new Error('vide');
@@ -1929,15 +1929,16 @@ function wordFracs(s,k){
   let acc=0;return WF[key]=wt.map(x=>{const f=acc/tot;acc+=x;return f;});
 }
 /* minutage réel des mots (data/mots.js), en secondes depuis le début du verset :
-   {t:[début de chaque mot], end:fin du dernier, ap:[début estimé ?]}. null si on ne l'a pas : on estime alors. */
+   {t:[début de chaque mot], end:fin du dernier, f:[drapeaux, voir mots.js], h:[son partagé avec le mot d'avant]}.
+   null si on ne l'a pas : on estime alors. */
 const WT={};
 function wordTimes(s,k){
   const key=s.n+':'+k;if(key in WT)return WT[key];
   let r=null;
   try{
     const row=typeof QMOTS!=='undefined'&&QMOTS[s.n-1],v=row&&row[k];
-    if(v){let p=0;const ap=[],t=v.split(' ').map(x=>{const a=x[0]==='~';ap.push(a);p+=parseInt(a?x.slice(1):x,36);return p/100;});
-      if(t.length===s.a[k][0].split(' ').length+1)r={end:t[t.length-1],t:t.slice(0,-1),ap};}
+    if(v){let p=0;const f=[],h=[],t=v.split(' ').map(x=>{const m=/^([!_.~]*)(\w+)(?:-(\w+))?$/.exec(x);f.push(m[1]);h.push(m[3]?parseInt(m[3],36)/100:0);p+=parseInt(m[2],36);return p/100;});
+      if(t.length===s.a[k][0].split(' ').length+1)r={end:t[t.length-1],t:t.slice(0,-1),f,h};}
   }catch(e){}
   return WT[key]=r;
 }
@@ -1967,7 +1968,10 @@ let LASTK=-1;
 function rafTick(){
   try{
     const sur=(LOOP.on&&LOOP.s)||SURAHS.find(x=>x.n===RECN);
-    if(sur&&!CAL&&document.querySelector('.ayah')){
+    if(PL){
+      const t=LPA.currentTime,w=wordTimes(PL.s,PL.k);
+      if(PL.url&&!LPA.paused&&t<PL.dur)lightAt(PL.s,PL.k,Math.max(w?w.t[PL.j0]:0,Math.min(w&&w.t[PL.j1]?w.t[PL.j1]-.01:1e9,PL.t0+t-RETARD)),VDUR[PL.s.n][PL.k],true);else clearLit();
+    }else if(sur&&!CAL&&document.querySelector('.ayah')){
       if(LOOP.on&&BL&&!LPA.paused){
         const e=blEntry(LPA.currentTime);
         if(e&&e.kind==='v'&&SURAHS[e.si]===sur)lightAt(sur,e.k,LPA.currentTime-e.t0,e.t1-e.t0,true);
@@ -2025,9 +2029,8 @@ function noSleep(on){
 /* ---- loop engine ---- */
 let LOOP={on:false},LOOPHOLD=false;
 let LP={from:0,to:null,reps:3,rate:0.75,pause:1.2,src:'tts',echo:false,each:false,after:'repeat'};
-/* ✂️ boucle d'une partie de verset (apprentissage) : le verset est découpé en 2, 3 ou 4 parties
-   (par groupes de mots, minutage estimé comme pour la surbrillance des mots) et la partie choisie
-   tourne en boucle jusqu'à ce qu'on l'arrête. */
+/* ✂️ boucle d'une partie de verset (apprentissage) : le verset est découpé en 2, 3 ou 4 parties, par groupes de mots, et la partie
+   choisie tourne en boucle jusqu'à ce qu'on l'arrête. Elle a son propre petit fichier, voir startPart(). */
 /* Trois modes prêts à l'emploi + réglages personnalisés. Les choix de l'écran (S.lp) sont séparés
    de LP (la boucle qui tourne) : LP ne change qu'au lancement. */
 const MODES={
@@ -2093,81 +2096,127 @@ function syncGo(){
 let DISPOPEN=false;          // panneau « Affichage » ouvert
 let SEL={si:-1,n:0,a:-1};   // versets touchés : n=1 un verset (menu ouvert), n=2 une plage
 let CUT={si:-1,k:-1,n:2};   // verset dont le découpage est ouvert
-let PL=null;                 // boucle partielle en cours {s,k,n,p,j0,j1,t0,t1,rep,hold,gap,iv,to}
-/* où couper : au plus près de parts égales en durée, mais jamais entre deux mots qui vont ensemble
-   (« dans … », « seigneur des mondes ») quand on peut l'éviter, et de préférence avant « et … » */
-const CUTLINK=new Set('في من إلى على عن ما لا لم لن إن أن إنه يا ويا ها أبي ذات ذو ذي ذا كل بين عند قد هل ثم أو إلا غير يوم الذي الذين التي مع حتى إذا لما وما ولا ومن وفي وعلى وإن وأن فلا فما هو هم'.split(' '));
-const CUTS={};
+let PL=null;                 // partie en boucle {s,k,n,p, j0,j1:mots, t0:début dans le verset, dur, url:son prêt, rep, der:dernière position}
+/* où couper : là où le récitateur s'arrête vraiment, sinon à un signe d'arrêt ou là où sa voix retombe, et en parts à peu près égales.
+   Deux mots qui vont ensemble restent ensemble (« dans … », « seigneur des mondes », « il n'y a de dieu / que Lui ») : 3 et 4 parties ne
+   sont proposées que si c'est possible, voir cutChoix */
+const CUTLINK=new Set(('في من إلى على عن ما لا لم لن إن أن إنه يا ويا ها أبي ذات ذو ذي ذا كل بين عند قد هل ثم أو إلا غير يوم الذي الذين التي مع حتى إذا لما وما ولا ومن وفي وعلى وإن وأن فلا فما هو هم '
+ +'إياك كيف ألم أولم أفلم مما عما كما بما بئس بئسما نعم لئن حين بعد قبل تحت فوق دون مثل أي أيها أيتها لقد لعل كأن كأنما إنما أنما لولا لو سوف لكن ليس كان كانوا اللذين اللاتي هذا هذه ذلك تلك أولئك هي نحن أنا أنت أنتم إني إنا إنهم إنك إنكم أنهم بل أم متى أين').split(' '));
+const CUTS={},nuArabe=x=>x.replace(/[ً-ٰٟۖ-ۭـ]/g,'');
+/* le mot b tient-il à celui d'avant ? une vraie pause ou un signe d'arrêt l'emporte */
+function tient(s,k,b){
+  const w=wordTimes(s,k);if(w&&/[!.]/.test(w.f[b]))return false;
+  const ws=s.a[k][0].split(' '),avant=ws[b-1],p=nuArabe(avant),x=ws[b];
+  return CUTLINK.has(p)||CUTLINK.has(p.replace(/^[وف]/,''))||nuArabe(x)==='إلا'
+    ||(!/^[وفب]?ال/.test(p)&&!/[ًٌٍ]/.test(avant)&&!/^(وَ|فَ)?(بِ|لِ|كَ|وَ|فَ)/.test(x)&&(/[ٍِ]$/.test(x)||/ِين[َ]$/.test(x)));
+}
 function cutWords(s,k,n){
   const key=s.n+':'+k+':'+n;if(CUTS[key])return CUTS[key];
   const ws=s.a[k][0].split(' '),W=ws.length,N=Math.min(n,W),w=wordTimes(s,k);
-  const st=w?w.t.concat(w.end):wordFracs(s,k).concat(1),T=st[W]-st[0],part=T/N;
-  const bare=x=>x.replace(/[ً-ٰٟۖ-ۭـ]/g,'');
+  const st=w?w.t.concat(w.end+.35):wordFracs(s,k).concat(1).map(x=>x*VDUR[s.n][k]),T=st[W]-st[0],part=T/N;
   const cost=b=>{ /* couper juste avant le mot b */
-    const p=bare(ws[b-1]),x=ws[b];let c=0;
-    if(w&&w.ap[b])c+=2;
-    if(CUTLINK.has(p)||CUTLINK.has(p.replace(/^[وف]/,'')))c+=0.8;
-    else if(!/^[وفب]?ال/.test(p)&&!/[ًٌٍ]/.test(ws[b-1])&&(/[ٍِ]$/.test(x)||bare(x)==='أبي'||/ِين[َ]$/.test(x)))c+=0.8;
-    if(/^[وف]َ/.test(x))c-=0.15;
-    if(/^(علي|إلي|في|من|عن|ل|ب|لدي)(ه|ها|هم|هما|هن|ك|كم|نا|ي)$/.test(bare(x)))c+=0.5;
+    const x=ws[b],y=nuArabe(x),f=w?w.f[b]:'';let c=0;
+    if(f.includes('!'))c-=.7;
+    else{
+      if(tient(s,k,b))c+=y==='إلا'?3:1.3;
+      if(/^(علي|إلي|في|من|عن|ل|ب|لدي)(ه|ها|هم|هما|هن|ك|كم|نا|ي)$/.test(y))c+=.5;
+    }
+    if(/^[وف]َ/.test(x))c-=.15;
+    if(f.includes('.'))c-=.35;
+    if(f.includes('_'))c-=.08;
+    if(f.includes('~'))c+=.6;
     return c;
   };
+  const court=d=>.5*Math.max(0,1-d/1.3); // moins de 1,3 s : trop court pour s'exercer
   let best=null;
-  /* W versets de 128 mots au plus, 4 parties : programmation dynamique directe */
+  /* versets de 128 mots au plus, 4 parties : programmation dynamique directe */
   const D=[{0:[0,[]]}];
   for(let p=1;p<N;p++){const cur={};
-    for(let b=p;b<=W-(N-p);b++){const pos=Math.abs((st[b]-st[0])-p*part)/part+cost(b);
-      for(const a in D[p-1]){if(+a>=b)continue;const v=D[p-1][a][0]+pos;if(!cur[b]||v<cur[b][0])cur[b]=[v,D[p-1][a][1].concat(b)];}}
+    for(let b=p;b<=W-(N-p);b++){const pos=Math.abs((st[b]-st[0])-p*part)/part+cost(b)+(p===N-1?court(st[W]-st[b]):0);
+      for(const a in D[p-1]){if(+a>=b)continue;const v=D[p-1][a][0]+pos+court(st[b]-st[a]);if(!cur[b]||v<cur[b][0])cur[b]=[v,D[p-1][a][1].concat(b)];}}
     D.push(cur);}
   for(const a in D[N-1])if(!best||D[N-1][a][0]<best[0])best=D[N-1][a];
   const c=[0].concat(best[1],W);
   return CUTS[key]=c.slice(0,-1).map((x,i)=>[x,c[i+1]]);
 }
-/* début et fin d'un groupe de mots dans le lecteur */
-function partTimes(s,k,j0,j1){
-  const m=REC.marks,st=m[k],nx=(k+1<m.length)?m[k+1]:(isFinite(PLAYER.duration)&&PLAYER.duration>st?PLAYER.duration:st+((QDATA.vdur[s.n]||[])[k]||5));
-  const w=REC.builtin&&wordTimes(s,k);
-  if(w){const W=w.t.length;return [j0<=0?st:st+w.t[j0]-0.04,j1>=W?Math.min(nx-0.04,st+w.end+0.35):st+w.t[j1]-0.03];}
-  const d=Math.max(0.5,(nx-0.35)-st),fr=wordFracs(s,k),nw=fr.length;
-  const t0=j0<=0?st:st+fr[j0]*d-0.12;
-  const t1=j1>=nw?nx:st+fr[j1]*d+0.15;
-  return [Math.max(0,t0),t1];
+/* découpages proposés : en 2 toujours ; en 3 ou 4 sans morceau minuscule (« mâ » tout seul) et sans séparer deux mots qui vont ensemble */
+function cutChoix(s,k){
+  const W=s.a[k][0].split(' ').length,w=wordTimes(s,k),court=([a,b])=>w&&(b<W?w.t[b]:w.end+.35)-w.t[a]<.6;
+  return [2,3,4].filter(n=>n<=W&&(n===2||!cutWords(s,k,n).some(P=>court(P)||P[0]&&tient(s,k,P[0]))));
 }
-function startPart(s,k,n,p){
-  if(!REC||!calibrated()){toast('Le découpage a besoin de la récitation de Mishary Al-Afasy');return;}
-  if(audioNotReady())return;
+/* le verset décodé sur le téléphone (on garde le dernier) : {key, x:son, sr:valeurs par seconde} */
+let VERSET=null;
+async function versetSon(s,k){
+  const key=s.n+':'+k;if(VERSET&&VERSET.key===key)return VERSET;
+  moteur();const b=await decodeBuf(await new Response(await vbuf(s.n,k+1)).arrayBuffer());
+  let x=b.getChannelData(0);if(b.numberOfChannels>1){const y=b.getChannelData(1);x=x.map((v,i)=>(v+y[i])/2);}
+  return VERSET={key,x,sr:b.sampleRate};
+}
+/* l'instant le plus calme à moins de r secondes de t */
+function calme({x,sr},t,r){
+  const n=Math.round(sr*.02);let min=Infinity,ou=t;
+  for(let d=-r;d<=r;d+=.005){const i=Math.round((t+d)*sr)-(n>>1);if(i<0||i+n>x.length)continue;let e=0;for(let j=i;j<i+n;j+=3)e+=x[j]*x[j];if(e<min){min=e;ou=t+d;}}
+  return ou;
+}
+/* bords de la partie, en secondes : [début, fin, fondu d'entrée, fondu de sortie]. Un son partagé par deux mots (« hablum-mim ») s'entend
+   en entier des deux côtés : la partie d'avant finit après lui, celle d'après commence avant lui. */
+const RETARD=.03; // le décodeur MP3 ajoute un court silence au début
+function partBords(V,s,k,j0,j1){
+  const w=wordTimes(s,k),W=s.a[k][0].split(' ').length,fin=V.x.length/V.sr,fr=w?null:wordFracs(s,k),arret=j=>w&&w.f[j].includes('!');
+  const bord=(j,h)=>calme(V,w?w.t[j]-(h?w.h[j]:0)+RETARD:fr[j]*Math.max(.5,fin-.35),w?.05:.15);
+  const a=j0<=0?[0,.005]:arret(j0)?[bord(j0,1)-.02,.02]:[bord(j0,1)-.045,.045];
+  const b=j1>=W?[fin,.05]:arret(j1)?[bord(j1),.09]:w&&w.h[j1]?[bord(j1)+.02,.08]:[bord(j1)+.06,.09];
+  return [Math.max(0,a[0]),Math.min(fin,b[0]),a[1],b[1]];
+}
+/* le morceau de son, adouci à ses deux bords */
+function extrait({x,sr},[a,b,fa,fb]){
+  const d=x.slice(Math.round(a*sr),Math.round(b*sr)),n=d.length,na=Math.min(n,Math.round(fa*sr)),nb=Math.min(n,Math.round(fb*sr)),doux=z=>(1-Math.cos(Math.PI*z))/2;
+  for(let i=0;i<na;i++)d[i]*=doux(i/na);
+  for(let i=1;i<=nb;i++)d[n-i]*=doux(i/nb);
+  return d;
+}
+/* le morceau, puis son silence : un seul petit fichier (WAV mono) que le lecteur répète */
+function partFichier(V,B,silence){
+  const e=extrait(V,B),sr=V.sr,n=e.length,t=2*(n+Math.round(silence*sr)),o=new ArrayBuffer(44+t),v=new DataView(o),d=new Int16Array(o,44),mot=(p,m)=>[...m].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
+  mot(0,'RIFF');v.setUint32(4,36+t,true);mot(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,2*sr,true);v.setUint16(32,2,true);v.setUint16(34,16,true);mot(36,'data');v.setUint32(40,t,true);
+  for(let i=0;i<n;i++)d[i]=Math.max(-1,Math.min(1,e[i]))*32767;
+  return new Blob([o],{type:'audio/wav'});
+}
+async function startPart(s,k,n,p){
   stopLoop();
-  const [j0,j1]=cutWords(s,k,n)[p],[t0,t1]=partTimes(s,k,j0,j1);
-  PL={s,k,n,p,j0,j1,t0,t1,rep:0,hold:false,gap:false,iv:null,to:null};
-  keepAwake(true);noSleep(true);kickRaf();
-  PLAYER.playbackRate=AUDRATE[curCfg().rate]||1;partGo();
-  PL.iv=setInterval(partTick,20);
-  markCut();updMini();
-}
-function partGo(){
-  if(!PL)return;PL.gap=false;
-  try{PLAYER.currentTime=PL.t0;}catch(e){}
-  const pr=PLAYER.play();if(pr&&pr.catch)pr.catch(err=>{if(!PL||PL.hold||(err&&err.name==='AbortError'))return;stopPart();toast(REC&&REC.err?'La récitation ne se charge pas : vérifie la connexion internet':'Lecture impossible');});
-}
-function partTick(){
-  if(!PL||PL.hold||PL.gap)return;
-  const t=PLAYER.currentTime;
-  if(t>=PL.t1||PLAYER.ended){
-    PLAYER.pause();PL.rep++;PL.gap=true;updMini();
-    PL.to=setTimeout(partGo,Math.max(300,(curCfg().pause||1.2)*1000));
-  }else if(t<PL.t0-0.5||t>PL.t1+1){partGo();}   // la lecture a sauté ailleurs : on revient sur la partie
+  const [j0,j1]=cutWords(s,k,n)[p],me=PL={s,k,n,p,j0,j1,rep:0,der:0,url:null};
+  keepAwake(true);noSleep(true);markCut();updMini();
+  try{LPA.loop=false;LPA.src=SILENT_URI;const q=LPA.play();if(q&&q.catch)q.catch(()=>{});}catch(e){} // débloque le son pendant le toucher
+  try{
+    const V=await versetSon(s,k);if(PL!==me)return;
+    const B=partBords(V,s,k,j0,j1),c=curCfg(),v=AUDRATE[c.rate]||1;
+    Object.assign(me,{t0:B[0],dur:B[1]-B[0],url:URL.createObjectURL(partFichier(V,B,Math.max(.3,c.pause||1.2)*v))});
+    LPA.src=me.url;LPA.loop=true;LPA.playbackRate=v;try{LPA.preservesPitch=true;}catch(e){}
+    partMeta();updMini();await LPA.play();
+  }catch(e){
+    if(PL!==me||(e&&e.name==='AbortError'))return;
+    if(e&&e.name==='NotAllowedError'){updMini();toast('Touche ▶ pour lancer le son');return;}
+    stopPart();toast(navigator.onLine===false?'Pas de réseau : ce verset n\'est pas sur ton téléphone':'La récitation ne se charge pas : vérifie la connexion internet');
+  }
 }
 function partPause(){
   if(!PL)return;
-  if(PL.hold){PL.hold=false;partGo();}
-  else{PL.hold=true;clearTimeout(PL.to);PL.gap=false;PLAYER.pause();}
+  if(!PL.url)stopPart();else if(LPA.paused)LPA.play().catch(()=>{});else LPA.pause();
   updMini();
 }
 function stopPart(){
   if(!PL)return;
-  clearInterval(PL.iv);clearTimeout(PL.to);PL=null;
-  try{PLAYER.pause();}catch(e){}
-  keepAwake(false);noSleep(false);markCut();updMini();
+  const u=PL.url;PL=null;
+  try{LPA.pause();LPA.loop=false;}catch(e){}if(u)URL.revokeObjectURL(u);
+  keepAwake(false);noSleep(false);clearLit();markCut();updMini();
+}
+/* écran verrouillé : ce qui se répète, lecture et pause */
+function partMeta(){
+  try{if(!('mediaSession' in navigator)||!PL)return;
+    navigator.mediaSession.metadata=new MediaMetadata({title:`${PL.s.name} — verset ${PL.k+1}, partie ${PL.p+1}`,artist:'Mishary Rashid Al-Afasy',album:'Noor · '+PL.s.ar});
+    navigator.mediaSession.setActionHandler('play',()=>{LPA.play().catch(()=>{});});navigator.mediaSession.setActionHandler('pause',()=>{LPA.pause();});
+  }catch(e){}
 }
 /* met à jour l'affichage du découpage sans tout redessiner */
 function markCut(){
@@ -2181,7 +2230,7 @@ const AUDRATE={0.5:0.75,0.75:0.9,0.9:1};
 let lastSaveK=null;
 function rememberPos(s,k){if(!s)return;const key=s.n+':'+k;if(key===lastSaveK)return;lastSaveK=key;S.last={n:s.n,k,at:Date.now()};save();}
 function stopLoop(){
-  const used=!!PL||(LOOP.on&&!BL); // le lecteur servait à la boucle : on le remet au début
+  const used=LOOP.on&&!BL; // le lecteur servait à la boucle : on le remet au début
   stopPart();PLAYER.loop=false;
   LOOP.on=false;LOOPHOLD=false;LOOP.tok=(LOOP.tok||0)+1;keepAwake(false);noSleep(false);
   SEG=null;GAP=null;NEEDTAP=false;clearTimeout(NEXTWAIT);NEXTWAIT=null;loopTickStop();blStop();clearTimeout(LOOP.t);clearTimeout(LOOP.safe);clearInterval(LOOP.iv);
@@ -2447,6 +2496,7 @@ function blSync(){
   blMeta();
 }
 LPA.addEventListener('timeupdate',()=>{blSync();blSave();});
+LPA.addEventListener('timeupdate',()=>{if(!PL||!PL.url)return;const t=LPA.currentTime;if(t<PL.der-.3){PL.rep++;updMini();}PL.der=t;}); // un tour de plus
 LPA.addEventListener('play',()=>{kickRaf();});
 async function blEnded(){
   if(!BL||!LOOP.on||BL.ending)return;
@@ -2483,7 +2533,7 @@ function plainOn(){
   const onSurah=/^#sourates/.test(location.hash||'')&&!!document.querySelector('.shead')&&CURSI>=0;
   return !PLAYER.paused||(onSurah&&PLAYER.currentTime>0.5);
 }
-function miniPaused(){return PL?PL.hold:LOOP.on?(BL?LPA.paused:LOOPHOLD):PLAYER.paused;}
+function miniPaused(){return PL?!!PL.url&&LPA.paused:LOOP.on?(BL?LPA.paused:LOOPHOLD):PLAYER.paused;}
 function updMini(){
   const m=$('#mini');if(!m)return;
   const part=!!(PL&&!S.simple),loop=!part&&!!(LOOP.on&&LOOP.s&&!S.simple),plain=!part&&!loop&&plainOn();
@@ -2494,7 +2544,7 @@ function updMini(){
   if(!show)return;
   if(part){
     $('#miniName').textContent='✂️ '+PL.s.name;
-    $('#miniSub').textContent=`V. ${PL.k+1} · partie ${PL.p+1}/${PL.n} · ×${PL.rep+1}`;
+    $('#miniSub').textContent=`V. ${PL.k+1} · partie ${PL.p+1}/${PL.n} · ${PL.url?'×'+(PL.rep+1):'préparation…'}`;
   }else if(loop){
     $('#miniName').textContent=(LP.reps===1?'▶ ':'🔁 ')+LOOP.s.name;
     $('#miniSub').textContent=`Verset ${(LOOP.k||0)+1}`;
@@ -2831,7 +2881,7 @@ function openSurah(idx,keep){
     <div id="ayat" class="${R.tr?'':'notr'} ${R.fr?'':'nofr'}">${s.a.map((a,k)=>{const words=a[0].split(' '),m=hideMask(words);
       const tjw=S.tj?tajwidHTML(s,k):null;
       const cutOpen=CUT.si===idx&&CUT.k===k,plHere=PL&&PL.s===s&&PL.k===k;
-      const cutHTML=!cutOpen?'':`<div class="cutbox"><div class="cut-n">Découper en ${[2,3,4].filter(n=>n<=words.length).map(n=>`<button data-cn="${n}" class="${CUT.n===n?'on':''}">${n}</button>`).join('')}<button class="cut-x" aria-label="Fermer le découpage">✕</button></div>
+      const cutHTML=!cutOpen?'':`<div class="cutbox"><div class="cut-n">Découper en ${cutChoix(s,k).map(n=>`<button data-cn="${n}" class="${CUT.n===n?'on':''}">${n}</button>`).join('')}<button class="cut-x" aria-label="Fermer le découpage">✕</button></div>
         <div class="cut-p">${cutWords(s,k,CUT.n).map(([j0,j1],p)=>`<button data-p="${p}" class="${plHere&&PL.n===CUT.n&&PL.p===p?'on':''}" aria-label="Répéter la partie ${p+1}"><b>${plHere&&PL.n===CUT.n&&PL.p===p?'🔁 ':''}Partie ${p+1}</b><span>${words.slice(j0,j1).join(' ')}</span></button>`).join('')}</div></div>`;
       return `<div class="card ayah" data-k="${k}"><div class="txt" style="font-size:${S.fs}px">${words.map((w,j)=>`${j===words.length-1?'<span class="nb">':''}<span class="w ${m[j]?'hid':''} ${plHere&&j>=PL.j0&&j<PL.j1?'cutsel':''}" data-j="${j}">${tjw?tjw[j]:w}</span>`).join(' ')} <span class="end">${arNum(k+1)}</span></span></div>
       <button class="vbtn" data-v="${k}" aria-label="Options du verset ${k+1}">⋯</button><div class="tr">${a[1]}</div><div class="fr">${k+1}. ${a[2]}</div>${a[3]?`<div class="fn">${a[3]}</div>`:''}${cutHTML}</div>`;}).join('')}</div>
@@ -2865,7 +2915,7 @@ function openSurah(idx,keep){
         const a=view.querySelector(`.ayah[data-k="${SEL.a}"]`),m=document.createElement('div');m.className='vmenu';
         m.innerHTML='<button data-a="rep"><i>🔁</i>Répéter</button><button data-a="cut"><i>✂️</i>Découper</button><button data-a="from"><i>▶</i>Lire d\'ici</button><p class="hint">Ou touche un autre verset pour choisir une plage.</p>';
         m.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const k=SEL.a;SEL.n=0;
-          if(b.dataset.a==='cut'){if(PL)stopPart();CUT={si:idx,k,n:CUT.n||2};render();return;}
+          if(b.dataset.a==='cut'){if(PL)stopPart();const N=cutChoix(s,k);CUT={si:idx,k,n:N.filter(n=>n<=CUT.n).pop()||2};versetSon(s,k).catch(()=>{});render();return;}
           paintSel();
           if(b.dataset.a==='rep')runLoop(s,k,k,repCfg());
           else listenFrom(s,k);};
@@ -2908,7 +2958,7 @@ function openSurah(idx,keep){
       if(b.dataset.mode==='custom'&&!S.lp.set.custom)S.lp.set.custom=curCfg(); // on part du mode en cours
       S.lp.mode=b.dataset.mode;if(calibrated())LP.src='rec';save();render();});
     const setOpt=o=>{const m=lpState().mode;S.lp.set[m]=Object.assign({},S.lp.set[m],o);save();
-      if(loopHere())relaunch(o);else if(o.rate&&hereOn())PLAYER.playbackRate=AUDRATE[o.rate]||1;
+      if(loopHere())relaunch(o);else if(o.rate&&hereOn())(PL?LPA:PLAYER).playbackRate=AUDRATE[o.rate]||1;
       render();};
     view.querySelectorAll('[data-reps]').forEach(b=>b.onclick=()=>setOpt({reps:+b.dataset.reps}));
     view.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>setOpt({rate:+b.dataset.rate}));
@@ -3252,13 +3302,13 @@ function tajwidHTML(s,k){const key=s.n+':'+k;return TJC[key]||(TJC[key]=arTajwid
 /* ---------- MOT TOUCHÉ ---------- */
 function playWordSeg(s,k,j,fin){ // fin(vrai) quand le mot est dit en entier
   if(!calibrated()||RECN!==s.n)return false;
-  if(audioNotReady()){if(fin)fin(false);return true;}
-  stopLoop();
-  const [a,b]=partTimes(s,k,j,j+1);
-  try{PLAYER.playbackRate=1;PLAYER.currentTime=a;}catch(e){}
-  const p=PLAYER.play();if(p&&p.catch)p.catch(()=>{});
-  clearInterval(playWordSeg.iv);
-  playWordSeg.iv=setInterval(()=>{const z=PLAYER.currentTime>=b;if(PLAYER.paused||z){PLAYER.pause();clearInterval(playWordSeg.iv);if(fin)fin(z);}},20);
+  stopLoop();tais();moteur();unlockAudio(); // dans le toucher lui-même, l'iPhone l'exige
+  const n=playSyl.t,ici=()=>n===playSyl.t,att=setTimeout(()=>{if(ici())toast('Chargement de la récitation…');},700);
+  versetSon(s,k).then(V=>{
+    clearTimeout(att);if(!ici())return;
+    const e=extrait(V,partBords(V,s,k,j,j+1)),b=ACTX.createBuffer(1,e.length,V.sr);b.getChannelData(0).set(e);
+    joueBuf(b).onended=()=>{if(fin&&ici())fin(true);};
+  }).catch(()=>{clearTimeout(att);if(!ici())return;toast(navigator.onLine===false?'Pas de réseau : ce verset n\'est pas sur ton téléphone':'La récitation ne se charge pas : vérifie la connexion internet');if(fin)fin(false);});
   return true;
 }
 /* Un mot en trois temps : écouter, comprendre, lire sans aide.
@@ -3304,7 +3354,7 @@ const motTexte=w=>ISOLEES.includes(w)?[...w].map(c=>LETTERS.find(L=>L.c===c).ar)
 const motDit=(s,k,j,fin)=>{if(!playWordSeg(s,k,j,fin))speak(motTexte(s.a[k][0].split(' ')[j]),fin);};
 /* répétition guidée : le mot, un blanc pour le redire, et ainsi de suite */
 let MREP=null;
-function motStop(){if(!MREP)return;clearTimeout(MREP.to);MREP=null;clearInterval(playWordSeg.iv);try{PLAYER.pause();speechSynthesis.cancel();}catch(e){}}
+function motStop(){if(!MREP)return;clearTimeout(MREP.to);MREP=null;tais();try{speechSynthesis.cancel();}catch(e){}}
 function motRepete(s,k,j,fois){
   const etat=t=>{const p=$('#mEtat'),b=$('#mRep');if(p)p.textContent=t||'Écoute, puis répète à voix haute.';if(b)b.textContent=t?'■ Arrêter':`Répéter ${fois} fois`;};
   if(MREP){motStop();etat();return;}
@@ -3336,7 +3386,7 @@ function motRendu(s,k,j){
   ${T===1?`<p id="mEtat" role="status">Écoute, puis répète à voix haute.</p>
     <button class="btn grand" id="${af?'wRec':'wTts'}">${JOUER}${af?'Écouter Al-Afasy':'Écouter (voix de synthèse)'}</button>
     <button class="btn soft" id="mRep">Répéter 3 fois</button>
-    ${af?'<button class="txt" id="wTts">Voix de synthèse du téléphone</button><p class="hint">Mot extrait de la récitation : le début peut être légèrement décalé.</p>':SYNTH}`
+    ${af?'<button class="txt" id="wTts">Voix de synthèse du téléphone</button><p class="hint">Mot extrait de la récitation : il reste lié aux mots voisins.</p>':SYNTH}`
   :T===2?`${syl()}${I.dit?`<p class="note">${I.dit}</p>`:''}
     ${pli('l',`Les ${I.lettres.length} lettres${I.iso?'':' et leurs signes'}`.replace('Les 1 lettres','La lettre'),`<div class="mlet">${I.lettres.map(([a,n,x])=>`<div><span class="ar" lang="ar">${a}</span><span><b>${n}</b><span>${x}</span></span></div>`).join('')}</div>`)}
     ${I.rules.length?pli('r',`${I.rules.length} règle${I.rules.length>1?'s':''} dans ce mot`,`<div class="tjrules">${I.rules.map(([d,c])=>`<div><span class="tj-${c} tjdot">●</span><b>${TJ[c].n}</b> — ${d}</div>`).join('')}</div>`):''}
