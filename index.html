@@ -1676,6 +1676,11 @@ const TRAITS=[
  ["une petite boucle, une queue courbée","","Une petite boucle et une queue courbée, un peu comme un 9. Aucun point."],
  ["deux points en dessous","ب","Au début et au milieu d'un mot, ressemble à Bâ. Yâ a deux points en dessous."]
 ];
+/* attachée, une lettre peut perdre ce qui la distingue seule : sa description à cette place. Les autres gardent la leur */
+const dent='une petite dent, ',TRAITF={17:{med:'une petite boucle fermée, aucun point',fin:'une petite boucle fermée et une grande courbe, aucun point'},18:{med:'une petite boucle fermée, un point',fin:'une petite boucle fermée et une grande courbe, un point'},
+ 21:{ini:'un grand trait penché en haut',med:'un grand trait penché en haut'},23:{ini:'une petite boucle, sans queue',med:'une petite boucle, sans queue'},24:{ini:dent+'un point au-dessus',med:dent+'un point au-dessus'},
+ 25:{med:'une boucle au-dessus de la ligne, une autre en dessous',fin:'une petite boucle, aucun point'},27:{ini:dent+'deux points en dessous',med:dent+'deux points en dessous'}};
+const traitA=(i,pos)=>(TRAITF[i]||{})[pos]||TRAITS[i][0];
 /* deux lettres au son proche, d'après leur description : t et t grave, d, s, dh, k et q, h et h de la gorge, r roulé et r grasseyé */
 const SONPROCHE=[[2,15],[7,14],[11,13],[8,16],[20,21],[5,25],[9,18]];
 const jumelle=i=>(SONPROCHE.find(p=>p.includes(i))||[]).find(x=>x!==i);
@@ -1761,11 +1766,13 @@ const PAS={
     const d=Math.random()<.5?1:0,mot=x=>LETTERS[x].m,ch=x=>shuffle([x,...pick(G,3,[x])]);
     /* à l'oreille, une lettre déjà connue dont le son est proche prend la place d'une voisine */
     const oreille=x=>{const y=jumelle(x);return S.known[y]&&!G.includes(y)?shuffle([x,y,...pick(G,2,[x])]):ch(x);};
-    return [...shuffle([...L,...plus]).map(x=>({l:x,b:x,t:'son',ch:oreille(x)})),...shuffle(L).map((x,j)=>({l:x,b:x,t:(j+d)%2&&mot(x)?'mot':'nom',mot:mot(x),ch:ch(x)}))];},
+    /* puis chacune attachée, au milieu ou à la fin d'un mot, et une au début d'un vrai mot */
+    const place=(x,j)=>({l:x,b:x,t:'place',pos:(j+d)%2&&!DENTS.includes(x)?'fin':'med',ch:ch(x)}),debut=shuffle(L).filter(mot).slice(0,1).map(x=>({l:x,b:x,t:'mot',mot:mot(x),ch:ch(x)}));
+    return [...shuffle([...L,...plus]).map(x=>({l:x,b:x,t:'son',ch:oreille(x)})),...shuffle(shuffle(L).map(place).concat(debut))];},
   titre:Q=>Q.t==='son'?`Écoute, puis trouve la ${Q.syl?'syllabe':'lettre'}`:Q.t==='mot'?'Quelle lettre commence ce mot ?':`Où est ${nomL(Q.l)} ?`,
   montre:Q=>Q.t==='son'?reson(Q.syl?'syllabe':'lettre'):Q.t==='mot'?`<small>L'arabe se lit de droite à gauche.</small><span class="ar mot">${Q.mot}</span>`:Q.t==='place'?`<small>${PLACES[Q.pos]}</small>`:'',
   choix:Q=>[(Q.syl?'sy ':'')+(Q.ch.length===3?'':'c4'),Q.ch.map(x=>[x,Q.syl?vEcrit(Q.syl[1],LETTERS[x].c):Q.t==='place'?forms(LETTERS[x])[Q.pos]:LETTERS[x].c])],
-  dit:(Q,k,ok)=>`${ok?'Oui':'Ça'}, c'est ${nomL(k)} : ${Q.t==='son'?trait(k,ok?(LN.duo||[]).find(x=>x!==k):Q.l).replace(/\s: /,', '):TRAITS[k][0]}.${ok?'':' Essaie encore.'}`,
+  dit:(Q,k,ok)=>`${ok?'Oui':'Ça'}, c'est ${nomL(k)} : ${Q.t==='son'?trait(k,ok?(LN.duo||[]).find(x=>x!==k):Q.l).replace(/\s: /,', '):Q.t==='place'?traitA(k,Q.pos):TRAITS[k][0]}.${ok?'':' Essaie encore.'}`,
   touche:(Q,k)=>{if(Q.syl)playSyl(LETTERS[k].c,Q.syl[1],1);else dire(k);},
   carte:(i,j)=>[LETTERS[i].c,LETTERS[i].n,serre(majus(trait(i,j)))],
   astuce:(a,b)=>aLOreille(a,b)?'Deux sons proches : écoute-les plusieurs fois.':dents(a,b)?'Au début et au milieu d\'un mot, seuls les points changent.':a===21&&b===22?'Seule ou en fin de mot, Kâf a un petit signe à l\'intérieur.':
@@ -3886,7 +3893,7 @@ const LETTRES28=[...Array(28).keys()];
 function qLettre(type,i){
   const X=LETTERS[i],[pos,ou]=hasard(Object.entries(PLACES));
   const O=[...new Set([i,...pick(GROUPES.find(G=>G.includes(i)),2,[i]),...pick(LETTRES28,3,[i])])].slice(0,4);
-  const ar=x=>type==='frm'?forms(LETTERS[x])[pos]:LETTERS[x].c,dit=x=>`${LETTERS[x].n} : ${TRAITS[x][0]}.`,ec=`<button class="btn soft ec" id="say">${JOUER}Écouter</button>`;
+  const ar=x=>type==='frm'?forms(LETTERS[x])[pos]:LETTERS[x].c,dit=x=>`${LETTERS[x].n} : ${type==='frm'?traitA(x,pos):TRAITS[x][0]}.`,ec=`<button class="btn soft ec" id="say">${JOUER}Écouter</button>`;
   return {id:type+i,c:i,lettre:X,duo:['l',o=>o.x],titre:type==='l2n'?'Comment s\'appelle cette lettre ?':type==='n2l'?`Où est ${X.n} ?`:'Quelle lettre est-ce ?',
     vu:type==='n2l'?ec:type==='l2n'?enGrand(X.c)+ec:petit(ou)+enGrand(ar(i)),say:()=>playLetter(X.c,X.ar),
     forme:type==='n2l'?'c4':'lat c4',opts:shuffle(O).map(x=>({x,ok:x===i,h:type==='n2l'?LETTERS[x].c:LETTERS[x].n})),
@@ -3909,12 +3916,43 @@ function voisins(x,f){ // trois mots qui lui ressemblent, tous différents par f
   const T=motsLecons().filter(y=>y[f]!==x[f]&&sansNom(y.w)).map(y=>[y,note(y)]).sort((p,q)=>q[1]-p[1]).map(p=>p[0]);
   return T.filter((y,i)=>T.findIndex(z=>z[f]===y[f])===i).slice(0,3);
 }
+/* les mêmes consonnes, lues autrement : on ne peut plus trouver sans lire les signes. Deux pièges et leurs quatre combinaisons, pour qu'aucune
+   réponse ne se devine en comparant les autres. Seule la lecture en lettres latines change, jamais un mot arabe ; et pas pour un nom d'Allah.
+   Pièges : une autre voyelle ; puis, à partir de la leçon qui l'enseigne, la longueur, le soukoun et la chadda */
+const VCOURT=['a','i','ou'],VLONG=['â','î','oû'],SYLR=/^([^aiouâîû]*)(ou|oû|[aiâî])(.*)$/;
+function pieges(x){
+  const S0=x.r.split('-'),rang=LESSONS.findIndex(L=>(L.words||[]).includes(x)),des=id=>rang>=LESSONS.findIndex(L=>L.id===id),T=[];
+  S0.forEach((y,j)=>{
+    const m=SYLR.exec(y);if(!m||x.sy.length!==S0.length||(!j&&x.w[0]==='ا'))return;
+    const [,a,v,z]=m,V=VLONG.includes(v)?VLONG:VCOURT,i=V.indexOf(v),der=j===S0.length-1,tan=der&&z==='n'&&/[ًٌٍ]/.test(x.sy[j][0]),double=!der&&z&&S0[j+1].startsWith(z)&&/ّ/.test(x.sy[j+1][0]);
+    if(!/^[yw]/.test(z)){V.forEach((w,k)=>{if(k!==i)T.push({j,g:'v',f:()=>[a+w+z],s:tan?5+i:i+(V===VLONG?8:0)});});
+      if(des('madd')&&!z)T.push({j,g:'l',f:()=>[a+(V===VLONG?VCOURT:VLONG)[i]],s:V===VLONG?8+i:i});}
+    if(double)T.push({j,g:'d',f:()=>[a+v],s:4,sy:j+1});
+    else if(des('soukoun')&&z&&!tan)T.push({j,g:'s',f:()=>[a+v,z+'a'],s:3});
+  });
+  return {S0,T};
+}
+function lecturesProches(x){
+  const {S0,T}=pieges(x),lire=P=>S0.flatMap((y,j)=>{const p=P.find(q=>q.j===j);return p?p.f():[y];}).join('-');
+  let C=[];T.forEach((a,i)=>T.slice(i+1).forEach(b=>{if(a.j!==b.j)C.push([a,b]);}));
+  const dif=C.filter(([a,b])=>a.g!==b.g);if(dif.length&&Math.random()<.6)C=dif;
+  if(C.length){const [a,b]=hasard(C);return [[a],[b],[a,b]].map(P=>({r:lire(P),P}));}
+  const v=T.filter(p=>p.g==='v'),d=T.find(p=>p.g!=='v'); // une seule syllabe : la voyelle, et la lettre sans voyelle lue avec « a »
+  if(!v.length||!d)return null;
+  const a=hasard(v),l=a.f()[0],[,c,w,z]=SYLR.exec(l);return [{r:l,P:[a]},{r:d.f().join('-'),P:[d]},{r:c+w+'-'+z+'a',P:[a,d]}];
+}
+/* à l'oreille : de vrais mots du Coran, avec les mêmes lettres et d'autres signes. La différence s'entend même si l'on s'arrête à la fin du mot */
+const FRERES={'كَتَبَ':'كُتِبَ كُتُبٌ','جَعَلَ':'جُعِلَ','فَتَحَ':'فَتْحٌ','خَلَقَ':'خُلِقَ خَلْقٍ','صَدَقَ':'صِدْقٍ صَدَّقَ','أَكَلَ':'أُكُلٍ','عَمِلَ':'عَمَلَ','شَرِبَ':'شِرْبٌ شُرْبَ','عَلِمَ':'عِلْمٌ عَلَّمَ','كُتِبَ':'كَتَبَ كُتُبٌ','خُلِقَ':'خَلَقَ خُلُقٍ','مِنْ':'مَنَّ','قُلْ':'قَلَّ','لَمْ':'لِمَ','بَعْدَ':'بُعْدَ','ثُمَّ':'ثَمَّ','كُلَّ':'كَلٌّ','عَلَّمَ':'عَلِمَ عِلْمٌ','بَيْتٌ':'بَيَّتَ'};
+const freres=x=>(FRERES[x.w]||'').split(' ').filter(Boolean).map(w=>motLecon(w)||{w,r:arSyllables(w).map(z=>z[1]).join('-')});
 function qMot(x,genre){
-  const f=genre==='ecoute'?'w':'r',O=shuffle([x,...voisins(x,f)]),ligne=y=>[y.w,`${lis(y.r)} : ${y.fr}`];
+  if(genre==='ecoute'&&!freres(x).length)genre='lire'; // sans mot voisin, il suffirait de reconnaître une lettre
+  const proches=genre==='lire'&&sansNom(x.w)&&lecturesProches(x),F=genre==='ecoute'?freres(x):[];
+  const f=genre==='ecoute'?'w':'r',O=shuffle([x,...(proches||[...F,...voisins(x,f).filter(y=>!F.some(z=>z.w===y.w))].slice(0,3))]),ligne=y=>[y.w,`${lis(y.r)}${y.fr?' : '+y.fr:''}`];
+  const regarde=o=>o.y.P&&[...o.y.P].sort((a,b)=>a.j-b.j).map(q=>{const y=x.sy[q.sy??q.j][0];return ['Regarde bien','',y,`${majus(vTrait(q.s)).replace('alif',y.includes('ى')?'ى':'alif')}${q.g==='l'&&q.s<3?' : un son court':''}.`];});
   return {id:x.w+genre,c:readKey(x.w),genre,mot:x,son:x.w,titre:genre==='ecoute'?'Écoute, puis trouve le mot':'Comment se lit ce mot ?',
     vu:genre==='ecoute'?`<button class="son" id="say" aria-label="Écouter le mot">${HP}</button>`:enGrand(x.w),say:()=>sayWord(x.w),
     forme:genre==='ecoute'?'mo c4':'lat c4',opts:O.map(y=>({y,ok:y===x,h:y[f]})),
-    dit:o=>expl([[...BON,'',ligne(x)[1]+(x.note?`<br>${x.note}`:''),x.sy],[...TOI,...ligne(o.y)]]),
+    dit:o=>expl([[...BON,'',ligne(x)[1]+(x.note?`<br>${x.note}`:''),x.sy],...(o.y.P?[[...TOI,'',lis(o.y.r)],...regarde(o)]:[[...TOI,...ligne(o.y)]])]),
     rq:genre==='ecoute'?lis(x.r):x.w,ra:genre==='ecoute'?x.w:lis(x.r)};
 }
 /* un mot d'une sourate marqué « Pas encore » : S.dur[mot]=[sourate, verset, rang], là où il a été touché. Il revient le lendemain, puis de
