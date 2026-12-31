@@ -9,6 +9,8 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 - Les 114 sourates : texte arabe, phonétique, traduction française
 - Chaque mot en trois temps : écouter, comprendre (syllabes, lettres, règles), puis lire sans aide
 - Boucles de mémorisation, mode « récite après lui », tajwîd en couleurs
+- Conseil du jour : quand deux lettres ou deux signes sont confondus plusieurs fois, l'accueil propose de les comparer ; sinon, le parcours continue
+- Comparer deux lettres : côte à côte, puis six questions ; les sons proches se travaillent à l'oreille
 - Révision du jour : une sourate mémorisée à réciter, au bon moment
 - Quiz sur les lettres, la lecture et le Coran : choisir, composer un mot, remettre des versets dans l'ordre ; chaque erreur est expliquée et se revoit
 - Série de jours, sauvegarde de la progression
