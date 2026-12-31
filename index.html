@@ -3470,7 +3470,7 @@ function Lecture(){
   view.innerHTML=`<h2>Apprendre à lire</h2><p class="sub">Des syllabes jusqu'aux mots de tes sourates, pas à pas.</p>
   ${M.length?`<section class="card durs" aria-label="Tes mots difficiles"><b>Tes mots difficiles</b><p>Touche un mot pour le revoir.</p>
     <div lang="ar">${M.slice(0,8).map((c,i)=>`<button data-m="${i}">${c.slice(2)}</button>`).join('')}</div><button class="btn soft" id="dursGo">M'entraîner</button></section>`:''}
-  <button class="card vocb" id="vocGo"><div class="grow"><b>Vocabulaire du Coran</b><span>${Object.keys(S.voc||{}).length?motsAppris(Object.keys(S.voc).length)+', continue':'Le sens des mots que tu récites'}</span></div><span class="ar" lang="ar">مَعْنًى</span></button>
+  <button class="card vocb" id="vocGo"><div class="grow"><b>Vocabulaire du Coran</b><span>${Object.keys(S.voc||{}).length?aRattraper()?aRattraper().length+' mots à revoir':motsAppris(Object.keys(S.voc).length)+', continue':'Le sens des mots que tu récites'}</span></div><span class="ar" lang="ar">مَعْنًى</span></button>
   <div class="qmenu">${LESSONS.map((L,i)=>{const n=L.words?L.words.length:0,d=lessonDone(L);
     return `<button class="card" data-l="${i}"><div class="ic">${i+1}</div><div class="grow"><b>${L.t}</b><span>${L.d}</span>
     ${n?`<div class="bar" style="margin-top:6px"><i style="width:${d/n*100}%"></i></div>`:''}</div>${n?`<span class="badge">${d}/${n}</span>`:''}</button>`;}).join('')}
@@ -3798,6 +3798,19 @@ function groupeVoc(s){
   const O=ordreVoc(),x=[...(s?[s]:[]),...O].find(y=>motsVoc(y).some(m=>!vocSu(m)));if(!x)return null;
   const R=motsVoc(x).filter(m=>!vocSu(m));return {s:x,L:R.slice(0,R.length===6?6:5)};
 }
+/* les mots appris dont la révision est en retard, le plus en retard d'abord. À partir de dix, on propose de les revoir avant d'en apprendre
+   d'autres : la révision du jour n'a que six questions. Rien n'est bloqué */
+const TROP=10;
+function vocRetard(){const t=dayNo(),N=S.nv||{},z=c=>{const [l,g]=N[c]||[0,0];return (t-l-g)/(g||1);};
+  return Object.keys(S.voc||{}).map(w=>'s:'+w).filter(c=>{const [l,g]=N[c]||[0,0];return l<t&&(t-l-g>=0||rateN(c)>0);}).sort((a,b)=>z(b)-z(a));}
+const aRattraper=()=>{const L=vocRetard();return L.length>=TROP?L:null;};
+function revoirVoc(){
+  const T=vocRetard().map(c=>motVoc(c.slice(2))).filter(Boolean).slice(0,TROP),L=shuffle(T);let bons=0;if(!L.length)return Vocabulaire();
+  serie({t:'Mots à revoir',ou:'Vocabulaire',sortie:Vocabulaire,autres:['Vocabulaire',Vocabulaire],n:L.length,q:i=>({...qSens(L[i]),juste:()=>{bons++;}}),
+    msg:['Rien d\'oublié, bravo !','Bien ! Ce qui est raté reviendra demain.','Ce qui est raté reviendra demain.'],suite:()=>bons<L.length*.7?null:suiteVoc()}); // trop d'erreurs : on les refait avant d'aller plus loin
+}
+/* après des questions de vocabulaire : le retard d'abord, sinon les mots suivants */
+const suiteVoc=s=>{if(aRattraper())return [`revoir ${TROP} mots`,revoirVoc];const G=groupeVoc(s);return G&&[`${G.L.length} mots, ${G.s.name}`,()=>apprendreVoc(G.L)];};
 function Vocabulaire(){
   document.body.classList.remove('plein');
   const tete=`<button class="back" id="bk">← Leçons</button><h2>Vocabulaire du Coran</h2><p class="sub">Comprends les mots que tu récites, cinq par cinq.</p>`,fin='<p class="foot">Sens des mots : traduction mot à mot du Dr Usama Nonnenmacher. Le sens exact dépend du verset.</p>';
@@ -3807,10 +3820,10 @@ function Vocabulaire(){
     sensPret().then(()=>{if(location.hash==='#vocabulaire'&&$('#bk'))Vocabulaire();}).catch(()=>{const h=view.querySelector('.hint');if(h)h.textContent='Les mots ne sont pas encore sur ton téléphone : ouvre cette page une première fois avec internet.';});
     return;
   }
-  const G=groupeVoc(),n=mesMotsVoc().length;
-  view.innerHTML=tete+(G?`<section class="card cont" style="margin-bottom:14px" aria-label="Les prochains mots"><div class="rvt"><div><small>${n?motsAppris(n):'Tes premiers mots'}</small><b>${G.s.name}</b><span>${G.L.length} mots à découvrir</span></div><span class="ar">${G.s.ar}</span></div><button class="btn" id="vGo">Apprendre ${G.L.length} mots</button></section>`:'')
+  const G=groupeVoc(),n=mesMotsVoc().length,R=aRattraper();
+  view.innerHTML=tete+(R?`<section class="card cont" style="margin-bottom:14px" aria-label="Les mots à revoir"><div class="rvt"><div><small>${motsAppris(n)}</small><b>${R.length} mots à revoir</b><span>Quelques questions avant d'en apprendre d'autres</span></div><span class="ar" lang="ar">${R.map(c=>motVoc(c.slice(2))).filter(Boolean)[0].w}</span></div><button class="btn" id="vRev">Revoir ${TROP} mots</button>${G?`<button class="aussi" id="vGo">Apprendre ${G.L.length} nouveaux mots&nbsp;›</button>`:''}</section>`:G?`<section class="card cont" style="margin-bottom:14px" aria-label="Les prochains mots"><div class="rvt"><div><small>${n?motsAppris(n):'Tes premiers mots'}</small><b>${G.s.name}</b><span>${G.L.length} mots à découvrir</span></div><span class="ar">${G.s.ar}</span></div><button class="btn" id="vGo">Apprendre ${G.L.length} mots</button></section>`:'')
   +`<div class="qmenu">${ordreVoc().map(s=>{const M=motsVoc(s),d=M.filter(vocSu).length;return `<button class="card" data-v="${s.n}"><div class="grow"><b>${s.name}</b><span>${d===M.length?'✓ '+motsAppris(d):`${d} sur ${s_(M.length,'mot')}`}${S.mem[s.n]?', sourate mémorisée':''}</span><div class="bar" style="margin-top:6px"><i style="width:${d/M.length*100}%"></i></div></div></button>`;}).join('')}</div>${fin}`;
-  bk();if(G)$('#vGo').onclick=()=>apprendreVoc(G.L);
+  bk();if(R)$('#vRev').onclick=revoirVoc;if(G)$('#vGo').onclick=()=>apprendreVoc(G.L);
   view.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const s=SURAHS.find(x=>x.n===+b.dataset.v),g=groupeVoc(s);if(g&&g.s===s)apprendreVoc(g.L);else quizVoc(s);});
 }
 /* d'abord voir, écouter et comprendre ; ensuite les questions */
@@ -3837,14 +3850,15 @@ function exosVoc(L){
   const Q=['sens','mot'].flatMap(g=>shuffle(L).map(x=>({...qSens(x,g),juste:ok(x,g)})));
   serie({t:'Vocabulaire',ou:'Vocabulaire',sortie:Vocabulaire,autres:['Vocabulaire',Vocabulaire],n:Q.length,q:i=>Q[i],again:()=>exosVoc(L),
     msg:['Parfait, tu connais ces mots !','Bien ! Refais tes erreurs pour finir d\'apprendre ces mots.','Relis les fiches tranquillement, puis réessaie.'],
-    suite:()=>{const G=groupeVoc(L[0].s);return G&&[`${G.L.length} mots, ${G.s.name}`,()=>apprendreVoc(G.L)];}});
+    suite:()=>suiteVoc(L[0].s)});
 }
 /* questions sur les mots appris : d'une sourate, ou de toutes */
 function quizVoc(s){
   const M=(s?motsVoc(s).filter(x=>(S.voc||{})[x.c]).map(x=>motVoc(x.c)):mesMotsVoc()).filter(Boolean);
   if(!SENS){sensPret().then(()=>quizVoc(s),()=>toast('Pas de réseau : les mots ne sont pas encore sur ton téléphone'));return;}
   if(M.length<4){ouvrir('#vocabulaire',()=>{});toast('Apprends d\'abord quelques mots');return;}
-  serie({t:s?s.name+' : le sens des mots':'Le sens des mots',ou:s?'Vocabulaire':'Quiz',sortie:s?Vocabulaire:Quiz,autres:s?['Vocabulaire',Vocabulaire]:['Autres quiz',Quiz],n:Math.min(10,M.length*2),id:s||M.length<5?null:'sen',q:()=>qSens(tire(M,x=>poids('s:'+x.c))),again:()=>quizVoc(s)});
+  const R=new Set(vocRetard()); // ceux dont la révision est en retard sortent plus souvent
+  serie({t:s?s.name+' : le sens des mots':'Le sens des mots',ou:s?'Vocabulaire':'Quiz',sortie:s?Vocabulaire:Quiz,autres:s?['Vocabulaire',Vocabulaire]:['Autres quiz',Quiz],n:Math.min(10,M.length*2),id:s||M.length<5?null:'sen',q:()=>qSens(tire(M,x=>poids('s:'+x.c)+(R.has('s:'+x.c)?3:0))),again:()=>quizVoc(s)});
 }
 /* mêmes précautions que pour les autres mots : jamais deux sens voisins, jamais un nom d'Allah comme mauvaise réponse */
 function qSens(x,genre=hasard(['sens','mot'])){
