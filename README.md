@@ -8,6 +8,7 @@ avec la récitation de **Mishary Rashid Al-Afasy**.
 - Voyelles et signes pas à pas : 4 petits groupes (voyelles courtes, voyelles longues, soukoun et chadda, tanwîn), avec des exercices ; puis des mots à lire
 - Les 114 sourates : texte arabe, phonétique, traduction française
 - Chaque mot en trois temps : écouter, comprendre (sens dans le verset, syllabes, lettres, règles), puis lire sans aide
+- Lire un verset sans aide : après les mots des leçons, un verset en arabe seul ; l'élève touche les mots qui le bloquent, puis vérifie avec la récitation et la phonétique. Trois paliers : versets courts, plus longs, puis plusieurs de suite. C'est l'élève qui juge
 - Vocabulaire du Coran : le sens des mots, cinq par cinq, en commençant par tes sourates ; d'abord des fiches, puis des questions dans les deux sens ; les mots appris reviennent dans la révision du jour
 - Mots difficiles : un mot marqué « Pas encore » revient le lendemain, puis de moins en moins souvent, et sort de la liste après un mois sans faute
 - Boucles de mémorisation, mode « récite après lui », tajwîd en couleurs
