@@ -1733,6 +1733,11 @@ function signeHTML(t,i){
   return `<span class="sg">${t}<i aria-hidden="true">${base}</i></span>`;
 }
 const VLET=['س','ك','م','ن','ت','د','ر','ف','ب','ه','ج','ش','ق'],VPAIR=['لم','من','هل','قد','بل','كم','لن','رب','مر','رد','مد'];
+/* les lettres des syllabes : toutes pour les voyelles courtes ; sans wâw ni yâ pour les longues, qui s'écrivent déjà avec elles ; pour le tanwîn,
+   celles dont la voix est enregistrée. Celles qui n'ont pas encore été demandées passent d'abord (S.sy : lettres déjà vues) */
+const syLettres=K=>K.some(k=>k>4&&k<8)?VLET:Object.keys(CONS).filter(c=>!K.some(k=>k>7)||!'وي'.includes(c));
+const syOrdre=K=>{const vu=S.sy||'';return shuffle(syLettres(K)).sort((a,b)=>vu.includes(a)-vu.includes(b));};
+function syVue(c){if(!c||c[1])return;const T=Object.keys(CONS),v=(S.sy||'')+((S.sy||'').includes(c)?'':c);S.sy=v.length<T.length?v:c;}
 const VEX=i=>i===3?['لم','من','هل','قد']:i===4?['رب','مر','رد','مد']:['س','ك','م','د'];
 /* [ce qui le distingue, signes à comparer, phrase de la fiche], dans l'ordre de HARAKAT */
 const TRV=[
@@ -1795,7 +1800,7 @@ const PAS={
       <p><b>${h.s}</b><br>${insec(h.d)}</p>
       ${cases(VEX(i).map(c=>[signeHTML(vEcrit(i,c),i),vLit(i,c)]))}${proche(TRV[i][1],TRV[i][2])}`;},
   questions:(G,L,plus)=>{
-    const deux=G.includes(3),opt=i=>deux?[3,4,'p']:i<3?G:[i,i-(i<8?5:8),...pick(G,1,[i])],prend=shuffle(deux?VPAIR:VLET);let z=0;
+    const deux=G.includes(3),opt=i=>deux?[3,4,'p']:i<3?G:[i,i-(i<8?5:8),...pick(G,1,[i])],prend=deux?shuffle(VPAIR):syOrdre(G);let z=0;
     const q=t=>i=>{const c=prend[z++%prend.length];return {l:i,b:i,t,c,ch:shuffle(opt(i)).map(k=>({k,a:vEcrit(k,c),r:vLit(k,c)}))};};
     return [...shuffle([...L,...plus]).map(q('lire')),...shuffle(L).map(q('voir')),...shuffle(L).map(i=>({l:i,b:i,t:'mot',...vMot(i)}))];},
   titre:Q=>Q.t==='son'?'Écoute, puis trouve la syllabe':Q.t==='lire'?`Comment ${Q.l===3||Q.l===4?'ça se lit':'se lit cette syllabe'} ?`:Q.t==='voir'?`Où est «\u00a0${Q.ch.find(x=>x.k===Q.b).r}\u00a0» ?`:'Comment se lit ce mot ?',
@@ -1809,7 +1814,7 @@ const PAS={
   astuce:(a,b)=>b===1?'Le même petit trait : fatha est au-dessus, kasra est en dessous.':b===2?`${HARAKAT[a].n} est un simple trait. Damma ressemble à un petit wâw.`:a===3?'Soukoun : pas de voyelle. Chadda : la lettre se dit deux fois.':
     a>7?'Regarde la lettre qui allonge le son : alif, yâ ou wâw.':b>7?TRV[b][2]:a>4?insec('Les deux se terminent par « n » : regarde la place et la forme du signe.'):insec('Le signe simple, ou le même en double : on ajoute alors un « n ».'),
   duo:(a,b)=>{ // à l'oreille, à lire, à retrouver ; soukoun et chadda s'écrivent sur deux lettres, et ne sont enregistrés tous les deux qu'avec le bâ
-    const deux=a===3,C=shuffle(deux?VPAIR:VLET);let z=0;
+    const deux=a===3,C=deux?shuffle(VPAIR):syOrdre([a,b]);let z=0;
     return ['son','lire','voir'].flatMap(t=>[a,b].map(i=>{const c=C[z++],s=t==='son',l=deux?'ب':c;
       return {l:i,b:i,t,c:s?l:c,...(s?{syl:[l,i]}:{}),ch:shuffle([a,b]).map(k=>s?{k,a:sylAr(l,k),r:sylLit(l,k)}:{k,a:vEcrit(k,c),r:vLit(k,c)})};}));},
   apres:g=>{const y=pasApres(SUITE.findIndex(x=>x.v===g));if(y===undefined)return null;const x=SUITE[y];return [bas(nomPas(x)),x.id?'Lire des mots':'Groupe suivant',x.id?null:()=>lnNew(x.v,reste(x.v,'v'),undefined,'v'),()=>ouvrePas(x)];}}
@@ -1879,7 +1884,7 @@ function Apprendre(){
       LN.Q.forEach((x,j)=>{if(j>=LN.q&&x.t==='son'){x.t=LN.d==='v'?'voir':'nom';if(!LN.duo)x.ch=x.ch.filter(y=>D.G[LN.g].includes(y));}});Apprendre();}; // par écrit, deux lettres du même nom ne se distinguent pas
     view.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{
       if(LN.p===Q.b)return; // déjà trouvé
-      const k=b.dataset.c;LN.p=isNaN(k)?k:+k;const ok=LN.p===Q.b;if(!LN.dite)confond(LN.d,Q.b,LN.p,C.map(x=>x[0]));D.touche(Q,LN.p,ok);if(Q.t==='place'&&!LN.dite)noterForme(Q.l,Q.pos,ok);lnNote(l,ok);montre();
+      const k=b.dataset.c;LN.p=isNaN(k)?k:+k;const ok=LN.p===Q.b;if(!LN.dite)confond(LN.d,Q.b,LN.p,C.map(x=>x[0]));D.touche(Q,LN.p,ok);if(Q.t==='place'&&!LN.dite)noterForme(Q.l,Q.pos,ok);if(LN.d==='v'&&ok)syVue(Q.c);lnNote(l,ok);montre();
     });
   }
   $('#lnBk').onclick=lnRetour;
@@ -3681,11 +3686,11 @@ function pasEncore(s,k,j){
 /* ---------- LIRE UN VERSET SANS AIDE ----------
    Entre les mots des leçons et les sourates : l'élève lit un verset en arabe seul, touche les mots qui le bloquent, puis vérifie avec la
    récitation et la phonétique. Noor n'écoute pas : c'est lui qui juge. Les mots touchés reviennent dans la révision (pasEncore).
-   Trois paliers, versets choisis pour se lire seuls ; jamais ceux d'une sourate mémorisée : réciter n'est pas lire.
+   Trois paliers, versets choisis pour se lire seuls, sans verset de prosternation ; jamais ceux d'une sourate mémorisée : réciter n'est pas lire.
    S.lv['95:1' ou '91:1+3']=[jour, 1 lu sans aide | 0 à relire un autre jour | -1 déjà connu par cœur]. */
 const PALIERS=[
  {t:'Lire des versets courts',u:'verset lu',but:10,L:'78:8 78:9 78:10 78:11 78:12 78:13 82:10 82:11 85:14 85:15 85:22 86:13 87:1 87:2 87:3 88:21 89:2 89:3 89:27 90:8 90:9 90:10 91:1 91:2 91:3 91:4 92:1 92:2 92:12 94:1 94:4 94:5 95:1 95:2 95:3 96:3 96:4'},
- {t:'Lire des versets plus longs',u:'verset lu',but:10,L:'78:17 79:45 81:27 82:5 82:6 82:17 86:4 87:15 88:17 89:5 90:4 93:3 93:4 93:5 93:11 95:4 95:8 96:1 96:5 96:19 97:1 97:3 99:7 99:8'},
+ {t:'Lire des versets plus longs',u:'verset lu',but:10,L:'78:17 79:45 81:27 82:5 82:6 82:17 86:4 87:15 88:17 89:5 90:4 93:3 93:4 93:5 93:11 95:4 95:8 96:1 96:5 97:1 97:3 99:7 99:8'},
  {t:'Lire plusieurs versets de suite',u:'passage lu',but:5,L:'78:9+3 82:10+3 87:1+3 88:17+4 90:8+3 91:1+4 92:1+4 93:1+5 94:1+4 95:1+4 96:1+5'}];
 /* plus un mot est long, porte une hamza, une tâ marboûta ou se lie au précédent, plus il est difficile */
 const peine=(s,k)=>s.a[k][0].split(' ').reduce((a,w,i)=>a+arSyllables(w).length+(/[ءؤئآ]/.test(w)?3:0)+(/ة/.test(w)?2:0)+(i&&/^ا/.test(w)?2:0)+(/[أإ]/.test(w)?1:0),0);
@@ -3934,9 +3939,12 @@ function qLettre(type,i){
 /* --- voyelles et signes : les questions des fiches --- */
 function qSigne(i){
   const q=hasard(PAS.v.questions(VG.find(G=>G.includes(i)),[i],[]).slice(-3)),b=q.ch.find(x=>x.k===i),mot=q.t==='mot';
-  const ligne=x=>[x.k==='p'?x.a:signeHTML(x.a,x.k),`${lis(x.r)} : ${vTrait(x.k)}.`];
-  return {id:'v'+i+q.t,c:'v:'+i,duo:['v',o=>o.x.k],titre:PAS.v.titre(q),vu:q.t==='voir'?'':enGrand(mot?q.w:b.a,mot?'':'sy'),forme:PAS.v.choix(q)[0],
-    opts:q.ch.map(x=>({x,ok:x.k===i,h:q.t==='voir'?x.a:x.r})),son:mot?q.w:null,syl:mot||q.c[1]?null:[q.c,i],
+  /* « ṣa » à côté de « sa » : quand l'élève connaît les deux lettres, il doit aussi lire la lettre, pas seulement le signe */
+  const l=mot||q.c[1]?-1:LETTERS.findIndex(L=>L.c===q.c),y=l<0?undefined:jumelle(l),j=y!==undefined&&S.known[l]&&S.known[y];
+  if(j)q.ch=shuffle([...q.ch,{k:'j',a:vEcrit(i,LETTERS[y].c),r:vLit(i,LETTERS[y].c)}]);
+  const ligne=x=>x.k==='j'?[x.a,`${lis(x.r)} : la lettre est ${nomL(y)}, pas ${nomL(l)}.`]:[x.k==='p'?x.a:signeHTML(x.a,x.k),`${lis(x.r)} : ${vTrait(x.k)}.`];
+  return {id:'v'+i+q.t,c:'v:'+i,duo:['v',o=>o.x.k],titre:PAS.v.titre(q),vu:q.t==='voir'?'':enGrand(mot?q.w:b.a,mot?'':'sy'),forme:PAS.v.choix(q)[0]+(j?' c4':''),let:mot?null:q.c,
+    opts:q.ch.map(x=>({x,...(x.k==='j'?{l:[l,y]}:{}),ok:x.k===i,h:q.t==='voir'?x.a:x.r})),son:mot?q.w:null,syl:mot||q.c[1]?null:[q.c,i],
     dit:o=>mot?expl([[...BON,q.w,`${lis(b.r)} : ${q.fr}.`],[...TOI,'',lis(o.x.r)],['Regarde bien','',signeHTML(q.vu,i),`${vTrait(i)}.`]]):expl([[...BON,...ligne(b)],[...TOI,...ligne(o.x)]]),
     rq:mot?q.w:q.t==='voir'?lis(b.r):b.a,ra:q.t==='voir'?b.a:lis(b.r)};
 }
@@ -4181,7 +4189,7 @@ function choisis(Q,z,rep){
   z.innerHTML=`<div class="ch ${Q.forme}" ${/lat/.test(Q.forme)?'':'lang="ar"'}>${Q.opts.map((x,j)=>`<button class="opt" data-j="${j}">${x.h}</button>`).join('')}</div>`;
   const B=[...z.querySelectorAll('.opt')];let fait=false;
   B.forEach((b,j)=>b.onclick=()=>{if(fait)return;fait=true;const o=Q.opts[j];b.classList.add(o.ok?'ok':'ko');if(!o.ok)B[Q.opts.findIndex(x=>x.ok)].classList.add('ok');
-    if(Q.duo){const [d,cle]=Q.duo;Q.pris=[d,cle(Q.opts.find(x=>x.ok)),cle(o)];confond(...Q.pris,Q.opts.map(cle));}signeDuMot(Q,o);if(Q.pos)noterForme(Q.c,Q.pos,!!o.ok);rep(!!o.ok,o.ok?'':Q.dit(o));});
+    if(Q.duo){const [d,cle]=Q.duo;Q.pris=[d,cle(Q.opts.find(x=>x.ok)),cle(o)];confond(...Q.pris,Q.opts.map(cle));}signeDuMot(Q,o);if(Q.let)syVue(Q.let);if(o.l){confond('l',...o.l);Q.pris=['l',...o.l];}if(Q.pos)noterForme(Q.c,Q.pos,!!o.ok);rep(!!o.ok,o.ok?'':Q.dit(o),o.l?o.l[0]:undefined);});
 }
 /* un mot lu avec un seul signe faux : l'erreur compte aussi pour ce signe (et la paire confondue), s'il est déjà étudié */
 function signeDuMot(Q,o){
